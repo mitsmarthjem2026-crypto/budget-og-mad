@@ -350,7 +350,7 @@ body{padding-top:env(safe-area-inset-top)}
 const KEY='madapp-v1';const ENHED=(()=>{const C='madappenhed',K='madapp-v1-enhed';let e=null;try{e=localStorage.getItem(K)}catch(x){}
   if(!e){const c=(document.cookie.match(new RegExp('(?:^|; )'+C+'=([A-Za-z0-9-]{8,60})'))||[])[1];e=c||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(K,e)}catch(x){}}
   try{document.cookie=C+'='+e+'; max-age=31536000; path='+location.pathname.replace(/[^/]*$/,'')+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch(x){}
-  return e})();const APP_VERSION=222, EJER='Søren';
+  return e})();const APP_VERSION=223, EJER='Søren';
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null;try{localStorage.setItem(KEY+'-skadet-'+Date.now(),localStorage.getItem(KEY))}catch(x){}}
 if(!D||typeof D!=='object')D={};
 ['opskrifter','indkob','stdSlettet','gemteLister'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
@@ -1802,13 +1802,13 @@ function flereKoder(){
 function tidFmt(sek){sek=Math.round(+sek||0);if(sek<60)return sek?sek+' sek':'–';const m=Math.round(sek/60);if(m<60)return m+' min';const t=Math.floor(m/60),r=m%60;return t+' t'+(r?' '+r+' min':'')}
 function brugSamle(l,koder){
   const navne={};(koder||[]).forEach(x=>{if(!x.ejer)navne[x.kode]=x.navn||'Uden navn'});
-  const SKJUL=/^(forside|indstillinger)$/;
+  const SKJUL=/^(forside|indstillinger|aabning)$/;
   const lav=st=>{const m={};Object.entries(st||{}).forEach(([k,v])=>{v=+v||0;const tid=k.startsWith('t:'),n=tid?k.slice(2):k;if(SKJUL.test(n))return;m[n]=m[n]||{sted:n,tid:0,gange:0};if(tid)m[n].tid+=v;else m[n].gange+=v});
     return Object.values(m).sort((a,b)=>(b.tid-a.tid)||(b.gange-a.gange))};
   const mine=(l||[]).filter(p=>navne[p.kode]!==undefined);
   const alle={};mine.forEach(p=>lav(p.steder).forEach(x=>{alle[x.sted]=alle[x.sted]||{sted:x.sted,tid:0,gange:0};alle[x.sted].tid+=x.tid;alle[x.sted].gange+=x.gange}));
   const top=Object.values(alle).sort((a,b)=>(b.tid-a.tid)||(b.gange-a.gange));
-  const pers=mine.map(p=>{const st=lav(p.steder);return {navn:navne[p.kode],st,tid:st.reduce((a,x)=>a+x.tid,0)}}).sort((a,b)=>b.tid-a.tid);
+  const pers=mine.map(p=>{const st=lav(p.steder);return {kode:p.kode,navn:navne[p.kode],st,tid:st.reduce((a,x)=>a+x.tid,0)}}).sort((a,b)=>b.tid-a.tid);
   return {mine,top,pers,ialt:top.reduce((a,x)=>a+x.tid,0)};
 }
 function brugListe(rk,maks){const nv=k=>typeof stedNavn==='function'?stedNavn(k):k;const mx=Math.max(1,...rk.map(x=>x.tid||x.gange));
@@ -1819,7 +1819,7 @@ async function hentBrug(){
   let r=null;try{r=await rpc('ejer_brug',{k:ejerKode()})}catch(e){r=null}
   if(r&&typeof r==='object'&&!Array.isArray(r)){
     const top=Object.entries(r.dele||{}).map(([k,m])=>({sted:k,tid:(+m||0)*60,gange:null})).filter(x=>x.tid>0&&x.sted!=='forside').sort((a,b)=>b.tid-a.tid);
-    const pers=(koder||[]).filter(x=>!x.ejer&&r.koder&&r.koder[x.kode]).map(x=>{const u=r.koder[x.kode];return {navn:x.navn||'Uden navn',tid:(+u.min7||0)*60,dage7:+u.dage7||0,st:u.top?[{sted:u.top,tid:0,gange:null}]:[]}}).sort((a,b)=>b.tid-a.tid);
+    const pers=(koder||[]).filter(x=>!x.ejer&&r.koder&&r.koder[x.kode]).map(x=>{const u=r.koder[x.kode];return {kode:x.kode,navn:x.navn||'Uden navn',tid:(+u.min7||0)*60,dage7:+u.dage7||0,st:u.top?[{sted:u.top,tid:0,gange:null}]:[]}}).sort((a,b)=>b.tid-a.tid);
     return {kilde:'brug',mine:pers,top,pers,ialt:top.reduce((a,x)=>a+x.tid,0),idag:+r.idag||0,uge:+r.uge||0,maaned:+r.maaned||0};
   }
   let l=null;try{l=await rpc('ejer_brug_steder',{k:ejerKode()})}catch(e){l=null}
@@ -1850,12 +1850,42 @@ async function visBrugSamlet(){
      `<div style="display:flex;gap:8px;margin:8px 0">${fl('brugere i dag',B.idag)}${fl('sidste 7 dage',B.uge)}${fl('sidste 30 dage',B.maaned)}</div>
       <div style="background:var(--acc2);border-radius:14px;padding:12px 14px;margin:8px 0"><b style="font-size:18px">Tid i hver del · ${tidFmt(B.ialt)} i alt</b>${brugListe(B.top)}</div>
       <h3 style="margin:16px 0 4px">Hver person (sidste 7 dage)</h3>`+
-     (B.pers.length?B.pers.map(p=>`<div style="background:var(--felt);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:17px"><b>${esc(p.navn)}</b><div style="font-size:16px;margin-top:2px">Brugt ${p.dage7} af 7 dage · ${tidFmt(p.tid)}${p.st.length?' · mest '+esc(nv(p.st[0].sted)):''}</div></div>`).join(''):'<p class="muted">Ingen tal for de sidste 7 dage.</p>')+tilbage;
+     (B.pers.length?B.pers.map(p=>`<div onclick="visPerson('${esc(p.kode)}')" style="cursor:pointer;background:var(--felt);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:17px"><b>${esc(p.navn)}</b> <span style="float:right">›</span><div style="font-size:16px;margin-top:2px">Brugt ${p.dage7} af 7 dage · ${tidFmt(p.tid)}${p.st.length?' · mest '+esc(nv(p.st[0].sted)):''}</div></div>`).join(''):'<p class="muted">Ingen tal for de sidste 7 dage.</p>')+tilbage;
     return}
   dlgin.innerHTML='<h2>📊 Det bruger folk appen til</h2>'+intro+
     `<div style="background:var(--acc2);border-radius:14px;padding:12px 14px;margin:8px 0"><b style="font-size:18px">Alle sammen · ${B.mine.length} ${B.mine.length===1?'person':'personer'} · ${tidFmt(B.ialt)} i alt</b>${brugListe(B.top)}</div>
      <h3 style="margin:16px 0 4px">Hver person</h3>`+
-    B.pers.map(p=>`<details style="background:var(--felt);border-radius:14px;padding:10px 12px;margin:8px 0"><summary style="font-weight:800;font-size:17px;cursor:pointer">${esc(p.navn)} <span class="muted" style="font-weight:400;font-size:15px">· ${tidFmt(p.tid)} · mest: ${p.st.length?esc(nv(p.st[0].sted)):'–'}</span></summary>${brugListe(p.st)}</details>`).join('')+tilbage;
+    B.pers.map(p=>`<details style="background:var(--felt);border-radius:14px;padding:10px 12px;margin:8px 0"><summary style="font-weight:800;font-size:17px;cursor:pointer">${esc(p.navn)} <span class="muted" style="font-weight:400;font-size:15px">· ${tidFmt(p.tid)} · mest: ${p.st.length?esc(nv(p.st[0].sted)):'–'}</span></summary>${brugListe(p.st)}<button class="b" style="width:100%;margin-top:6px" onclick="visPerson('${esc(p.kode)}')">📅 Se dag for dag</button></details>`).join('')+tilbage;
+}
+// Version 223: én bruger dag for dag – dato, hvor mange gange åbnet, tid og hvad de brugte
+async function visPerson(kode){
+  if(!erEjer())return;
+  const x=(ejerListe||[]).find(y=>y.kode===kode)||{},navn=x.navn||'Uden navn';
+  const tilbage='<button class="l" style="width:100%;margin-top:12px" onclick="visBrugSamlet()">‹ Tilbage til oversigten</button>';
+  dlgin.innerHTML=`<h2>👤 ${esc(navn)}</h2><p class="muted">Henter dagene…</p>`;if(!dlg.open)dlg.showModal();
+  fetch('supabase-brug-steder.sql',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{window._brugSql=t}).catch(()=>{});
+  let l=null;try{l=await rpc('ejer_brug_dage',{k:ejerKode()})}catch(e){l=null}
+  const nv=k=>typeof stedNavn==='function'?stedNavn(k):k;
+  const top=`<h2>👤 ${esc(navn)}</h2><p class="muted" style="margin-top:-6px;font-size:16px">Kode ${esc(kode)} · kun hvilke dele og hvor længe – aldrig hvad personen skriver. Sidste 30 dage.</p>`;
+  if(!Array.isArray(l)){
+    dlgin.innerHTML=top+`<div style="background:#fff7ed;border-radius:14px;padding:14px;font-size:17px;line-height:1.5"><b>Dag for dag skal slås til én gang.</b>
+     <p style="margin:6px 0">Det kræver en lille opsætning i Supabase. Gør det fra din computer, når du er logget ind:</p>
+     <ol style="padding-left:22px;margin:8px 0"><li>Tryk på den orange knap.</li><li>Hold fingeren i det tomme felt, og tryk <b>Indsæt</b>.</li><li>Tryk <b>Run</b>. Der står <b>Success</b>.</li></ol>
+     <button class="b" style="width:100%;font-size:18px;padding:14px" onclick="kopierBrugSql()">📋 Kopiér og åbn Supabase</button>
+     <button class="l" style="width:100%;margin-top:8px" onclick="visPerson('${esc(kode)}')">🔄 Prøv igen</button></div>`+tilbage;return}
+  const dage=l.filter(r=>r.kode===kode).map(r=>{const st=r.steder||{};const dele={};let tid=0;
+    Object.entries(st).forEach(([k,v])=>{v=+v||0;if(k==='aabning')return;const t=k.startsWith('t:'),n=t?k.slice(2):k;if(/^(forside|indstillinger)$/.test(n))return;dele[n]=dele[n]||{sted:n,tid:0,gange:0};if(t){dele[n].tid+=v;tid+=v}else dele[n].gange+=v});
+    return {dag:r.dag,aabn:+st.aabning||0,tid,dele:Object.values(dele).sort((a,b)=>(b.tid-a.tid)||(b.gange-a.gange))}}).sort((a,b)=>a.dag<b.dag?1:-1);
+  if(!dage.length){dlgin.innerHTML=top+'<p style="font-size:17px">Ingen tal for de sidste 30 dage. Enten har personen ikke brugt appen, eller også har personen ikke sagt ja til brugsstatistik.</p>'+tilbage;return}
+  const ialt=dage.reduce((a,d)=>a+d.tid,0),aabnI=dage.reduce((a,d)=>a+d.aabn,0);
+  const datoT=d=>new Date(d+'T12:00:00').toLocaleDateString('da-DK',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+  dlgin.innerHTML=top+`<div style="display:flex;gap:8px;margin:8px 0;text-align:center">
+     <div style="flex:1;background:var(--acc2);border-radius:12px;padding:8px"><div style="font-size:22px;font-weight:800">${dage.length}</div><div class="muted" style="font-size:14px">dage brugt</div></div>
+     <div style="flex:1;background:var(--acc2);border-radius:12px;padding:8px"><div style="font-size:22px;font-weight:800">${aabnI||'–'}</div><div class="muted" style="font-size:14px">gange åbnet</div></div>
+     <div style="flex:1;background:var(--acc2);border-radius:12px;padding:8px"><div style="font-size:22px;font-weight:800">${tidFmt(ialt)}</div><div class="muted" style="font-size:14px">tid i alt</div></div></div>`+
+    dage.map(d=>`<div style="background:var(--felt);border-radius:14px;padding:12px;margin:8px 0"><b style="font-size:18px">📅 ${esc(datoT(d.dag))}</b>
+      <div style="font-size:16px;margin:2px 0 6px">${d.aabn?'Åbnet '+d.aabn+' '+(d.aabn===1?'gang':'gange')+' · ':''}${tidFmt(d.tid)}</div>
+      ${d.dele.map(x=>`<div style="display:flex;justify-content:space-between;font-size:16px;margin:3px 0"><span>${esc(nv(x.sted))}</span><b>${x.tid?tidFmt(x.tid):''}${x.gange?` <span class="muted" style="font-weight:400">(${x.gange}×)</span>`:''}</b></div>`).join('')}</div>`).join('')+tilbage;
 }
 function kopierBrugSql(){
   const t=window._brugSql;const url=LOGIN.url.replace('https://','https://supabase.com/dashboard/project/').replace('.supabase.co','')+'/sql/new';

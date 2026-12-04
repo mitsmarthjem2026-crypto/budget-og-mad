@@ -2367,6 +2367,10 @@ function boefKort() {
   };
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') lukTid(); else if (sidst) start = Date.now() });
   window.addEventListener('pagehide', lukTid);
+  // Version 223: tæl, hvor mange gange appen åbnes om dagen (ved start, og når man kommer tilbage efter 30 min)
+  var skjultFra = 0;
+  setTimeout(function () { if (ok()) laeg('aabning', 1) }, 3000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') skjultFra = Date.now(); else if (skjultFra && Date.now() - skjultFra > 30 * 60000 && ok()) laeg('aabning', 1) });
   setInterval(function () { if (document.visibilityState === 'visible' && sidst && start) { lukTid(); start = Date.now() } }, 55000);
   async function send() {
     if (!ok() || navigator.onLine === false) return;
