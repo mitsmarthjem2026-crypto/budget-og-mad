@@ -2388,6 +2388,7 @@ function boefKort() {
     return s;
   }
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
+  window.stedNavn = navn;
   window.visSteder = async function () {
     dlgin.innerHTML = '<h2>📍 Hvor bruger folk appen?</h2><p class="muted" style="margin-top:-4px">Kun du kan se dette. Du ser kun, hvilke steder i appen de åbner – aldrig hvad de skriver, deres tal eller billeder. Kun folk, der har sagt ja til brugsstatistik, er med. Sidste 30 dage.</p><div id="stedliste"><p class="muted">Henter …</p></div><div class="row" style="margin-top:12px"><button class="l" style="flex:1" onclick="visIndstillinger()">‹ Tilbage</button></div>';
     if (!dlg.open) dlg.showModal();
