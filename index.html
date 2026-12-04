@@ -350,7 +350,7 @@ body{padding-top:env(safe-area-inset-top)}
 const KEY='madapp-v1';const ENHED=(()=>{const C='madappenhed',K='madapp-v1-enhed';let e=null;try{e=localStorage.getItem(K)}catch(x){}
   if(!e){const c=(document.cookie.match(new RegExp('(?:^|; )'+C+'=([A-Za-z0-9-]{8,60})'))||[])[1];e=c||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(K,e)}catch(x){}}
   try{document.cookie=C+'='+e+'; max-age=31536000; path='+location.pathname.replace(/[^/]*$/,'')+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch(x){}
-  return e})();const APP_VERSION=228, EJER='Søren';
+  return e})();const APP_VERSION=229, EJER='Søren';
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null;try{localStorage.setItem(KEY+'-skadet-'+Date.now(),localStorage.getItem(KEY))}catch(x){}}
 if(!D||typeof D!=='object')D={};
 ['opskrifter','indkob','stdSlettet','gemteLister'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
@@ -1987,9 +1987,6 @@ async function msGlemt(){
 const MANGLER=[
  {id:'lager',t:'🥫 Lager mangler i hovedappen',f:'Version 200 lovede Lager (foto af køleskab, stregkode, kvittering), men filen kom aldrig med.'},
  {id:'app4',t:'📱 Budget og Mad 4 mangler det nye',f:'Alt det nye under Koder fra 4. december ligger kun i hovedappen.'},
- {id:'soeg',t:'🔎 Søg og ryd op i koder',f:'Søgefelt, og slukkede koder samlet nederst.'},
- {id:'venter',t:'⏳ Liste over dem, der venter for længe',f:'Dem, der ikke har åbnet appen efter 3 dage, med en knap til at sende igen.'},
- {id:'note',t:'📝 Note på hver person',f:'Fx »min nabo«, så du husker, hvem det er.'},
  {id:'slet',t:'🗑️ Koder kan kun slukkes, ikke slettes',f:'Slukkede koder bliver på listen.'}];
 const VIRKER=['📲 Send appen til en ny person – med din hilsen, link, kode og vejledning på dansk og engelsk','✅ Grøn besked til dig, når en ny person åbner appen','🔑 Alle koder ét sted med navn, datoer, klokkeslæt og adgang','➕ Lav flere koder på én gang','📊 Hvad folk bruger appen til de sidste 7 dage','🗂️ Dine egne logins, låst med din lås-kode','💛 Venlig påmindelse til brugere om brugsstatistik','🍲 22 nye opskrifter med egne fotos (fx svampetacos, vagtel og schwarzwälderkage)','📥 Alle beskeder ét sted under Koder, med knap til at give dem til Claude','📅 Hver bruger dag for dag (Supabase sat op 5. december 2026)','🔠 Teksten på forsidens knapper står helt','🔢 Mange ledige koder på én gang – skriv bare et tal'];
 function manglerData(){try{return JSON.parse(localStorage.getItem(KEY+'-mangler')||'{}')||{}}catch(e){return {}}}
