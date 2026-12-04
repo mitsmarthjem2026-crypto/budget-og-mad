@@ -350,7 +350,7 @@ body{padding-top:env(safe-area-inset-top)}
 const KEY='madapp-v1';const ENHED=(()=>{const C='madappenhed',K='madapp-v1-enhed';let e=null;try{e=localStorage.getItem(K)}catch(x){}
   if(!e){const c=(document.cookie.match(new RegExp('(?:^|; )'+C+'=([A-Za-z0-9-]{8,60})'))||[])[1];e=c||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(K,e)}catch(x){}}
   try{document.cookie=C+'='+e+'; max-age=31536000; path='+location.pathname.replace(/[^/]*$/,'')+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch(x){}
-  return e})();const APP_VERSION=226, EJER='Søren';
+  return e})();const APP_VERSION=227, EJER='Søren';
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null;try{localStorage.setItem(KEY+'-skadet-'+Date.now(),localStorage.getItem(KEY))}catch(x){}}
 if(!D||typeof D!=='object')D={};
 ['opskrifter','indkob','stdSlettet','gemteLister'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
@@ -1666,7 +1666,7 @@ const STD_HILSEN='Hej [navn]! 😊\n\nJeg vil gerne give dig min app Budget og M
 function hentHilsen(){return localStorage.getItem(KEY+'-hilsen')||STD_HILSEN}
 function gemHilsen(){const t=(document.getElementById('fasthilsen')||{}).value;if(t==null)return;const v=String(t).trim();if(v)localStorage.setItem(KEY+'-hilsen',v);else localStorage.removeItem(KEY+'-hilsen');toast('Hilsenen er gemt ✔')}
 function lavBesked(navn,kode){
-  let n=String(navn||'').trim();if(/^Ny person\b/.test(n))n='';
+  let n=String(navn||'').trim();if(/^(Ny person|Ledig kode)\b/.test(n))n='';
   const hilsen=hentHilsen().replace(/\[navn\]/gi,n).replace(/Hej !/g,'Hej!').replace(/Hi !/g,'Hi!');
   return hilsen+`
 
@@ -1779,14 +1779,17 @@ function tidTekst(t){if(!t)return '';const d=new Date(t);if(isNaN(d))return '';r
 function flereKoder(){
   if(!erEjer())return;
   dlgin.innerHTML=`<h2>➕ Lav flere koder</h2>
-   <p style="font-size:18px">Skriv ét navn på hver linje. Hver person får sin egen kode.</p>
-   <textarea id="flerenavne" rows="7" style="width:100%;font-size:19px;padding:10px" placeholder="Anna&#10;Peter&#10;Mor"></textarea>
+   <p style="font-size:18px">Skriv ét navn på hver linje – <b>eller bare et tal</b>, fx <b>20</b>, så får du 20 ledige koder, du kan give væk senere.</p>
+   <textarea id="flerenavne" rows="7" style="width:100%;font-size:19px;padding:10px" placeholder="20&#10;– eller –&#10;Anna&#10;Peter"></textarea>
    <button class="b" id="flereknap" style="width:100%;font-size:20px;padding:16px;margin-top:10px">Lav koderne</button>
    <div id="flerestatus" style="font-size:17px;margin-top:8px"></div>
    <button class="l" style="width:100%;margin-top:8px" onclick="visKoder()">‹ Tilbage til Koder</button>`;
   if(!dlg.open)dlg.showModal();
   document.getElementById('flereknap').onclick=async()=>{
-    const navne=[...new Set(String(document.getElementById('flerenavne').value||'').split(/\n|,/).map(x=>x.trim()).filter(Boolean))].slice(0,30);
+    const raa=String(document.getElementById('flerenavne').value||'').trim();
+    let navne;
+    if(/^\d+$/.test(raa)){const n=Math.min(50,Math.max(0,+raa));const d=new Date().toLocaleDateString('da-DK',{day:'numeric',month:'short'});navne=Array.from({length:n},(_,i)=>'Ledig kode '+(i+1)+' ('+d+')');if(+raa>50)toast('Højst 50 ad gangen')}
+    else navne=[...new Set(raa.split(/\n|,/).map(x=>x.trim()).filter(Boolean))].slice(0,50);
     const st=document.getElementById('flerestatus'),kn=document.getElementById('flereknap');
     if(!navne.length){alert('Skriv mindst ét navn');return}
     kn.disabled=true;let ok=0;const fejl=[];
@@ -1984,13 +1987,12 @@ async function msGlemt(){
 const MANGLER=[
  {id:'supabase-run',t:'🖥️ Kør opsætningen i Supabase (én gang, fra computeren)',f:'Det slår to ting til på én gang: 📥 Beskeder fra brugerne og 📅 »Dag for dag« for hver bruger. Tryk på den orange knap under Koder → Beskeder, sæt ind i Supabase, og tryk Run. Indtil da kan brugerne ikke skrive til dig, og du ser kun 7-dages-tal. (Den grønne besked, når en ny person åbner appen, virker allerede.)'},
  {id:'lager',t:'🥫 Lager mangler i hovedappen',f:'Version 200 lovede Lager (foto af køleskab, stregkode, kvittering), men filen kom aldrig med.'},
- {id:'forside-tekst',t:'🔠 Tekst klippes af på forsiden',f:'Den øverste linje på »Motion og vægttab« og »Hvad skal vi have i dag?« bliver skåret af på telefonen.'},
  {id:'app4',t:'📱 Budget og Mad 4 mangler det nye',f:'Alt det nye under Koder fra 4. december ligger kun i hovedappen.'},
  {id:'soeg',t:'🔎 Søg og ryd op i koder',f:'Søgefelt, og slukkede koder samlet nederst.'},
  {id:'venter',t:'⏳ Liste over dem, der venter for længe',f:'Dem, der ikke har åbnet appen efter 3 dage, med en knap til at sende igen.'},
  {id:'note',t:'📝 Note på hver person',f:'Fx »min nabo«, så du husker, hvem det er.'},
  {id:'slet',t:'🗑️ Koder kan kun slukkes, ikke slettes',f:'Slukkede koder bliver på listen.'}];
-const VIRKER=['📲 Send appen til en ny person – med din hilsen, link, kode og vejledning på dansk og engelsk','✅ Grøn besked til dig, når en ny person åbner appen','🔑 Alle koder ét sted med navn, datoer, klokkeslæt og adgang','➕ Lav flere koder på én gang','📊 Hvad folk bruger appen til de sidste 7 dage','🗂️ Dine egne logins, låst med din lås-kode','💛 Venlig påmindelse til brugere om brugsstatistik','🍲 22 nye opskrifter med egne fotos (fx svampetacos, vagtel og schwarzwälderkage)','📥 Alle beskeder ét sted under Koder, med knap til at give dem til Claude (når Supabase er sat op)'];
+const VIRKER=['📲 Send appen til en ny person – med din hilsen, link, kode og vejledning på dansk og engelsk','✅ Grøn besked til dig, når en ny person åbner appen','🔑 Alle koder ét sted med navn, datoer, klokkeslæt og adgang','➕ Lav flere koder på én gang','📊 Hvad folk bruger appen til de sidste 7 dage','🗂️ Dine egne logins, låst med din lås-kode','💛 Venlig påmindelse til brugere om brugsstatistik','🍲 22 nye opskrifter med egne fotos (fx svampetacos, vagtel og schwarzwälderkage)','📥 Alle beskeder ét sted under Koder, med knap til at give dem til Claude (når Supabase er sat op)','🔠 Teksten på forsidens knapper står helt','🔢 Mange ledige koder på én gang – skriv bare et tal'];
 function manglerData(){try{return JSON.parse(localStorage.getItem(KEY+'-mangler')||'{}')||{}}catch(e){return {}}}
 function manglerGem(m){try{localStorage.setItem(KEY+'-mangler',JSON.stringify(m))}catch(e){}}
 function manglerSaet(id,v){const m=manglerData();m.klar=m.klar||{};if(v)m.klar[id]=new Date().toISOString();else delete m.klar[id];manglerGem(m);visMangler()}
