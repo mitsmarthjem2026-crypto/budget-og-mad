@@ -33,7 +33,7 @@ self.addEventListener('install', e => {
       new Function(await (await c.match('./budget2.js')).text()); // version 57: også budget2.js
       const scripts = [...side.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x => x[1]);
       scripts.forEach(s => new Function(s));
-      const v = JSON.parse(await (await c.match('./version.json')).text());
+      const v = await (await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })).json(); // altid den nyeste (GitHub kan gemme den gamle i op til 10 min)
       if (!(v.version >= VERSION)) throw new Error('version.json passer ikke');
     } catch (fejl) {
       await caches.delete(CACHE);
