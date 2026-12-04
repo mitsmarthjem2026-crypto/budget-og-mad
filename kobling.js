@@ -2525,3 +2525,45 @@ function boefKort() {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+// ===== Venlig påmindelse om brugsstatistik (ejeren 4.12.2026) =====
+// Kun for brugere, der ikke har sagt ja. Højst 3 gange i alt, med mindst 14 dage imellem, og først dagen efter man begyndte.
+// Det er stadig frivilligt: »Nej tak« er lige så stor som »Ja«, og appen virker lige godt uanset svaret.
+(function () {
+  var PK = 'madapp-v1-statpaamind', DAG = 864e5;
+  function hent() { try { return JSON.parse(localStorage.getItem(PK) || 'null') || {} } catch (e) { return {} } }
+  function gem(x) { try { localStorage.setItem(PK, JSON.stringify(x)) } catch (e) {} }
+  function maa() {
+    try {
+      if (typeof juraStatistikOK !== 'function' || juraStatistikOK()) return false;
+      if (typeof erEjer === 'function' && erEjer()) return false;
+      var g = typeof loginGemt === 'function' && loginGemt(); if (!g || !g.kode) return false;
+      if (typeof LAAST !== 'undefined' && LAAST) return false;
+      if (document.getElementById('jurabox') || document.getElementById('sprogstart') || document.getElementById('statpaamind')) return false;
+      if (typeof dlg !== 'undefined' && dlg.open) return false;
+      var p = hent(), nu = Date.now();
+      if (!p.foerst) { p.foerst = nu; gem(p); return false }
+      if ((p.gange || 0) >= 3) return false;
+      if (nu - p.foerst < DAG) return false;
+      if (p.sidst && nu - p.sidst < 14 * DAG) return false;
+      return true;
+    } catch (e) { return false }
+  }
+  function vis() {
+    if (!maa()) return;
+    var p = hent(); p.sidst = Date.now(); p.gange = (p.gange || 0) + 1; gem(p);
+    var ejer = (typeof EJER !== 'undefined' && EJER) || 'ejeren';
+    var d = document.createElement('div'); d.id = 'statpaamind';
+    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(90px + env(safe-area-inset-bottom));z-index:9000;background:var(--card,#fff);color:var(--txt,#111);border-radius:20px;padding:16px;box-shadow:0 12px 34px rgba(0,0,0,.25);font-size:17px;max-width:560px;margin:0 auto';
+    d.innerHTML = '<b style="font-size:19px">💛 Vil du hjælpe ' + ejer + ' med at gøre appen bedre?</b>' +
+      '<p style="margin:8px 0">Så sender appen kun, <b>hvilke dele</b> du bruger, og <b>hvor længe</b>. Aldrig hvad du skriver, dine tal eller dine billeder.</p>' +
+      '<p class="muted" style="margin:0 0 10px;font-size:15px">Det er frivilligt. Appen virker lige godt, uanset hvad du vælger, og du kan altid ændre det under ⚙️ Indstillinger.</p>' +
+      '<div style="display:flex;gap:8px"><button class="b" style="flex:1;font-size:18px;padding:12px">Ja, gerne</button><button class="l" style="flex:1;font-size:18px;padding:12px">Nej tak</button></div>';
+    var k = d.querySelectorAll('button');
+    k[0].onclick = function () { try { juraSaetStatistik(true, true) } catch (e) {} d.remove(); if (typeof toast === 'function') toast('Tak! 💛') };
+    k[1].onclick = function () { d.remove() };
+    document.body.appendChild(d);
+  }
+  setTimeout(vis, 20000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(vis, 8000) });
+})();
