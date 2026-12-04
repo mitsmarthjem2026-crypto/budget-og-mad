@@ -1,4 +1,4 @@
 {
- "version": 221,
- "nyt": "Koder: brugsoverblikket virker nu uden opsætning i Supabase."
+ "version": 222,
+ "nyt": "Koder: nyt sted til dine egne logins (GitHub, Supabase, Claude, mail) – låst med din egen lås-kode."
 }

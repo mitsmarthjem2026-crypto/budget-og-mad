@@ -350,7 +350,7 @@ body{padding-top:env(safe-area-inset-top)}
 const KEY='madapp-v1';const ENHED=(()=>{const C='madappenhed',K='madapp-v1-enhed';let e=null;try{e=localStorage.getItem(K)}catch(x){}
   if(!e){const c=(document.cookie.match(new RegExp('(?:^|; )'+C+'=([A-Za-z0-9-]{8,60})'))||[])[1];e=c||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(K,e)}catch(x){}}
   try{document.cookie=C+'='+e+'; max-age=31536000; path='+location.pathname.replace(/[^/]*$/,'')+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch(x){}
-  return e})();const APP_VERSION=221, EJER='Søren';
+  return e})();const APP_VERSION=222, EJER='Søren';
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null;try{localStorage.setItem(KEY+'-skadet-'+Date.now(),localStorage.getItem(KEY))}catch(x){}}
 if(!D||typeof D!=='object')D={};
 ['opskrifter','indkob','stdSlettet','gemteLister'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
@@ -1864,6 +1864,88 @@ function kopierBrugSql(){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>{toast('Opsætningen er kopieret 📋');aabn()}).catch(()=>{prompt('Kopiér teksten, og sæt den ind i Supabase:',t);aabn()});
   else{prompt('Kopiér teksten, og sæt den ind i Supabase:',t);aabn()}
 }
+// Version 222: »Mine steder og logins« – kun for ejeren, kun på denne telefon.
+// Adgangskoder krypteres (AES-GCM, nøgle fra ejerens egen lås-kode via PBKDF2). Lås-koden gemmes aldrig – kun et krypteret »ok« til at tjekke den.
+const MS_KEY=KEY+'-minesteder';let msNoegle=null;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')msNoegle=null});
+const b64e=b=>btoa(String.fromCharCode(...new Uint8Array(b))),b64d=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+function msHent(){let m=null;try{m=JSON.parse(localStorage.getItem(MS_KEY)||'null')}catch(e){}
+  if(!m||!Array.isArray(m.liste))m={liste:[
+    {id:'github',navn:'GitHub',link:'https://github.com/login',brug:'Her ligger appen på nettet'},
+    {id:'supabase',navn:'Supabase',link:'https://supabase.com/dashboard',brug:'Login-koderne til appen (logger tit ind med GitHub)'},
+    {id:'claude',navn:'Claude',link:'https://claude.ai',brug:'Her beder du om ændringer i appen'},
+    {id:'mail',navn:'Min mail',link:'',brug:'Den mail, du bruger til det hele'}]};
+  return m}
+function msGem(m){try{localStorage.setItem(MS_KEY,JSON.stringify(m))}catch(e){toast('Kunne ikke gemme')}}
+async function msLavNoegle(pin,salt){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64d(salt),iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function msKrypter(t){const iv=crypto.getRandomValues(new Uint8Array(12));return {iv:b64e(iv),ct:b64e(await crypto.subtle.encrypt({name:'AES-GCM',iv},msNoegle,new TextEncoder().encode(t)))}}
+async function msDekrypter(x){return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(x.iv)},msNoegle,b64d(x.ct)))}
+async function msLaasOp(){
+  if(msNoegle)return true;
+  if(!(window.crypto&&crypto.subtle)){await appSpoerg('Din telefon kan ikke låse adgangskoder sikkert her. Gem dem i iPhonens Adgangskoder-app i stedet.');return false}
+  const m=msHent();
+  if(!m.salt){
+    const p1=await appBoks('Vælg en lås-kode (mindst 6 tal).\nDen skal du bruge, hver gang du vil se en adgangskode.\n\nSkriv den ned et sikkert sted. Glemmer du den, kan adgangskoderne ikke hentes frem igen.',true,'',true);if(p1===null)return false;
+    if(!/^\d{6,}$/.test(p1.trim())){await appSpoerg('Lås-koden skal være mindst 6 tal. Prøv igen.');return false}
+    const p2=await appBoks('Skriv lås-koden én gang til.',true,'',true);if(p2===null)return false;
+    if(p1.trim()!==p2.trim()){await appSpoerg('De to lås-koder var ikke ens. Prøv igen.');return false}
+    m.salt=b64e(crypto.getRandomValues(new Uint8Array(16)));msNoegle=await msLavNoegle(p1.trim(),m.salt);m.tjek=await msKrypter('ok');msGem(m);toast('Lås-koden er sat 🔒');return true}
+  const p=await appBoks('Skriv din lås-kode for at se adgangskoderne.',true,'',true);if(p===null)return false;
+  try{msNoegle=await msLavNoegle(p.trim(),m.salt);if(await msDekrypter(m.tjek)!=='ok')throw 0;return true}
+  catch(e){msNoegle=null;await appSpoerg('Forkert lås-kode. Prøv igen.');return false}}
+function visMineSteder(){
+  if(!erEjer())return;
+  const m=msHent();
+  dlgin.innerHTML=`<h2>🗂️ Mine steder og logins</h2><p class="muted" style="margin-top:-6px;font-size:16px">Kun du kan se dette, og det ligger kun på denne telefon. Adgangskoder er låst med din egen lås-kode.</p>
+   ${m.liste.map(x=>`<div style="background:var(--felt);border-radius:16px;padding:14px;margin:10px 0">
+     <b style="font-size:20px">${esc(x.navn)}</b>${x.brug?`<div class="muted" style="font-size:16px">${esc(x.brug)}</div>`:''}
+     <div style="font-size:17px;margin-top:8px">📧 Mail / brugernavn: <b>${x.mail?esc(x.mail):'<span class="muted">ikke skrevet</span>'}</b></div>
+     <div style="font-size:17px;margin-top:4px">🔑 Adgangskode: <b>${x.kode?'•••••••• (låst)':'<span class="muted">ikke gemt</span>'}</b></div>
+     ${x.note?`<div style="font-size:16px;margin-top:4px">📝 ${esc(x.note)}</div>`:''}
+     <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:6px">${x.kode?`<button class="b" style="flex:1" onclick="msVisKode('${x.id}')">👁️ Vis kode</button>`:''}${x.link?`<button class="l" style="flex:1" onclick="window.open('${esc(x.link)}','_blank')">🌐 Åbn</button>`:''}<button class="l" style="flex:1" onclick="msRet('${x.id}')">✏️ Ret</button></div></div>`).join('')}
+   <button class="b" style="width:100%;font-size:18px;padding:14px;margin-top:6px" onclick="msRet('')">➕ Tilføj et sted</button>
+   ${m.salt?`<button class="l" style="width:100%;margin-top:8px" onclick="msGlemt()">Glemt lås-koden?</button>`:''}
+   <button class="l" style="width:100%;margin-top:8px" onclick="visKoder()">‹ Tilbage til Koder</button>`;
+  if(!dlg.open)dlg.showModal()}
+async function msVisKode(id){
+  const m=msHent(),x=m.liste.find(y=>y.id===id);if(!x||!x.kode)return;
+  if(!await msLaasOp())return;
+  let k='';try{k=await msDekrypter(x.kode)}catch(e){await appSpoerg('Kunne ikke låse koden op.');return}
+  const d=document.createElement('dialog');d.style.cssText='border:0;border-radius:20px;padding:18px;max-width:440px;width:90vw';
+  d.innerHTML=`<div style="font-size:18px;margin-bottom:6px"><b>${esc(x.navn)}</b></div><div style="font-size:16px">Mail: ${esc(x.mail||'–')}</div><div style="font-size:24px;font-weight:800;letter-spacing:1px;margin:10px 0;word-break:break-all;user-select:all">${esc(k)}</div><div style="display:flex;gap:8px"><button class="b" style="flex:1;font-size:17px;padding:12px">📋 Kopiér</button><button class="l" style="flex:1;font-size:17px;padding:12px">Luk</button></div>`;
+  const [kop,luk]=d.querySelectorAll('button');const slut=()=>{try{d.close()}catch(e){}d.remove()};
+  kop.onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(k):Promise.reject()).then(()=>toast('Kopieret 📋')).catch(()=>{});slut()};luk.onclick=slut;
+  d.addEventListener('cancel',e=>{e.preventDefault();slut()});document.body.appendChild(d);d.showModal();setTimeout(()=>{if(d.isConnected)slut()},60000)}
+function msRet(id){
+  const m=msHent(),x=m.liste.find(y=>y.id===id)||{id:'',navn:'',link:'',brug:'',mail:'',note:''};
+  dlgin.innerHTML=`<h2>${id?'✏️ '+esc(x.navn):'➕ Nyt sted'}</h2>
+   <label style="font-weight:700">Navn</label><input id="msnavn" value="${esc(x.navn||'')}" maxlength="60" placeholder="Fx GitHub" style="width:100%;font-size:18px;margin:4px 0 10px">
+   <label style="font-weight:700">Hvad bruges det til?</label><input id="msbrug" value="${esc(x.brug||'')}" maxlength="120" style="width:100%;font-size:18px;margin:4px 0 10px">
+   <label style="font-weight:700">Mail eller brugernavn</label><input id="msmail" value="${esc(x.mail||'')}" maxlength="120" autocomplete="off" style="width:100%;font-size:18px;margin:4px 0 10px">
+   <label style="font-weight:700">Adgangskode</label><input id="mskode" type="password" autocomplete="new-password" maxlength="200" placeholder="${x.kode?'Tom = behold den gemte':'Skriv adgangskoden'}" style="width:100%;font-size:18px;margin:4px 0 10px">
+   <label style="font-weight:700">Hjemmeside (link)</label><input id="mslink" value="${esc(x.link||'')}" maxlength="200" placeholder="https://" style="width:100%;font-size:18px;margin:4px 0 10px">
+   <label style="font-weight:700">Note</label><input id="msnote" value="${esc(x.note||'')}" maxlength="200" style="width:100%;font-size:18px;margin:4px 0 12px">
+   <button class="b" style="width:100%;font-size:19px;padding:14px" onclick="msGemSted('${esc(id)}')">💾 Gem</button>
+   ${id?`<button class="l" style="width:100%;margin-top:8px" onclick="msSlet('${esc(id)}')">🗑️ Slet stedet</button>`:''}
+   <button class="l" style="width:100%;margin-top:8px" onclick="visMineSteder()">Fortryd</button>`;
+  if(!dlg.open)dlg.showModal()}
+async function msGemSted(id){
+  const v=i=>(document.getElementById(i).value||'').trim();
+  const navn=v('msnavn');if(!navn){await appSpoerg('Skriv et navn på stedet.');return}
+  let link=v('mslink');if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
+  const kode=document.getElementById('mskode').value;
+  const m=msHent();let x=m.liste.find(y=>y.id===id);
+  if(!x){x={id:'s'+Date.now()};m.liste.push(x)}
+  Object.assign(x,{navn,brug:v('msbrug'),mail:v('msmail'),link,note:v('msnote')});
+  if(kode){if(!await msLaasOp()){msGem(m);toast('Gemt – men uden adgangskode');visMineSteder();return}x.kode=await msKrypter(kode);const m2=msHent();m.salt=m2.salt||m.salt;m.tjek=m2.tjek||m.tjek}
+  msGem(m);toast('Gemt ✔');visMineSteder()}
+async function msSlet(id){const m=msHent(),x=m.liste.find(y=>y.id===id);if(!x)return;
+  if(!await appSpoerg('Slet '+x.navn+'?\n\nMail, adgangskode og note for stedet bliver slettet fra telefonen.'))return;
+  m.liste=m.liste.filter(y=>y.id!==id);msGem(m);toast('Slettet');visMineSteder()}
+async function msGlemt(){
+  if(!await appSpoerg('Har du glemt lås-koden?\n\nSå kan de gemte adgangskoder ikke hentes frem igen. Vil du slette alle gemte adgangskoder og vælge en ny lås-kode?\n\nNavne, mails, links og noter bliver liggende.'))return;
+  const m=msHent();m.liste.forEach(x=>delete x.kode);delete m.salt;delete m.tjek;msNoegle=null;msGem(m);toast('Adgangskoderne er slettet. Vælg en ny lås-kode næste gang.');visMineSteder()}
 // Version 208: enkel side til ejeren – kun personerne, der har fået appen, og deres koder
 let enkelKoder=false;
 async function visKoder(){
@@ -1881,7 +1963,7 @@ function tegnKoder(){
   const top=`<h2>🔑 Koder og app-brugere</h2><p class="muted" style="margin-top:-6px">Kun du kan se denne side.</p>
    <button class="b" style="width:100%;font-size:19px;padding:16px;margin:4px 0 6px" onclick="sendTilNy()">📲 Send appen til en ny person</button>
    <button class="l" style="width:100%;font-size:17px;padding:12px;margin:0 0 10px" onclick="flereKoder()">➕ Lav flere koder på én gang</button>`;
-  const bund=`<button class="l" style="width:100%;margin-top:10px" onclick="visAndreBrugere()">✉️ Ret din hilsen og flere indstillinger</button>
+  const bund=`<button class="l" style="width:100%;margin-top:10px;font-size:17px;padding:12px" onclick="visMineSteder()">🗂️ Mine steder og logins til appen</button><button class="l" style="width:100%;margin-top:8px" onclick="visAndreBrugere()">✉️ Ret din hilsen og flere indstillinger</button>
    <button class="l" style="width:100%;margin-top:8px" onclick="dlg.close()">Luk</button>`;
   if(ejerListe===null){dlgin.innerHTML=top+`<p style="color:#c0392b;font-weight:700">Kan ikke hente listen lige nu. Tjek at du har internet, og prøv igen.</p><button class="b" style="width:100%" onclick="visKoder()">Prøv igen</button>`+bund;return}
   const l=(ejerListe||[]).filter(x=>!x.ejer);
@@ -1902,10 +1984,10 @@ function tegnKoder(){
   dlgin.innerHTML=top+brugKort+(tal?`<div style="font-size:17px;margin:4px 0 2px;line-height:1.6">Du har givet <b>${tal}</b> ${tal===1?'kode':'koder'}:<br>🟢 <b>${brugt}</b> har åbnet appen<br>🟠 <b>${venter}</b> venter (har ikke åbnet den endnu)${slukket?`<br>🔴 <b>${slukket}</b> er slukket`:''}</div>`+kort:'<p style="font-size:17px">Du har ikke sendt appen til nogen endnu. Tryk på den store knap ovenover.</p>')+migKort+bund;
 }
 // Version 220: egne spørge-bokse i stedet for telefonens (de kunne hænge på iPhone, når appen ligger på hjemmeskærmen)
-function appBoks(tekst,medFelt,start){return new Promise(res=>{
+function appBoks(tekst,medFelt,start,skjult){return new Promise(res=>{
   const d=document.createElement('dialog');d.style.cssText='border:0;border-radius:20px;padding:18px;max-width:440px;width:90vw;z-index:2147483600';
   const linjer=String(tekst).split('\n').map(x=>esc(x)).join('<br>');
-  d.innerHTML=`<div style="font-size:18px;line-height:1.45;margin-bottom:12px">${linjer}</div>${medFelt?`<input style="width:100%;font-size:19px;padding:10px;margin-bottom:12px" maxlength="60">`:''}<div style="display:flex;gap:8px"><button class="l" style="flex:1;font-size:18px;padding:12px">Annuller</button><button class="b" style="flex:1;font-size:18px;padding:12px">OK</button></div>`;
+  d.innerHTML=`<div style="font-size:18px;line-height:1.45;margin-bottom:12px">${linjer}</div>${medFelt?`<input ${skjult?'type="password" inputmode="numeric" autocomplete="off"':''} style="width:100%;font-size:19px;padding:10px;margin-bottom:12px" maxlength="60">`:''}<div style="display:flex;gap:8px"><button class="l" style="flex:1;font-size:18px;padding:12px">Annuller</button><button class="b" style="flex:1;font-size:18px;padding:12px">OK</button></div>`;
   const inp=d.querySelector('input');if(inp)inp.value=start||'';
   const [nej,ja]=d.querySelectorAll('button');
   const slut=v=>{try{d.close()}catch(x){}d.remove();res(v)};
