@@ -1806,11 +1806,11 @@ TK_EGNE['fotos/termometer/grill-ledning.jpg'] = ['Corvair Owner', 'CC BY-SA 2.0'
     var sidst = t; el = t.nextElementSibling; while (el) { if (el.offsetParent !== null) sidst = el; el = el.nextElementSibling }
     var over = sidst.getBoundingClientRect().bottom - navTop + 2;
     if (over > 0) { var h2 = Math.max(84, hoejde - Math.ceil(over / raekker)); tiles.forEach(function (x) { x.style.height = h2 + 'px' }) }
-    if (sidst.getBoundingClientRect().bottom > navTop + 2) document.documentElement.classList.remove('forside-fast');
+    if (sidst.getBoundingClientRect().bottom > navTop + 2) { document.documentElement.classList.remove('forside-fast'); tiles.forEach(function (x) { x.style.height = ''; x.style.minHeight = '' }) }
     window.scrollTo(0, 0);
   }
   var st = document.createElement('style');
-  st.textContent = 'html.forside-fast,html.forside-fast body{overflow:hidden;overscroll-behavior:none}html.forside-fast #main .tile .tn{font-size:clamp(17px,4.6vw,22px)}html.forside-fast #main .tile{padding:10px 12px}html.forside-fast #main .tile .tn{line-height:1.12;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}html.forside-fast #main .tile .ti{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}';
+  st.textContent = 'html.forside-fast,html.forside-fast body{overflow:hidden;overscroll-behavior:none}html.forside-fast #main .tile .tn{font-size:clamp(17px,4.6vw,22px)}#main>.tiles .tile{padding:10px 12px}#main>.tiles .tile .tn{line-height:1.12;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#main>.tiles .tile .ti{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}';
   document.head.appendChild(st);
   var m = document.getElementById('main');
   if (m) new MutationObserver(function () { requestAnimationFrame(tilpas) }).observe(m, { childList: true });
