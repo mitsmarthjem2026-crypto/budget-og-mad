@@ -350,7 +350,7 @@ body{padding-top:env(safe-area-inset-top)}
 const KEY='madapp-v1';const ENHED=(()=>{const C='madappenhed',K='madapp-v1-enhed';let e=null;try{e=localStorage.getItem(K)}catch(x){}
   if(!e){const c=(document.cookie.match(new RegExp('(?:^|; )'+C+'=([A-Za-z0-9-]{8,60})'))||[])[1];e=c||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(K,e)}catch(x){}}
   try{document.cookie=C+'='+e+'; max-age=31536000; path='+location.pathname.replace(/[^/]*$/,'')+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch(x){}
-  return e})();const APP_VERSION=202, EJER='Søren';
+  return e})();const APP_VERSION=203, EJER='Søren';
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null;try{localStorage.setItem(KEY+'-skadet-'+Date.now(),localStorage.getItem(KEY))}catch(x){}}
 if(!D||typeof D!=='object')D={};
 ['opskrifter','indkob','stdSlettet','gemteLister'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
@@ -1622,6 +1622,10 @@ function tegnAndreBrugere(){
    <input id="nynavn" placeholder="Personens navn" maxlength="60" style="width:100%;margin-top:8px">
    <button class="b" style="width:100%;margin-top:8px;font-size:17px;padding:12px" onclick="nyKode()">Lav kode</button>
    ${ejerNy?`<div style="margin-top:10px;background:var(--card);border-radius:12px;padding:10px;text-align:center"><div class="muted">Ny kode til ${esc(ejerNy.navn||'ny person')}</div><div style="font-size:26px;letter-spacing:4px;font-weight:800">${esc(ejerNy.kode)}</div><button class="b" style="width:100%;margin-top:6px" onclick="sendKode('${esc(ejerNy.kode)}')">📤 Send link og kode</button></div>`:''}</div>
+  <div style="background:var(--felt);border-radius:14px;padding:12px;margin:10px 0"><b>✉️ Din faste hilsen</b>
+   <p class="muted" style="margin:4px 0 6px;font-size:16px">Den kommer øverst i beskeden til hver ny person. Skriv <b>[navn]</b>, så bliver personens navn sat ind. Link, kode og en vejledning på dansk og engelsk kommer med af sig selv.</p>
+   <textarea id="fasthilsen" rows="4" maxlength="600" style="width:100%;font-size:17px">${esc(hentHilsen())}</textarea>
+   <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="b" style="flex:1" onclick="gemHilsen()">💾 Gem hilsen</button><button class="l" style="flex:1" onclick="visBesked()">👁️ Se hele beskeden</button></div></div>
   <details style="background:var(--felt);border-radius:14px;padding:12px;margin:10px 0"><summary style="font-weight:800;font-size:17px;cursor:pointer">📘 Manual til mig</summary>
    <div style="font-size:15px;line-height:1.45">
    <p style="margin-top:8px"><b>🗺️ Her bliver appen lavet</b></p>
@@ -1635,7 +1639,7 @@ function tegnAndreBrugere(){
     <li><b>Linket til appen:</b> det, du sender til folk (se nedenfor).</li>
    </ul>
    <p><b>🔗 Appen</b><br>Linket du sender til folk:<br><span style="word-break:break-all">${APP_LINK}</span></p>
-   <p><b>👥 Giv en person adgang</b><br>Skriv navnet her ovenfor → tryk <b>Lav kode</b> → tryk <b>Send</b>. Så får de link og kode i en sms.<br>Vil du lukke for en person: tryk <b>⛔ Sluk</b> ved deres kode. Du kan tænde den igen.</p>
+   <p><b>👥 Giv en person adgang</b><br>Skriv navnet her ovenfor → tryk <b>Lav kode</b> → tryk <b>Send</b>. Så får de din faste hilsen, link, kode og en vejledning på dansk og engelsk i én besked.<br>Vil du lukke for en person: tryk <b>⛔ Sluk</b> ved deres kode. Du kan tænde den igen.</p>
    <p><b>🔒 Sikkerhed</b><br>En kode virker kun for én person. Første gang den bruges, bliver den låst til den telefon eller PC. På en iPhone tæller Safari og appen på hjemmeskærmen som to, derfor står der »af 2«. Ved hver kode kan du se, hvad den er låst til, fx »iPhone (app)« eller »Windows-PC (browser)«.<br>Giver nogen koden videre og prøver den på en tredje telefon eller PC, lukker koden helt for alle. Du ser en rød linje ved koden. Vil du åbne den igen: tryk <b>🔓 Åbn koden igen</b>.<br>Får personen ny telefon: tryk <b>🔓 Frigiv</b> ved deres kode.<br>Prøver nogen mange forkerte koder, bliver de stoppet i 15 minutter (eller et døgn).</p>
    <p><b>🔑 Din egen kode</b><br>Hold den for dig selv. Det er den, der viser denne side.</p>
    <p><b>🗄️ Supabase – her ligger koderne</b><br>Gå til supabase.com → <b>Sign in</b> → <b>Continue with GitHub</b> → vælg projektet → <b>Table Editor</b> → <b>koder</b>. Der kan du også se alle koder.<br>Det er gratis. Bruges appen ikke i en uge, kan Supabase sætte den på pause. Så log ind og tryk <b>Restore project</b>.<br>Del aldrig <b>secret key</b> eller adgangskoden med nogen.</p>
@@ -1653,9 +1657,57 @@ async function nyKode(){
   try{const k=await rpc('ejer_ny_kode',{k:ejerKode(),nyt_navn:navn});if(!k)throw new Error('ingen kode');ejerNy={kode:k,navn};ejerListe=await rpc('ejer_koder',{k:ejerKode()})||[];tegnAndreBrugere();toast('Ny kode lavet ✔')}
   catch(e){alert('Det virkede ikke. Tjek at du har internet, og prøv igen.')}
 }
+// Version 203: fast hilsen fra ejeren + vejledning på dansk og engelsk. Kun link og personens egen kode – intet fra ejerens telefon.
+const STD_HILSEN='Hej [navn]! 😊\nHer er appen Budget og Mad fra mig. Den hjælper med budget, opskrifter, madplan og indkøb.\nGod fornøjelse!\nKærlig hilsen '+EJER;
+function hentHilsen(){return localStorage.getItem(KEY+'-hilsen')||STD_HILSEN}
+function gemHilsen(){const t=(document.getElementById('fasthilsen')||{}).value;if(t==null)return;const v=String(t).trim();if(v)localStorage.setItem(KEY+'-hilsen',v);else localStorage.removeItem(KEY+'-hilsen');toast('Hilsenen er gemt ✔')}
+function lavBesked(navn,kode){
+  const n=String(navn||'').trim();
+  const hilsen=hentHilsen().replace(/\[navn\]/gi,n).replace(/Hej !/g,'Hej!').replace(/Hi !/g,'Hi!');
+  return hilsen+`
+
+👉 Åbn appen: ${APP_LINK}
+🔑 Din kode: ${kode}
+
+📱 SÅDAN GØR DU
+1. Tryk på linket.
+2. Skriv din kode, når appen spørger.
+3. Læg appen på din hjemmeskærm, så er den nem at finde:
+• iPhone: Åbn linket i Safari. Tryk på Del-knappen (firkanten med pilen op) nederst. Vælg »Føj til hjemmeskærm« og tryk »Tilføj«.
+• Android: Åbn linket i Chrome. Tryk på ⋮ øverst til højre. Vælg »Installer app« eller »Føj til startskærm«.
+4. Åbn appen fra det nye ikon. Skriv koden igen, hvis den spørger.
+
+🔒 Koden er kun til dig og bliver låst til din telefon. Giv den ikke videre.
+Dine tal bliver kun gemt på din egen telefon – ingen andre kan se dem.
+
+———
+🇬🇧 IN ENGLISH
+Hi${n?' '+n:''}! ${EJER} has sent you the app Budget og Mad (budget, recipes, meal plan and shopping).
+
+👉 Open the app: ${APP_LINK}
+🔑 Your code: ${kode}
+
+📱 HOW TO DO IT
+1. Tap the link.
+2. Enter your code when the app asks for it.
+3. Put the app on your home screen so it is easy to find:
+• iPhone: Open the link in Safari. Tap the Share button (the square with the arrow pointing up) at the bottom. Choose "Add to Home Screen" and tap "Add".
+• Android: Open the link in Chrome. Tap ⋮ in the top right corner. Choose "Install app" or "Add to Home screen".
+4. Open the app from the new icon. Enter the code again if it asks.
+You can change the language in ⚙️ Settings in the app.
+
+🔒 The code is only for you and gets locked to your phone. Please do not pass it on.
+Your numbers are only saved on your own phone – nobody else can see them.`}
+function visBesked(){
+  const t=document.getElementById('fasthilsen');if(t)gemHilsen();
+  const x=ejerNy||{navn:'Anna',kode:'123456'};const b=lavBesked(x.navn,x.kode);
+  const d=document.createElement('dialog');d.style.cssText='max-width:560px;width:94%;border:0;border-radius:18px;padding:16px';
+  d.innerHTML='<h3 style="margin-top:0">👁️ Sådan ser beskeden ud</h3>'+(ejerNy?'':'<p class="muted" style="font-size:16px">Eksempel med navnet Anna og koden 123456.</p>')+'<div style="white-space:pre-wrap;background:var(--felt);border-radius:12px;padding:12px;font-size:16px;max-height:60vh;overflow:auto">'+esc(b)+'</div><button class="b" style="width:100%;margin-top:10px">Luk</button>';
+  d.querySelector('button').onclick=()=>{d.close();d.remove()};document.body.appendChild(d);d.showModal()}
 async function sendKode(kode){
+  if(document.getElementById('fasthilsen'))gemHilsen();
   const x=(ejerListe||[]).find(y=>y.kode===kode)||ejerNy||{};
-  const tekst=`Hej${x.navn?' '+x.navn:''}! Her er appen Budget og Mad 🍲\n\nÅbn linket: ${APP_LINK}\nDin kode: ${kode}\n\nSkriv koden, når appen spørger. Dine tal bliver kun gemt på din egen telefon.`;
+  const tekst=lavBesked(x.navn,kode);
   if(navigator.share){try{await navigator.share({title:'Budget og Mad',text:tekst});return}catch(e){if(e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(tekst);toast('Beskeden er kopieret – sæt den ind i en sms')}catch(e){prompt('Kopiér beskeden og send den:',tekst)}
 }
