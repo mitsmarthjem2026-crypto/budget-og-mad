@@ -350,7 +350,7 @@ body{padding-top:env(safe-area-inset-top)}
 const KEY='madapp-v1';const ENHED=(()=>{const C='madappenhed',K='madapp-v1-enhed';let e=null;try{e=localStorage.getItem(K)}catch(x){}
   if(!e){const c=(document.cookie.match(new RegExp('(?:^|; )'+C+'=([A-Za-z0-9-]{8,60})'))||[])[1];e=c||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(K,e)}catch(x){}}
   try{document.cookie=C+'='+e+'; max-age=31536000; path='+location.pathname.replace(/[^/]*$/,'')+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch(x){}
-  return e})();const APP_VERSION=208, EJER='Søren';
+  return e})();const APP_VERSION=209, EJER='Søren';
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null;try{localStorage.setItem(KEY+'-skadet-'+Date.now(),localStorage.getItem(KEY))}catch(x){}}
 if(!D||typeof D!=='object')D={};
 ['opskrifter','indkob','stdSlettet','gemteLister'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
@@ -1798,7 +1798,8 @@ function tegnKoder(){
      ${x.afvist?`<div style="font-size:16px;margin-top:4px;color:#c0392b;font-weight:700">⚠️ Nogen har prøvet koden på en anden telefon ${x.afvist} ${x.afvist===1?'gang':'gange'}</div>`:''}
      ${!x.aktiv||x.enheder>=2?`<button class="b" style="width:100%;margin-top:8px" onclick="aabnKodeIgen('${k}')">🔓 Åbn koden igen</button>`:''}
      <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:6px"><button class="b" style="flex:1" onclick="sendKode('${k}')">📤 Send igen</button><button class="l" style="flex:1" onclick="navnKode('${k}')">✏️ Navn</button><button class="l" style="flex:1" onclick="slaaKode('${k}',${!x.aktiv})">${x.aktiv?'⛔ Sluk':'✅ Tænd'}</button></div></div>`}).join('');
-  dlgin.innerHTML=top+(tal?`<p style="font-size:17px;margin:4px 0"><b>${tal}</b> ${tal===1?'person har':'personer har'} fået appen · <b>${brugt}</b> er i gang</p>`+kort:'<p style="font-size:17px">Du har ikke sendt appen til nogen endnu. Tryk på den store knap ovenover.</p>')+bund;
+  const mig=(ejerListe||[]).find(x=>x.ejer);const migKort=mig?`<div style="background:var(--acc2);border-radius:16px;padding:12px 14px;margin:14px 0 4px"><b style="font-size:18px">🔑 Din egen kode</b> <span class="muted" style="font-size:15px">(hold den for dig selv)</span><div style="font-size:24px;letter-spacing:3px;font-weight:800;margin-top:4px">${esc(mig.kode)}</div></div>`:'';
+  dlgin.innerHTML=top+(tal?`<p style="font-size:17px;margin:4px 0"><b>${tal}</b> ${tal===1?'person har':'personer har'} fået appen · <b>${brugt}</b> er i gang</p>`+kort:'<p style="font-size:17px">Du har ikke sendt appen til nogen endnu. Tryk på den store knap ovenover.</p>')+migKort+bund;
 }
 async function frigivKode(kode){
   const x=(ejerListe||[]).find(y=>y.kode===kode);if(!x)return;
