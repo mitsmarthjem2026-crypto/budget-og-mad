@@ -1,4 +1,4 @@
 {
- "version": 212,
- "nyt": "Navnet bliver nu gemt på koden, når du sender appen til en ny person."
+ "version": 213,
+ "nyt": "Koder: nu med dato, årstal og klokkeslæt for hver person."
 }
