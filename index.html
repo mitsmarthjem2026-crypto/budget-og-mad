@@ -350,7 +350,7 @@ body{padding-top:env(safe-area-inset-top)}
 const KEY='madapp-v1';const ENHED=(()=>{const C='madappenhed',K='madapp-v1-enhed';let e=null;try{e=localStorage.getItem(K)}catch(x){}
   if(!e){const c=(document.cookie.match(new RegExp('(?:^|; )'+C+'=([A-Za-z0-9-]{8,60})'))||[])[1];e=c||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(K,e)}catch(x){}}
   try{document.cookie=C+'='+e+'; max-age=31536000; path='+location.pathname.replace(/[^/]*$/,'')+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch(x){}
-  return e})();const APP_VERSION=224, EJER='Søren';
+  return e})();const APP_VERSION=225, EJER='Søren';
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null;try{localStorage.setItem(KEY+'-skadet-'+Date.now(),localStorage.getItem(KEY))}catch(x){}}
 if(!D||typeof D!=='object')D={};
 ['opskrifter','indkob','stdSlettet','gemteLister'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
@@ -1976,6 +1976,41 @@ async function msSlet(id){const m=msHent(),x=m.liste.find(y=>y.id===id);if(!x)re
 async function msGlemt(){
   if(!await appSpoerg('Har du glemt lås-koden?\n\nSå kan de gemte adgangskoder ikke hentes frem igen. Vil du slette alle gemte adgangskoder og vælge en ny lås-kode?\n\nNavne, mails, links og noter bliver liggende.'))return;
   const m=msHent();m.liste.forEach(x=>delete x.kode);delete m.salt;delete m.tjek;msNoegle=null;msGem(m);toast('Adgangskoderne er slettet. Vælg en ny lås-kode næste gang.');visMineSteder()}
+// Version 225: »Det mangler vi« – ejerens huskeliste over, hvad der virker, og hvad der mangler (skrevet 4.12.2026)
+const MANGLER=[
+ {id:'besked-ind',t:'📥 Beskeder fra brugerne virker ikke',f:'Siden, hvor brugerne kan skrive til dig, er ikke slået til. Opsætningen til Supabase har aldrig ligget i appen, så den orange knap kan ikke kopiere noget. Den skal laves først og så sættes ind i Supabase én gang. OBS: Det er ikke det samme som den grønne besked, når en ny person åbner appen – den virker.'},
+ {id:'dag-for-dag',t:'📅 »Dag for dag« for hver bruger skal slås til',f:'Opsætningen findes i appen. Den skal sættes ind i Supabase én gang fra computeren. Indtil da ser du kun 7-dages-tal.'},
+ {id:'lager',t:'🥫 Lager mangler i hovedappen',f:'Version 200 lovede Lager (foto af køleskab, stregkode, kvittering), men filen kom aldrig med.'},
+ {id:'forside-tekst',t:'🔠 Tekst klippes af på forsiden',f:'Den øverste linje på »Motion og vægttab« og »Hvad skal vi have i dag?« bliver skåret af på telefonen.'},
+ {id:'madfotos',t:'🍲 22 madfotos uden opskrift',f:'Fra pakken 441–480, fx svampetacos, vagtel, schwarzwälderkage og spinatvafler. Der skal skrives opskrifter, før billederne kan komme med.'},
+ {id:'app4',t:'📱 Budget og Mad 4 mangler det nye',f:'Alt det nye under Koder fra 4. december ligger kun i hovedappen.'},
+ {id:'soeg',t:'🔎 Søg og ryd op i koder',f:'Søgefelt, og slukkede koder samlet nederst.'},
+ {id:'venter',t:'⏳ Liste over dem, der venter for længe',f:'Dem, der ikke har åbnet appen efter 3 dage, med en knap til at sende igen.'},
+ {id:'note',t:'📝 Note på hver person',f:'Fx »min nabo«, så du husker, hvem det er.'},
+ {id:'slet',t:'🗑️ Koder kan kun slukkes, ikke slettes',f:'Slukkede koder bliver på listen.'}];
+const VIRKER=['📲 Send appen til en ny person – med din hilsen, link, kode og vejledning på dansk og engelsk','✅ Grøn besked til dig, når en ny person åbner appen','🔑 Alle koder ét sted med navn, datoer, klokkeslæt og adgang','➕ Lav flere koder på én gang','📊 Hvad folk bruger appen til de sidste 7 dage','🗂️ Dine egne logins, låst med din lås-kode','💛 Venlig påmindelse til brugere om brugsstatistik'];
+function manglerData(){try{return JSON.parse(localStorage.getItem(KEY+'-mangler')||'{}')||{}}catch(e){return {}}}
+function manglerGem(m){try{localStorage.setItem(KEY+'-mangler',JSON.stringify(m))}catch(e){}}
+function manglerSaet(id,v){const m=manglerData();m.klar=m.klar||{};if(v)m.klar[id]=new Date().toISOString();else delete m.klar[id];manglerGem(m);visMangler()}
+async function manglerTilfoej(){const t=await appSkriv('Hvad mangler vi? Skriv det kort.','');if(!t||!t.trim())return;const m=manglerData();m.egne=m.egne||[];m.egne.push({id:'e'+Date.now(),t:t.trim()});manglerGem(m);visMangler()}
+async function manglerSlet(id){if(!await appSpoerg('Slet punktet fra listen?'))return;const m=manglerData();m.egne=(m.egne||[]).filter(x=>x.id!==id);if(m.klar)delete m.klar[id];manglerGem(m);visMangler()}
+function visMangler(){
+  if(!erEjer())return;
+  const m=manglerData(),klar=m.klar||{};
+  const alle=MANGLER.concat((m.egne||[]).map(x=>({...x,egen:1})));
+  const aabne=alle.filter(x=>!klar[x.id]),faerdige=alle.filter(x=>klar[x.id]);
+  const kort=x=>`<div style="background:var(--felt);border-radius:14px;padding:12px;margin:8px 0;${klar[x.id]?'opacity:.6':''}">
+    <label style="display:flex;gap:10px;align-items:flex-start;font-size:18px;font-weight:700"><input type="checkbox" ${klar[x.id]?'checked':''} onchange="manglerSaet('${x.id}',this.checked)" style="width:24px;height:24px;flex:none;margin-top:2px"><span>${esc(x.t)}</span></label>
+    ${x.f?`<div style="font-size:16px;margin:6px 0 0 34px;line-height:1.45">${esc(x.f)}</div>`:''}
+    ${klar[x.id]?`<div class="muted" style="font-size:15px;margin:4px 0 0 34px">✔ Klaret ${new Date(klar[x.id]).toLocaleDateString('da-DK',{day:'numeric',month:'long',year:'numeric'})}</div>`:''}
+    ${x.egen?`<button class="l" style="margin:6px 0 0 34px" onclick="manglerSlet('${x.id}')">🗑️ Slet</button>`:''}</div>`;
+  dlgin.innerHTML=`<h2>📝 Det mangler vi i appen</h2><p class="muted" style="margin-top:-6px;font-size:16px">Kun du kan se dette. Sæt flueben, når noget er klaret. Vis listen til Claude, når du vil have lavet noget.</p>
+   <h3 style="margin:12px 0 4px">Mangler (${aabne.length})</h3>${aabne.map(kort).join('')||'<p>Intet mangler 🎉</p>'}
+   <button class="b" style="width:100%;margin-top:6px" onclick="manglerTilfoej()">➕ Skriv noget, vi mangler</button>
+   ${faerdige.length?`<h3 style="margin:16px 0 4px">Klaret (${faerdige.length})</h3>${faerdige.map(kort).join('')}`:''}
+   <details style="background:var(--acc2);border-radius:14px;padding:12px;margin:14px 0 0"><summary style="font-weight:800;font-size:17px;cursor:pointer">✅ Det virker allerede</summary><ul style="margin:8px 0 0;padding-left:20px;font-size:16px;line-height:1.5">${VIRKER.map(v=>`<li>${esc(v)}</li>`).join('')}</ul></details>
+   <button class="l" style="width:100%;margin-top:12px" onclick="visKoder()">‹ Tilbage til Koder</button>`;
+  if(!dlg.open)dlg.showModal()}
 // Version 208: enkel side til ejeren – kun personerne, der har fået appen, og deres koder
 let enkelKoder=false;
 async function visKoder(){
@@ -1993,7 +2028,7 @@ function tegnKoder(){
   const top=`<h2>🔑 Koder og app-brugere</h2><p class="muted" style="margin-top:-6px">Kun du kan se denne side.</p>
    <button class="b" style="width:100%;font-size:19px;padding:16px;margin:4px 0 6px" onclick="sendTilNy()">📲 Send appen til en ny person</button>
    <button class="l" style="width:100%;font-size:17px;padding:12px;margin:0 0 10px" onclick="flereKoder()">➕ Lav flere koder på én gang</button>`;
-  const bund=`<button class="l" style="width:100%;margin-top:10px;font-size:17px;padding:12px" onclick="visMineSteder()">🗂️ Mine steder og logins til appen</button><button class="l" style="width:100%;margin-top:8px" onclick="visAndreBrugere()">✉️ Ret din hilsen og flere indstillinger</button>
+  const bund=`<button class="l" style="width:100%;margin-top:10px;font-size:17px;padding:12px" onclick="visMangler()">📝 Det mangler vi i appen</button><button class="l" style="width:100%;margin-top:8px;font-size:17px;padding:12px" onclick="visMineSteder()">🗂️ Mine steder og logins til appen</button><button class="l" style="width:100%;margin-top:8px" onclick="visAndreBrugere()">✉️ Ret din hilsen og flere indstillinger</button>
    <button class="l" style="width:100%;margin-top:8px" onclick="dlg.close()">Luk</button>`;
   if(ejerListe===null){dlgin.innerHTML=top+`<p style="color:#c0392b;font-weight:700">Kan ikke hente listen lige nu. Tjek at du har internet, og prøv igen.</p><button class="b" style="width:100%" onclick="visKoder()">Prøv igen</button>`+bund;return}
   const l=(ejerListe||[]).filter(x=>!x.ejer);
