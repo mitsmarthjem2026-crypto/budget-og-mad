@@ -60,7 +60,7 @@ function eksempelKort() {
 
   <div style="background:var(--acc2);border-radius:12px;padding:12px;margin-top:10px">
    <div class="row" style="justify-content:space-between"><b>💵 Penge ind efter skat (begge to)</b>${felt('ind', e.ind)}</div>
-   <div class="muted" style="font-size:13px;margin-top:4px">Ca. gennemsnit for voksne i Danmark. Unge tjener ofte mindre – skriv jeres eget tal.</div>
+   <div class="muted" style="font-size:15px;margin-top:4px">Ca. gennemsnit for voksne i Danmark. Unge tjener ofte mindre – skriv jeres eget tal.</div>
   </div>
 
   <div style="margin-top:12px"><b>🏦 Regninger hver måned</b> <span class="muted">(ca. ${kr(faste)})</span>
@@ -70,7 +70,7 @@ function eksempelKort() {
    <div class="muted">Når regningerne er betalt, har I at leve for</div>
    <div class="big" style="font-size:34px;color:${efterRegninger < 0 ? 'var(--warn)' : 'var(--acc)'}">ca. ${kr(efterRegninger)}</div>
    <div class="muted">om måneden · ca. ${kr(Math.floor(Math.max(0, efterRegninger) / 30))} pr. dag</div>
-   <div class="muted" style="font-size:13px;margin-top:6px">Banker regner med, at to voksne mindst skal have ca. 12.250 kr. at leve for om måneden.</div>
+   <div class="muted" style="font-size:15px;margin-top:6px">Banker regner med, at to voksne mindst skal have ca. 12.250 kr. at leve for om måneden.</div>
   </div>
 
   <div><b>🛍️ Det bruger et par i gennemsnit på at leve</b> <span class="muted">(ca. ${kr(leve)})</span>
@@ -87,7 +87,7 @@ function eksempelKort() {
   <div style="text-align:center;margin:12px 0;padding:12px;background:var(--acc2);border-radius:12px">
    <div class="muted">Tilbage, når alt er betalt og sparet op</div>
    <div class="big" style="font-size:28px;color:${rest < 0 ? 'var(--warn)' : 'var(--acc)'}">ca. ${kr(rest)}</div>
-   <div class="muted" style="font-size:13px">${rest < 0 ? 'Det går ikke op. Spar lidt mindre, eller brug mindre på café og take-away.' : 'Det kan bruges på mere opsparing – eller lidt ekstra sjov.'}</div>
+   <div class="muted" style="font-size:15px">${rest < 0 ? 'Det går ikke op. Spar lidt mindre, eller brug mindre på café og take-away.' : 'Det kan bruges på mere opsparing – eller lidt ekstra sjov.'}</div>
   </div>
 
   ${e.bolig > 0 ? `<div style="margin-top:6px"><b>🏡 Drømmen om egen bolig</b>
@@ -98,7 +98,7 @@ function eksempelKort() {
    ${harBoligMaal ? '' : `<button class="b" style="width:100%;margin-top:8px" onclick="eks2BoligMaal()">🐷 Lav et sparemål til egen bolig</button>`}
   </div>` : ''}
 
-  <p class="muted" style="font-size:12px;margin-top:12px">Kilder: Danmarks Statistik (Forbrugsundersøgelsen 2024 og Indkomster 2025), Forbrugerrådet Tænk (rådighedsbeløb) og Bolius (5 % udbetaling). Tallene er ca. og afrundede.</p>
+  <p class="muted" style="font-size:15px;margin-top:12px">Kilder: Danmarks Statistik (Forbrugsundersøgelsen 2024 og Indkomster 2025), Forbrugerrådet Tænk (rådighedsbeløb) og Bolius (5 % udbetaling). Tallene er ca. og afrundede.</p>
   </details></div>`;
 }
 function eks2Gem(k) {
@@ -123,7 +123,7 @@ function ejerHentKort() {
   <p style="margin:6px 0 8px"><b>Nemmest:</b> I Mit Smart Hjem PRO: tryk ⚙ Indstillinger → knappen øverst »📋 Kopiér mit budget til Budget og Mad«. Kom så tilbage hertil, og tryk:</p>
   <button class="b" style="width:100%;font-size:19px;padding:14px" onclick="mshSaetInd()">📋 Sæt mit budget ind</button>
   <div id="mshfelt" style="display:none;margin-top:8px"><textarea placeholder="Tryk og hold her, og vælg »Indsæt«" style="width:100%;min-height:70px" oninput="mshFelt(this)"></textarea></div>
-  <p class="muted" style="margin:8px 0 6px;font-size:13px">Det bliver på denne telefon – intet sendes nogen steder hen. Du ser tallene, før de bliver gemt.</p>
+  <p class="muted" style="margin:8px 0 6px;font-size:15px">Det bliver på denne telefon – intet sendes nogen steder hen. Du ser tallene, før de bliver gemt.</p>
   <label class="l" style="font:inherit;display:block;text-align:center;cursor:pointer;margin:0;border-radius:10px;padding:8px 16px">📂 Eller vælg en fil<input type="file" accept=".json,application/json" hidden onchange="mshLaes(this)"></label>
   ${msh ? mshVis() : ''}</div>`;
 }
@@ -210,12 +210,12 @@ function mshVis() {
   const sumH = h => v.filter(p => p.hvor === h).reduce((s, p) => s + p.belob, 0);
   const knap = `<div class="row" style="margin-top:10px"><button class="b" style="flex:1;font-size:18px" onclick="mshGem()" ${valgt ? '' : 'disabled'}>✓ Læg ${valgt} ind i mit budget</button><button class="l" onclick="msh=null;vis()">Annullér</button></div>`;
   const har = msh.poster.filter(p => p.findes).length;
-  const fjern = har ? `<div style="margin-top:10px;padding:10px;border:2px dashed var(--warn);border-radius:12px"><b>${har} af tallene har du allerede i dit budget.</b><div class="muted" style="font-size:13px;margin:4px 0 8px">Vil du have dem ud igen, så tryk her. Du kan fortryde bagefter.</div><button class="l" style="width:100%" onclick="mshFjern()">🗑️ Fjern de ${har} fra mit budget</button></div>` : '';
+  const fjern = har ? `<div style="margin-top:10px;padding:10px;border:2px dashed var(--warn);border-radius:12px"><b>${har} af tallene har du allerede i dit budget.</b><div class="muted" style="font-size:15px;margin:4px 0 8px">Vil du have dem ud igen, så tryk her. Du kan fortryde bagefter.</div><button class="l" style="width:100%" onclick="mshFjern()">🗑️ Fjern de ${har} fra mit budget</button></div>` : '';
   return `<div style="margin-top:12px;background:var(--acc2);border-radius:12px;padding:12px"><b>Fundet:</b> ${valgt} poster${datoer.length ? ` fra ${mnd(datoer[0])} til ${mnd(datoer[datoer.length - 1])}` : ''}.
    <div style="margin-top:6px">💵 Penge ind i alt: <b>${kr(Math.round(sumH('ind')))}</b><br>🛒 Udgifter i alt: <b>${kr(Math.round(sumH('kob')))}</b></div>
-   <div class="muted" style="font-size:13px;margin-top:4px">Hver post lægges i sin egen måned. Det, du allerede har, springes over.</div>${knap}${fjern}</div>
+   <div class="muted" style="font-size:15px;margin-top:4px">Hver post lægges i sin egen måned. Det, du allerede har, springes over.</div>${knap}${fjern}</div>
   <details style="margin-top:10px"><summary style="cursor:pointer"><b>Se alle poster</b> <span class="muted">– og fjern fluebenet ved det, du ikke vil have med</span></summary>
-  ${['ind', 'fast', 'madb', 'kob', 'maal'].map(h => { const l = msh.poster.map((p, i) => [p, i]).filter(([p]) => p.hvor === h); return l.length ? `<div style="margin-top:10px"><b style="font-size:14px">${navn[h]}</b>${l.map(([p, i]) => `<label class="row" style="margin:6px 0;gap:8px;cursor:pointer;font-weight:400"><input type="checkbox" ${p.valgt ? 'checked' : ''} onchange="msh.poster[${i}].valgt=this.checked;vis()" style="width:22px;height:22px;flex:none"><span style="flex:1">${p.dato ? `<span class="muted">${new Date(p.dato).toLocaleDateString('da-DK', {day: 'numeric', month: 'short', year: '2-digit'})}</span> ` : ''}${esc(p.tekst)}${p.dag ? ` <span class="muted">d. ${p.dag}</span>` : ''}${p.findes ? ' <span class="muted">(har du allerede)</span>' : ''}</span><b>${kr(p.belob)}</b></label>`).join('')}</div>` : '' }).join('')}
+  ${['ind', 'fast', 'madb', 'kob', 'maal'].map(h => { const l = msh.poster.map((p, i) => [p, i]).filter(([p]) => p.hvor === h); return l.length ? `<div style="margin-top:10px"><b style="font-size:16px">${navn[h]}</b>${l.map(([p, i]) => `<label class="row" style="margin:6px 0;gap:8px;cursor:pointer;font-weight:400"><input type="checkbox" ${p.valgt ? 'checked' : ''} onchange="msh.poster[${i}].valgt=this.checked;vis()" style="width:22px;height:22px;flex:none"><span style="flex:1">${p.dato ? `<span class="muted">${new Date(p.dato).toLocaleDateString('da-DK', {day: 'numeric', month: 'short', year: '2-digit'})}</span> ` : ''}${esc(p.tekst)}${p.dag ? ` <span class="muted">d. ${p.dag}</span>` : ''}${p.findes ? ' <span class="muted">(har du allerede)</span>' : ''}</span><b>${kr(p.belob)}</b></label>`).join('')}</div>` : '' }).join('')}
   ${knap}</details></div>`;
 }
 // version 66: fjern tal, der kom fra Mit Smart Hjem PRO, igen (kun dem, der passer præcist)
@@ -269,17 +269,17 @@ let bankValgt = null;
 function bankGuide() {
   const g = BANK_GUIDE.find(x => x[0] === bankValgt);
   const valg = `<div class="chips" style="flex-wrap:wrap;overflow:visible;margin-top:8px">${BANK_GUIDE.map(([b]) => `<button class="chip ${b === bankValgt ? 'on' : ''}" onclick="bankValgt=${b === bankValgt ? 'null' : `'${b.replace(/'/g, "\\'")}'`};vis()">${esc(b)}</button>`).join('')}</div>`;
-  if (!g) return valg + '<p class="muted" style="font-size:13px;margin:8px 0 0">Tryk på din bank.</p>';
+  if (!g) return valg + '<p class="muted" style="font-size:15px;margin:8px 0 0">Tryk på din bank.</p>';
   const [navn, dele, note] = g;
   const ingen = `<p style="margin:8px 0 0">Vi har ikke fundet en vejledning fra ${navn === 'Anden bank' ? 'din bank' : esc(navn)} til private. Prøv i netbanken: gå ind på kontoen, og kig efter »Eksporter« eller »Gem som fil«, og vælg CSV. Kan du ikke finde det, så spørg banken.</p>`;
-  return valg + `<div style="margin-top:10px"><b>${esc(navn)}</b>${dele ? dele.map(([h, trin]) => `<div style="margin-top:8px"><b style="font-size:14px">${h}</b><ol style="margin:4px 0 0 20px;padding:0">${trin.map(x => `<li style="margin:3px 0">${x}</li>`).join('')}</ol></div>`).join('') : ingen}${note ? `<p class="muted" style="font-size:13px;margin:6px 0 0">${note}</p>` : ''}</div>`;
+  return valg + `<div style="margin-top:10px"><b>${esc(navn)}</b>${dele ? dele.map(([h, trin]) => `<div style="margin-top:8px"><b style="font-size:16px">${h}</b><ol style="margin:4px 0 0 20px;padding:0">${trin.map(x => `<li style="margin:3px 0">${x}</li>`).join('')}</ol></div>`).join('') : ingen}${note ? `<p class="muted" style="font-size:15px;margin:6px 0 0">${note}</p>` : ''}</div>`;
 }
 function bankKort() {
   return `<div class="card"><b>🏦 Hent fil fra banken</b> <span class="muted">– læg dine køb og penge ind på én gang</span>
   <p class="muted" style="margin:6px 0 8px">Hent en CSV-fil med dine kontobevægelser i din bank, og vælg den her. Filen bliver kun læst på din telefon – intet sendes nogen steder hen. Du ser det hele, før noget bliver gemt.</p>
   <details class="hjdel"${bankValgt ? ' open' : ''}><summary style="cursor:pointer"><b>📖 Sådan henter du filen i din bank</b> <span class="muted">– vælg din bank</span></summary>
    ${bankGuide()}
-   <p class="muted" style="font-size:13px;margin:8px 0 0">På iPhone: gem filen i »Filer«. Vælg den derefter med knappen herunder.</p></details>
+   <p class="muted" style="font-size:15px;margin:8px 0 0">På iPhone: gem filen i »Filer«. Vælg den derefter med knappen herunder.</p></details>
   <label class="b" style="font:inherit;display:block;text-align:center;cursor:pointer;margin:10px 0 0;color:#fff;background:var(--acc);border-radius:10px;padding:10px 16px">📂 Vælg filen fra banken<input type="file" accept=".csv,.txt,text/csv,text/plain" hidden onchange="bankLaes(this)"></label>
   ${bankF ? bankVis() : ''}</div>`;
 }
@@ -393,19 +393,19 @@ function aarKort(md) {
   const valg = `<div class="chips" style="margin-top:8px"><button class="chip ${jaevn ? '' : 'on'}" onclick="D.budget.aarJaevn=false;save();vis()">Måned for måned</button><button class="chip ${jaevn ? 'on' : ''}" onclick="D.budget.aarJaevn=true;save();vis()">⚖️ Jævnt fordelt</button></div>`;
   const jaevnBoks = `<div style="margin-top:10px">${med.length ? `<p class="muted" style="margin:0 0 8px">Som en budgetkonto: årets penge ind og ud er delt ligeligt ud på ${med.length} måneder med tal. Store regninger (fx hvert kvartal eller år) fylder så lige meget hver måned.</p>
    <ul class="list"><li><span class="n">💵 Ind pr. måned</span><b>${kr(Math.round(jInd))}</b></li><li><span class="n">🏦 Ud pr. måned (regninger og køb)</span><b>${kr(Math.round(jUd))}</b></li><li><span class="n">🐷 Opsparing pr. måned</span><b>${kr(Math.round(jOps))}</b></li></ul>
-   <div style="text-align:center;margin-top:10px;padding:10px;border:2px solid var(--acc);border-radius:12px"><div class="muted">Tilbage pr. måned, når opsparingen er lagt til side</div><div class="big" style="font-size:28px;color:${jRest < 0 ? 'var(--warn)' : '#15803d'}">${kr(Math.round(jRest))}</div><div class="muted" style="font-size:13px">Uden opsparing: ${kr(Math.round(jRest + jOps))}</div></div>
-   ${jRest < 0 ? `<p class="muted" style="font-size:13px;margin:8px 0 0">Er der minus, selv om I ikke mærker det, mangler der måske penge ind i tallene – fx fra jeres konti, børnepenge eller overskydende skat.</p>` : ''}` : '<p class="muted">Ingen tal for det år endnu.</p>'}</div>`;
+   <div style="text-align:center;margin-top:10px;padding:10px;border:2px solid var(--acc);border-radius:12px"><div class="muted">Tilbage pr. måned, når opsparingen er lagt til side</div><div class="big" style="font-size:28px;color:${jRest < 0 ? 'var(--warn)' : '#15803d'}">${kr(Math.round(jRest))}</div><div class="muted" style="font-size:15px">Uden opsparing: ${kr(Math.round(jRest + jOps))}</div></div>
+   ${jRest < 0 ? `<p class="muted" style="font-size:15px;margin:8px 0 0">Er der minus, selv om I ikke mærker det, mangler der måske penge ind i tallene – fx fra jeres konti, børnepenge eller overskydende skat.</p>` : ''}` : '<p class="muted">Ingen tal for det år endnu.</p>'}</div>`;
   return `<div class="card"><details${D.budget.aarAaben ? ' open' : ''} ontoggle="D.budget.aarAaben=this.open;save()"><summary style="cursor:pointer;font-weight:700">📅 Hele året ${aar} <span class="muted" style="font-weight:400">– alle måneder på én gang</span></summary>
   <div class="row" style="margin-top:8px"><button class="l" onclick="aarVis=${aar - 1};vis()">‹ ${aar - 1}</button><b style="flex:1;text-align:center">${aar}</b><button class="l" onclick="aarVis=${aar + 1};vis()">${aar + 1} ›</button></div>
   ${valg}${jaevn ? jaevnBoks : ''}
   <div style="overflow-x:auto;margin-top:8px;${jaevn ? 'display:none' : ''}"><table style="width:100%;border-collapse:collapse;font-size:15px">
-   <tr class="muted" style="font-size:13px"><th style="text-align:left;padding:6px 4px">Måned</th><th style="${celle}">💵 Ind</th><th style="${celle}">🏦 Ud</th><th style="${celle}">Tilbage</th></tr>
+   <tr class="muted" style="font-size:15px"><th style="text-align:left;padding:6px 4px">Måned</th><th style="${celle}">💵 Ind</th><th style="${celle}">🏦 Ud</th><th style="${celle}">Tilbage</th></tr>
    ${rk.map(r => `<tr onclick="budgetMd='${r.m}';aarVis=null;vis();scrollTo(0,0)" style="cursor:pointer;border-top:1px dashed var(--line)${r.m === nu ? ';background:var(--acc2)' : ''}">
     <td style="padding:6px 4px"><b>${r.navn}</b>${r.har ? `<div style="height:5px;border-radius:3px;background:var(--line);margin-top:4px;width:100%"><i style="display:block;height:5px;border-radius:3px;background:var(--acc);width:${Math.round(Math.min(1, ud(r) / maxV) * 100)}%"></i></div>` : ''}</td>
     ${r.har ? `<td style="${celle};color:#15803d;font-weight:700">${kr(Math.round(r.b.ind))}</td><td style="${celle};color:#dc2626;font-weight:700">${kr(Math.round(ud(r)))}</td><td style="${celle};font-weight:800;color:${r.b.tilbage < 0 ? 'var(--warn)' : '#15803d'}">${kr(Math.round(r.b.tilbage))}</td>` : `<td colspan="3" class="muted" style="${celle}">ingen tal endnu</td>`}</tr>`).join('')}
    <tr style="border-top:2px solid var(--acc);font-weight:800"><td style="padding:8px 4px">I alt</td><td style="${celle};color:#15803d">${kr(Math.round(sum('ind')))}</td><td style="${celle};color:#dc2626">${kr(Math.round(med.reduce((s, r) => s + ud(r), 0)))}</td><td style="${celle};color:${sum('tilbage') < 0 ? 'var(--warn)' : '#15803d'}">${kr(Math.round(sum('tilbage')))}</td></tr>
   </table></div>
-  <p class="muted" style="font-size:13px;margin:8px 0 0;${jaevn ? 'display:none' : ''}">»Ud« er faste udgifter + køb + opsparing (ikke det, der betales fra budget- eller feriekonto). I alt tæller kun måneder med tal. Tryk på en måned for at se den.</p>
+  <p class="muted" style="font-size:15px;margin:8px 0 0;${jaevn ? 'display:none' : ''}">»Ud« er faste udgifter + køb + opsparing (ikke det, der betales fra budget- eller feriekonto). I alt tæller kun måneder med tal. Tryk på en måned for at se den.</p>
   </details></div>`;
 }
 
@@ -453,10 +453,10 @@ function sendKort() {
   return `<div class="card"><b>📤 Send budget til banken</b>
   <p class="muted" style="margin:6px 0 8px">Lav en pæn oversigt over dit budget for de måneder, du vælger, eller et helt år: penge ind, faste udgifter, køb, opsparing og hvad der er tilbage pr. måned. Du sender den selv – fx i bankens sikre post (mobilbank/netbank) eller på mail. Appen sender ikke noget.</p>
   <div class="row" style="margin-bottom:8px"><button class="l" onclick="sendAar=${aar - 1};vis()">‹ ${aar - 1}</button><b style="flex:1;text-align:center">${aar}</b><button class="l" onclick="sendAar=${aar + 1};vis()">${aar + 1} ›</button></div>
-  <div class="muted" style="font-size:13px;margin:4px 0">Vælg måneder – én, flere eller hele året:</div>
+  <div class="muted" style="font-size:15px;margin:4px 0">Vælg måneder – én, flere eller hele året:</div>
   <div class="chips" style="flex-wrap:wrap;overflow:visible;margin-bottom:8px"><button class="chip ${sendMd ? '' : 'on'}" onclick="sendSkift(0)">📅 Hele året</button>${MDK.map((n, i) => `<button class="chip ${sendMd && sendMd.includes(i + 1) ? 'on' : ''}" onclick="sendSkift(${i + 1})">${n}</button>`).join('')}</div>
   <div class="row"><button class="b" style="flex:1" onclick="sendPdf(${aar})">📄 Lav PDF</button><button class="b" style="flex:1" onclick="sendCsv(${aar})">📊 Del som regneark (CSV)</button></div>
-  <p class="muted" style="font-size:13px;margin:8px 0 0">PDF: Når udskriv-vinduet kommer på iPhone, så tryk »Del« øverst og gem eller send PDF'en. På PC: vælg »Gem som PDF«.</p></div>`;
+  <p class="muted" style="font-size:15px;margin:8px 0 0">PDF: Når udskriv-vinduet kommer på iPhone, så tryk »Del« øverst og gem eller send PDF'en. På PC: vælg »Gem som PDF«.</p></div>`;
 }
 function sendData(aar) {
   const md = Array.from({length: 12}, (_, i) => i).filter(i => !sendMd || sendMd.includes(i + 1)).map(i => { const m = aar + '-' + String(i + 1).padStart(2, '0'), b = budgetTal(m); return {m, b, har: b.ind > 0 || b.kob > 0 || b.sparet !== 0} });
@@ -467,7 +467,7 @@ function sendPdf(aar) {
   const d = sendData(aar), k = n => kr(Math.round(n)), mn = m => new Date(m + '-01').toLocaleDateString('da-DK', {month: 'long'});
   const n = d.med.length || 1, konto = (typeof kontoValg === 'function') ? Object.keys(kontoValg()) : [];
   const html = `<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Budget ${aar}${sendMd ? ' – ' + sendMd.map(m => MDK[m - 1]).join(', ') : ''}</title>
-<style>body{font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:24px;max-width:820px}h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:22px 0 6px;border-bottom:2px solid #333;padding-bottom:3px}table{width:100%;border-collapse:collapse}td,th{padding:5px 6px;border-bottom:1px solid #ddd;text-align:right}td:first-child,th:first-child{text-align:left}th{background:#f3f3f3}.m{color:#b91c1c}.p{color:#15803d}.lille{color:#555;font-size:12px}tr.sum td{font-weight:700;border-top:2px solid #333}@media print{body{margin:10mm}button{display:none}}</style></head><body>
+<style>body{font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:24px;max-width:820px}h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:22px 0 6px;border-bottom:2px solid #333;padding-bottom:3px}table{width:100%;border-collapse:collapse}td,th{padding:5px 6px;border-bottom:1px solid #ddd;text-align:right}td:first-child,th:first-child{text-align:left}th{background:#f3f3f3}.m{color:#b91c1c}.p{color:#15803d}.lille{color:#555;font-size:15px}tr.sum td{font-weight:700;border-top:2px solid #333}@media print{body{margin:10mm}button{display:none}}</style></head><body>
 <button onclick="print()" style="float:right;padding:10px 16px;font-size:15px">🖨️ Udskriv / Gem som PDF</button>
 <h1>Budget ${aar}${sendMd ? ' – ' + sendMd.map(m => MDK[m - 1]).join(', ') : ' – hele året'}</h1><div class="lille">Lavet ${new Date().toLocaleDateString('da-DK', {day: 'numeric', month: 'long', year: 'numeric'})} med appen Budget og Mad. Beløb i kr.</div>
 <h2>Kort fortalt (gennemsnit pr. måned, ${d.med.length} måneder med tal)</h2>
@@ -509,19 +509,19 @@ function forslagKort() {
   const egen = D.budget.forslagInd;
   const ind = egen > 0 ? egen : b.ind;
   const del = p => Math.round(ind * p / 100);
-  const linje = (ik, navn, pct, tekst) => `<li style="display:block;padding:8px 0"><div class="row" style="justify-content:space-between"><b>${ik} ${navn}</b><b>${ind ? kr(del(pct)) : pct + ' %'}</b></div><div class="muted" style="font-size:13px">${pct} % · ${tekst}</div></li>`;
+  const linje = (ik, navn, pct, tekst) => `<li style="display:block;padding:8px 0"><div class="row" style="justify-content:space-between"><b>${ik} ${navn}</b><b>${ind ? kr(del(pct)) : pct + ' %'}</b></div><div class="muted" style="font-size:15px">${pct} % · ${tekst}</div></li>`;
   return `<div class="card"><b>💡 Forslag til et budget</b>
   <div style="background:var(--acc2);border-radius:12px;padding:10px 12px;margin-top:8px"><b>FORSLAG – ikke dit eget budget.</b> En kendt og enkel tommelfingerregel for et sundt budget: del pengene, du får ind efter skat, i tre dele.</div>
   <div class="row" style="margin-top:10px;justify-content:space-between"><span>💵 Penge ind efter skat pr. måned</span><input type="text" inputmode="decimal" id="forslagind" value="${ind ? String(Math.round(ind)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : ''}" placeholder="kr" style="width:130px" onchange="const v=tal('forslagind');D.budget.forslagInd=v>0?v:null;save();vis()"></div>
-  ${!egen && b.ind ? '<div class="muted" style="font-size:12px">Taget fra »Penge ind« i denne måned. Du kan skrive et andet tal.</div>' : ''}
+  ${!egen && b.ind ? '<div class="muted" style="font-size:15px">Taget fra »Penge ind« i denne måned. Du kan skrive et andet tal.</div>' : ''}
   <ul class="list" style="margin-top:6px">
    ${linje('🏠', 'Det nødvendige', 50, 'husleje, el og varme, mad, transport, forsikringer, mobil og lån')}
    ${linje('🎉', 'Det, du har lyst til', 30, 'café, tøj, fritid, ferie, streaming og gaver')}
    ${linje('🐷', 'Opsparing og afdrag', 20, 'buffer til uventede ting, opsparing og ekstra afdrag på gæld')}
   </ul>
   ${ind && b.ind ? `<div style="margin-top:8px;padding:10px;border:2px solid var(--acc);border-radius:12px">I denne måned har du <b>${kr(Math.round(b.tilbage))}</b> tilbage. Forslaget er at lægge ca. <b>${kr(del(20))}</b> til side.</div>` : ''}
-  <p class="muted" style="font-size:13px;margin:8px 0 0">Er det nødvendige mere end halvdelen, så passer reglen ikke helt – det er helt normalt. Så kan du starte med en mindre opsparing. Banker regner med, at én voksen mindst skal have ca. 7.250 kr og to voksne ca. 12.250 kr om måneden at leve for, når de faste regninger er betalt.</p>
-  <p class="muted" style="font-size:12px;margin:6px 0 0">Kilder: 50/30/20-reglen (Elizabeth Warren) og Forbrugerrådet Tænk.</p></div>`;
+  <p class="muted" style="font-size:15px;margin:8px 0 0">Er det nødvendige mere end halvdelen, så passer reglen ikke helt – det er helt normalt. Så kan du starte med en mindre opsparing. Banker regner med, at én voksen mindst skal have ca. 7.250 kr og to voksne ca. 12.250 kr om måneden at leve for, når de faste regninger er betalt.</p>
+  <p class="muted" style="font-size:15px;margin:6px 0 0">Kilder: 50/30/20-reglen (Elizabeth Warren) og Forbrugerrådet Tænk.</p></div>`;
 }
 
 // ---------- Version 78: Budget – det vigtigste først, resten kan foldes ud ----------
@@ -594,7 +594,7 @@ function hjaelperKort() {
   const r = hjaelperRaad();
   return `<div class="card"><b>🤝 Hjælp til økonomien</b> <span class="muted">– ud fra dine egne tal</span>
    ${r.length ? `<ul style="margin:8px 0 0;padding-left:20px">${r.map(x => `<li style="margin:7px 0">${x}</li>`).join('')}</ul>` : '<p class="muted" style="margin:8px 0 0">Skriv lidt flere tal ind (penge ind, faste udgifter og køb), så kan appen give dig råd.</p>'}
-   <button class="l" style="width:100%;margin-top:10px;font-size:14px" onclick="D.budget.hjaelper=false;save();vis()">Slå hjælpen fra</button></div>`;
+   <button class="l" style="width:100%;margin-top:10px;font-size:16px" onclick="D.budget.hjaelper=false;save();vis()">Slå hjælpen fra</button></div>`;
 }
 function hjaelperRaad() {
   const r = [], nu = new Date(), md = i => { const d = new Date(nu.getFullYear(), nu.getMonth() - i, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') };
@@ -721,5 +721,5 @@ function spareKort() {
   r.push(['🏷️', 'Tilbud', 'Kig på tilbud, før I handler. Under »🛒 Indkøb« er der et »🔎 tilbud«-link ved hver vare.']);
   return `<div class="card"><b>💰 Sådan kan I spare</b> <span class="muted">– ud fra jeres egne tal</span>
   <ul class="list" style="margin-top:6px">${r.map(([ik, t, x]) => `<li style="display:block;padding:9px 0"><b>${ik} ${t}</b><div style="margin-top:3px">${x}</div></li>`).join('')}</ul>
-  <p class="muted" style="font-size:12px;margin:6px 0 0">Beløbene er ca. og regnet ud fra jeres tal de sidste 3 måneder. »Fx 10 %« er kun et regneeksempel.</p></div>`;
+  <p class="muted" style="font-size:15px;margin:6px 0 0">Beløbene er ca. og regnet ud fra jeres tal de sidste 3 måneder. »Fx 10 %« er kun et regneeksempel.</p></div>`;
 }

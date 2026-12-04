@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Budget – Budget og Mad</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'">
+<meta name="robots" content="noindex">
+<style>
+/* VOICE: rolig, klog, venlig — en ven der holder øje med pengene
+   IDEA: et natur-ur for pengene: én ring = måneden, ét tal = hvad du må bruge i dag
+   PICTURE: stor månedsring med dagens råderum i midten, glødende rosa bue
+   COLOUR and TYPE: plum-sort nat, hvid, rosa accent, skumrings-lilla; Inter Tight 200 stor + Inter
+   LAYOUT: én kolonne som en telefon, fast bundmenu, plus-knap til hurtig indtastning */
+:root{color-scheme:dark;--bg:#1a0f1f;--card:#24172b;--card2:#2e1f36;--line:#3a2a43;--ink:#fff;--mute:#b9a9c6;--navbg:rgba(26,15,31,.92);--tip1:#3a1f33;--tip2:#2a1d3a;--rose:#ff8fa3;--dusk:#8f7aa8;--good:#4fdb93;--red:#ff5a63;--warn:#ffc48a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px;border-radius:10px}
+.app{max-width:760px;margin:0 auto;padding:0 14px 130px;min-height:100vh}
+html{scroll-snap-type:y proximity;scroll-padding-top:var(--hh,96px);scroll-padding-bottom:100px}
+.top{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 -14px 6px;padding:12px 14px 8px;box-shadow:0 10px 10px -2px var(--bg)}
+.ymon summary::-webkit-details-marker{display:none}
+.hero,h2,.card,.goal,.pills,.tip,.data,.day,.jump,.card>.row{scroll-snap-align:start;scroll-margin-top:var(--hh,96px);scroll-margin-bottom:100px}
+.top::after{content:'';position:absolute;left:0;right:0;top:100%;height:22px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
+.nav{box-shadow:0 -8px 16px var(--bg)}
+.savechip{white-space:nowrap;height:34px;padding:0 12px;border-radius:17px;background:var(--card);display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:600;color:var(--mute);margin-left:4px}
+.savechip i{width:8px;height:8px;border-radius:50%;background:var(--good)}.savechip.busy i{background:var(--warn)}.savechip.bad i{background:var(--red)}
+.badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font:700 11px/18px Inter;padding:0 5px}.badge[hidden]{display:none}
+.scard{background:var(--card);border-radius:20px;padding:14px;margin-bottom:10px}.scard .t{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.scard small{color:var(--mute);font-size:15px}
+.tag{font:600 12px Inter;padding:2px 8px;border-radius:8px;background:var(--card2);color:var(--mute)}
+.coach{background:var(--card);border-radius:22px;padding:14px 16px;margin-top:12px}.coach h3{margin:0 0 6px;font:500 18px 'Inter Tight'}.ins{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.ins:first-of-type{border-top:0}.ins i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:8px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.act{min-height:84px;border-radius:22px;background:var(--card);display:flex;align-items:center;gap:12px;padding:0 16px;font-weight:600;font-size:16px;text-align:left;line-height:1.25}
+.act svg{width:30px;height:30px;flex:none;color:var(--rose)}.act.cam{background:var(--rose);color:#1a0f1f}.act.cam svg{color:#1a0f1f}
+.more{margin-top:18px;background:var(--card);border-radius:20px;padding:4px 14px}.more>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600;color:var(--mute);list-style:none}.more>summary::after{content:'›';margin-left:auto;font-size:22px;transition:transform .2s}.more[open]>summary::after{transform:rotate(90deg)}.more>summary::-webkit-details-marker{display:none}
+.more .coach{background:var(--card2)}
+.bonimg{width:100%;max-height:220px;object-fit:contain;border-radius:14px;background:#000;margin:6px 0 10px}
+.spin{width:36px;height:36px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--rose);animation:sp 1s linear infinite;margin:18px auto}@keyframes sp{to{transform:rotate(360deg)}}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 4px}
+.tile{min-height:78px;border-radius:18px;background:var(--bg);border:2px solid transparent;display:grid;justify-items:center;align-content:center;gap:6px;font-size:16px;font-weight:600;color:var(--ink)}
+.tile i{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:#1a0f1f}.tile i svg{width:20px;height:20px}
+.tile.on{border-color:var(--rose);background:var(--card2)}
+.xtra{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}.xtra>summary{min-height:44px;display:flex;align-items:center;color:var(--mute);font-weight:600;cursor:pointer;list-style:none}.xtra>summary::-webkit-details-marker{display:none}.xtra>summary::after{content:'›';margin-left:auto;font-size:20px}.xtra[open]>summary::after{transform:rotate(90deg)}
+.mood{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font:600 16px Inter}.mood svg{width:26px;height:26px}
+.bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bcell{background:var(--card);border-radius:18px;padding:8px;text-align:left;display:grid;gap:4px}.bcell img,.bnoimg{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:#000;display:grid;place-items:center;color:var(--mute);font-size:15px}.bcell b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bcell small{color:var(--mute);font-size:15px}
+.bonlink{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;min-height:48px;margin-top:8px;border-radius:16px;background:var(--card);font-weight:600;color:var(--ink)}.bonlink svg{width:20px;height:20px;color:var(--rose)}
+.food{background:var(--card);border-radius:20px;padding:14px 16px;margin-top:12px}.food .t{display:flex;justify-content:space-between;align-items:center;gap:8px}.food .t b{display:flex;align-items:center;gap:8px;font:500 18px 'Inter Tight'}.food .t b svg{width:22px;height:22px;color:var(--rose)}.food .m{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--mute);font-size:16px;margin-top:6px}
+.days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.dcell{flex:none;min-width:92px;background:var(--card);border-radius:16px;padding:10px 12px;display:grid;gap:2px}.dcell.now{outline:2px solid var(--rose)}.dcell small{color:var(--mute);font-size:15px;white-space:nowrap}.dcell b{font:500 18px 'Inter Tight';white-space:nowrap}
+.qgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.qt{min-height:76px;border-radius:18px;background:var(--card);display:grid;justify-items:center;align-content:center;gap:6px;font-size:15px;font-weight:600;color:var(--ink);text-align:center;padding:6px 2px}.qt svg{width:24px;height:24px;color:var(--rose)}
+button.food{display:block;width:100%;text-align:left;color:var(--ink)}
+.fwarn{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--warn) 18%,transparent);border-radius:14px;padding:10px 12px;margin:-2px -4px 10px;font-size:15px}.fwarn.bad{background:color-mix(in srgb,var(--red) 20%,transparent)}.fwarn svg{width:20px;height:20px;flex:none;color:var(--warn);margin-top:2px}.fwarn.bad svg{color:var(--red)}
+.frad{margin-top:8px;color:var(--rose);font-weight:600;font-size:15px}
+.tipl{margin:0;padding-left:20px;font-size:16px;line-height:1.5}.tipl li{margin-bottom:8px}
+.wq{text-align:center;padding:6px 0 4px}.wq .wi{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;margin:0 auto 10px;color:#1a0f1f}.wq .wi svg{width:32px;height:32px}.wq h1{font:500 26px/1.2 'Inter Tight';margin:0 0 6px}.wq p{color:var(--mute);margin:0 0 6px}
+.wprog{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:16px;margin-bottom:8px}.wbar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-bottom:12px}.wbar i{display:block;height:100%;background:var(--rose)}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.yn button{min-height:64px;border-radius:18px;font-size:18px;font-weight:700;background:var(--card2);color:var(--ink)}.yn .yes{background:var(--good);color:#06291a}
+.fq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.fq button{min-height:52px;border-radius:14px;background:var(--bg);border:2px solid transparent;font-weight:600;color:var(--ink)}.fq button.on{border-color:var(--rose);background:var(--card2)}
+.acts3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.big3{min-height:104px;border-radius:24px;display:grid;justify-items:center;align-content:center;gap:8px;font-size:18px;font-weight:700;color:#1a0f1f}
+.big3 svg{width:38px;height:38px}.big3.ind{background:var(--good);color:#06291a}.big3.ud{background:var(--red);color:#fff}.big3.cam{background:var(--rose)}
+.qtile{min-height:88px}.oneoff{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.oneoff button{min-height:56px;border-radius:16px;background:var(--bg);border:2px solid transparent;font-size:16px;font-weight:700;color:var(--ink)}.oneoff button.on{border-color:var(--rose);background:var(--card2)}
+.back{display:none;align-items:center;gap:6px;min-height:52px;padding:0 20px 0 10px;border-radius:26px;background:var(--ink);color:var(--bg);font-weight:800;font-size:18px;margin-right:6px;box-shadow:0 3px 12px rgba(0,0,0,.3)}
+.back svg{width:28px;height:28px}.back.show{display:inline-flex}
+.sm.wb{height:48px;padding:0 18px 0 12px;border-radius:24px;background:var(--ink);color:var(--bg);font-weight:800;font-size:17px}
+.ur{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ur button{height:44px;border-radius:14px;background:var(--card2);color:var(--ink);font-weight:700;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:6px}.ur button svg{width:22px;height:22px}.ur button:disabled{opacity:.35}
+.dbtn.danger{grid-column:1/-1;background:var(--red);color:#fff;font-weight:700;font-size:16px;justify-content:center}
+.addcat{display:block;width:100%;margin:-2px 0 8px;padding:10px 12px;border-radius:12px;background:var(--card2);color:var(--ink);font-weight:700;font-size:15px;text-align:left}
+.tl{display:flex;align-items:center;gap:6px;flex:1 1 100%}
+.helpbtn{margin-left:auto;height:44px;padding:0 16px 0 10px;border-radius:22px;background:var(--rose);color:#1a0f1f;font-weight:700;font-size:16px;display:inline-flex;align-items:center;gap:6px}.helpbtn svg{width:22px;height:22px}
+.hq{border-top:1px solid var(--line)}.hq>summary{min-height:52px;display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;list-style:none;padding:6px 0}.hq>summary::-webkit-details-marker{display:none}.hq>summary::after{content:'›';margin-left:auto;font-size:20px;color:var(--mute)}.hq[open]>summary::after{transform:rotate(90deg)}
+.hq ol{margin:0 0 10px;padding-left:22px;font-size:16px;line-height:1.5}.hq ol li{margin-bottom:4px}
+.hl{animation:hlp 1.2s ease-in-out 3}@keyframes hlp{50%{box-shadow:0 0 0 6px var(--rose)}}
+.ans{background:var(--card2);border-radius:16px;padding:12px 14px;white-space:pre-wrap;font-size:16px;line-height:1.5;margin:10px 0}
+.jump{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.jump button{flex:none;height:40px;padding:0 14px;border-radius:20px;background:var(--card);font-size:16px;font-weight:500}
+.panel{scroll-snap-type:y proximity;scroll-padding-top:200px;scroll-padding-bottom:90px}
+.hrow,.hgrp summary{scroll-snap-align:start}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.mon{display:flex;align-items:center;gap:4px}
+.mon b{font-weight:500;white-space:nowrap;min-width:0;text-align:center;text-transform:capitalize}
+.ib{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--mute)}
+.ib:hover{background:var(--card)}
+.ib svg{width:22px;height:22px}
+h1{font:300 30px/1.05 'Inter Tight',sans-serif;margin:0}
+h2{font:500 15px/1.2 Inter;color:var(--mute);margin:26px 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+h2 a{color:var(--rose);font-size:16px;cursor:pointer}
+.hero{position:relative;aspect-ratio:1;max-width:360px;margin:6px auto 0}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.hero .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:0 40px}
+.hero small{color:var(--mute);font-size:16px}
+.big{font:200 clamp(52px,16vw,78px)/1 'Inter Tight',sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.big span{font-size:.38em;font-weight:300;margin-left:4px;color:var(--mute)}
+.pct{font:500 14px Inter;margin-top:8px}.arc{transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)}
+.pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+.pill{background:var(--card);border-radius:18px;padding:12px 14px}
+.pill small{display:block;color:var(--mute);font-size:15px}
+.pill b{font:500 18px 'Inter Tight';white-space:nowrap}
+.tip{margin-top:12px;background:linear-gradient(120deg,var(--tip1),var(--tip2));border-radius:20px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;font-size:15px}
+.tip svg{flex:none;width:22px;height:22px;color:var(--rose);margin-top:1px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-radius:14px;width:100%;text-align:left}
+button.row:hover{background:var(--card)}
+.ico{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:#1a0f1f}
+.ico svg{width:20px;height:20px}
+.grow{flex:1}
+.grow b{font-weight:500;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grow small{color:var(--mute);font-size:15px}
+.amt{font:500 16px 'Inter Tight';white-space:nowrap;text-align:right}
+.amt.in{color:var(--good)}.amt.out{color:var(--red)}.disp.in{color:var(--good)}.disp.out{color:var(--red)}
+.bar{height:6px;background:var(--line);border-radius:6px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;transition:width .6s}
+.card{background:var(--card);border-radius:22px;padding:6px 10px}
+.day{font-size:15px;color:var(--mute);margin:18px 4px 4px;text-transform:capitalize}
+.search{width:100%;height:48px;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-size:16px;margin-top:12px}
+.search::placeholder{color:var(--mute)}
+.empty{color:var(--mute);text-align:center;padding:40px 10px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:6px 10px calc(8px + env(safe-area-inset-bottom))}
+.nav div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center}
+.nav button{display:grid;justify-items:center;gap:2px;font-size:15px;color:var(--mute);padding:6px 0;min-height:52px}
+.nav button svg{width:22px;height:22px}
+.nav button.on{color:var(--ink)}
+.nav button.on svg{color:var(--rose)}
+.fab{width:58px;height:58px;border-radius:20px;background:var(--rose);color:#1a0f1f;display:grid;place-items:center;margin:-22px auto 0;box-shadow:0 10px 30px rgba(255,143,163,.35)}
+.fab{position:relative;z-index:3}.fab svg{width:28px;height:28px}
+.sheet{position:fixed;inset:0;background:rgba(10,4,12,.92);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.open{display:flex}
+.panel{background:var(--card);width:100%;max-width:760px;border-radius:28px 28px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom));max-height:100%;height:100%;border-radius:0;overflow:auto;animation:up .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.grip{width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:14px;padding:4px}
+.seg button{height:40px;border-radius:11px;color:var(--mute);font-weight:500}
+.seg button.on{background:var(--card2);color:var(--ink)}
+.disp{font:200 54px/1.1 'Inter Tight';text-align:center;margin:14px 0 4px;white-space:nowrap}
+.disp span{font-size:22px;color:var(--mute)}
+.field{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 6px;border-radius:20px;background:var(--bg);color:var(--mute);font-size:16px;border:1px solid transparent}
+.chip i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#1a0f1f}
+.chip i svg{width:15px;height:15px}
+.chip.on{border-color:var(--rose);color:var(--ink)}
+.hint{font-size:15px;color:var(--rose);min-height:20px;margin-top:4px}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.keys button{height:56px;border-radius:16px;background:var(--card2);font:300 24px 'Inter Tight'}
+.keys button:active{background:var(--line)}
+.save{width:100%;height:56px;border-radius:18px;background:var(--rose);color:#1a0f1f;font-weight:600;margin-top:12px;font-size:17px}
+.save.ghost{background:transparent;color:var(--rose);border:1px solid var(--line);height:48px;margin-top:8px}
+.goal{background:var(--card);border-radius:22px;padding:16px;margin-bottom:10px}
+.goal .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.goal b{font:500 18px 'Inter Tight'}
+.goal .bar{height:10px}
+.goal .m{display:flex;justify-content:space-between;color:var(--mute);font-size:15px;margin-top:8px;gap:8px;flex-wrap:wrap}
+.btns{display:flex;gap:8px;margin-top:12px}
+.sm{height:40px;padding:0 14px;border-radius:12px;background:var(--card2);font-size:16px}
+.bedit{width:96px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);text-align:right;padding:0 10px;font:500 16px 'Inter Tight'}
+.toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,20px);background:#fff;color:#1a0f1f;padding:10px 10px 10px 18px;border-radius:16px;display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:.25s;z-index:20;font-size:15px;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{color:#b0304d;font-weight:600;padding:6px 10px}
+.data{background:var(--card);border-radius:22px;padding:16px;margin-top:30px}
+.data h2{margin:0 0 6px;color:var(--ink);font-size:16px}
+.sync{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:16px;margin-bottom:12px}
+.sync i{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}
+.sync.ok i{background:var(--good)}.sync.busy i{background:var(--warn)}.sync.bad i{background:var(--red)}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dbtn{min-height:48px;border-radius:14px;background:var(--card2);font-size:16px;font-weight:500;padding:8px 10px;display:flex;align-items:center;gap:8px;text-align:left}
+.dbtn svg{width:20px;height:20px;flex:none;color:var(--rose)}
+.dbtn.wide{grid-column:1/-1;background:var(--rose);color:#1a0f1f}.dbtn.wide svg{color:#1a0f1f}
+.imlist{max-height:46vh;overflow:auto;margin:10px -4px;border-top:1px solid var(--line)}
+.imr{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.imr input{width:20px;height:20px;accent-color:var(--rose)}
+.imr .nt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.imr small{color:var(--mute);font-size:15px}
+.imr.dup .nt{opacity:.55}
+.sel{height:34px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:16px;padding:0 6px;grid-column:2/4;justify-self:start}
+.tour{position:fixed;left:50%;top:12px;transform:translateX(-50%);width:min(500px,calc(100% - 20px));z-index:30;background:#fff;color:#1a0f1f;border-radius:22px;padding:14px 16px 12px;box-shadow:0 20px 60px rgba(0,0,0,.5);display:none}
+.tour.on{display:block;animation:up .3s}
+.tour small{color:#8a6f86;font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
+.tour p{margin:6px 0 10px;font-size:16px;line-height:1.45}
+.tour .tb{display:flex;gap:8px;justify-content:flex-end}
+.tour button{height:40px;padding:0 16px;border-radius:12px;font-weight:600;font-size:16px;background:#f1e8f0}
+.tour button.go{background:#1a0f1f;color:#fff}
+.wave{display:inline-flex;gap:2px;align-items:flex-end;height:12px}.wave i{width:3px;background:#ff5a7a;border-radius:2px;animation:wv .8s infinite ease-in-out}.wave i:nth-child(2){animation-delay:.15s}.wave i:nth-child(3){animation-delay:.3s}
+@keyframes wv{0%,100%{height:3px}50%{height:12px}}
+.hl{outline:3px solid var(--rose);outline-offset:4px;border-radius:18px;box-shadow:0 0 0 12px rgba(255,143,163,.15);position:relative;z-index:2}
+.tourbtn{width:100%;margin-top:10px;min-height:52px;border-radius:18px;background:var(--card2);display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600}
+.tourbtn svg{width:22px;height:22px;color:var(--rose)}
+.hgrp{border-top:1px solid var(--line);padding:4px 0}
+.hgrp summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 2px;font-weight:600}
+.hgrp summary::-webkit-details-marker{display:none}
+.hgrp summary .ico{width:34px;height:34px;border-radius:11px}.hgrp summary .ico svg{width:17px;height:17px}
+.hgrp summary em{margin-left:auto;font-style:normal;font-weight:500;color:var(--red);font-size:16px;white-space:nowrap}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:6px 8px;align-items:center;padding:8px 0 10px 44px;border-bottom:1px solid var(--line)}
+.hrow:last-child{border-bottom:0}
+.hrow>span{grid-column:1/-1;font-size:16px;line-height:1.3;font-weight:500}
+.hrow .pick{grid-column:1/-1}
+.hx{width:44px;height:40px;border-radius:10px;background:var(--card2);color:var(--red);display:grid;place-items:center}.hx svg{width:18px;height:18px}.hx[hidden]{display:grid;visibility:hidden}
+.hbot{display:grid;grid-template-columns:auto 1fr;gap:8px}.hbot .save{margin-top:0}
+.undo2{height:56px;padding:0 18px;border-radius:18px;border:1px solid var(--line);color:var(--ink);font-weight:600}.undo2:disabled{opacity:.35}
+.hrow input,.hrow select{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px;padding:0 8px;width:100%}
+.hrow input{text-align:right;font-family:'Inter Tight'}.hrow input.has{border-color:var(--rose)}
+.hrow select{font-size:15px;padding:0 8px}
+.htop{position:sticky;top:-14px;background:var(--card);z-index:2;padding:4px 0 8px}
+.hbot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--card);padding:6px 0 4px}
+@media(max-width:420px){.hrow{padding-left:4px}}
+[data-skin=lys]{color-scheme:light;--bg:#f6f2f7;--card:#fff;--card2:#efe8f2;--line:#e2d8e7;--ink:#1a0f1f;--mute:#6e5d78;--navbg:rgba(255,255,255,.94);--tip1:#ffe3ea;--tip2:#efe6ff;--good:#14864f;--red:#d22f40;--warn:#b86a12}
+[data-skin=hav]{--bg:#0d1b2a;--card:#14263a;--card2:#1c3249;--line:#284261;--mute:#a9bccf;--navbg:rgba(13,27,42,.94);--tip1:#1d3550;--tip2:#162c44}
+[data-skin=skov]{--bg:#0f1d17;--card:#172a21;--card2:#1f372b;--line:#2a4638;--mute:#a9c4b6;--navbg:rgba(15,29,23,.94);--tip1:#1d3a2c;--tip2:#173026}
+[data-skin=kontrast]{--bg:#000;--card:#121212;--card2:#1e1e1e;--line:#666;--mute:#e6e6e6;--navbg:rgba(0,0,0,.96);--tip1:#1a1a1a;--tip2:#1a1a1a;--good:#5df0a0;--red:#ff6b73}
+[data-font] body,[data-font] button,[data-font] input,[data-font] select,[data-font] .big,[data-font] .disp,[data-font] h1,[data-font] .amt,[data-font] .pill b{font-family:var(--ff)!important}
+.setg{margin:16px 0 6px;font-size:15px;color:var(--mute)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;padding:0 14px;border-radius:14px;background:var(--bg);border:2px solid var(--line);font-weight:500;display:flex;align-items:center;gap:8px}
+.opt.on{border-color:var(--rose)}
+.sw{width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.5)}
+.note{color:var(--mute);font-size:15px;text-align:center;margin-top:26px}
+.note button{color:var(--rose);font-size:15px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.qlist{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}.qrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:16px;border-radius:16px;border:0;background:var(--card2,rgba(255,255,255,.08));color:inherit;font:inherit;font-size:18px;font-weight:700;cursor:pointer}.qrow span{flex:1}.qrow small{font-size:15px;opacity:.7;font-weight:600}.qrow b{opacity:.5}.qrow.add{background:transparent;border:2px dashed currentColor;opacity:.85}.qwho{margin:12px 0 4px}.qwho b{display:block;margin-bottom:6px}.qwho small{font-weight:500;opacity:.7}.qwho .chips{display:flex;flex-wrap:wrap;gap:6px}.qwho .chip{padding:10px 14px;border-radius:999px;border:0;background:var(--card2,rgba(255,255,255,.1));color:inherit;font:inherit;font-weight:700}.qwho .chip.on{background:var(--good);color:#06291a}
+.ptb{position:sticky;top:-14px;z-index:2;margin:0 0 8px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.nav .fab{color:#1a0f1f}.nav .fab svg{stroke-width:3}
+.tl #ttl{min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.back.show~#ttl{font-size:21px;font-weight:500}.back.show{padding:0 16px 0 8px}.tl .helpbtn{flex:none}
+
+input,textarea,select{font-size:max(16px,1em)!important}html,body{overflow-x:clip;max-width:100%}
+
+.startind{margin-top:12px;min-height:48px;padding:0 20px;white-space:nowrap;max-width:100%;border-radius:25px;background:var(--good);color:#06291a;font-weight:800;font-size:17px}
+.mood,.big,.pill b,.food,.ins,h1,b{font-family:'Inter Tight',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.nav{padding-bottom:8px!important}
+html.iframe .app{padding-bottom:96px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="tl"><button class="back" id="back" aria-label="Tilbage til overblikket"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Tilbage</button><h1 id="ttl">Overblik</h1><button class="helpbtn" id="helpbtn" aria-label="Hjælp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>Hjælp</button></div>
+    <div class="mon">
+      <button class="ib" id="prev" aria-label="Forrige måned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <b id="mlab"></b>
+      <button class="ib" id="next" aria-label="Næste måned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="savechip" id="savechip" aria-live="polite"><i></i><span>Gemt</span></button>
+      <button class="ib" id="setbtn" aria-label="Indstillinger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+    <div class="ur"><button id="undoB" disabled aria-label="Fortryd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Fortryd</button><button id="redoB" disabled aria-label="Gentag">Gentag<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></div>
+  </div>
+  <main id="view"></main>
+  <section class="data">
+   <h2>Dine data</h2>
+   <div class="sync" id="sync"><i></i><span>Gemmes på denne enhed</span></div>
+   <div class="dgrid">
+    <button class="dbtn wide" id="bankbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>Indlæs poster fra banken (CSV-fil)</button>
+    <button class="dbtn" id="bakbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Hent sikkerheds&shy;kopi</button>
+    <button class="dbtn" id="setbtn2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Indstillinger: tekst, farver, skrift</button>
+    <button class="dbtn" data-v="trash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>Papirkurv</button>
+    <button class="dbtn" id="resbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>Indlæs sikkerheds&shy;kopi</button>
+    <button class="dbtn danger" id="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>Nulstil hele budgettet</button>
+   </div>
+   <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><b style="font-size:15px">Samarbejde</b><p id="sharestat" style="color:var(--mute);font-size:16px;margin:4px 0 8px"></p><button class="dbtn" id="sharebtn" data-v="sam" style="width:100%"></button></div>
+   <input type="file" id="bonf" accept="image/*" capture="environment" hidden>
+   <input type="file" id="bankf" accept=".csv,.txt,text/csv" hidden>
+   <input type="file" id="bakf" accept=".json,application/json" hidden>
+  </section>
+  <p class="note" style="margin-bottom:4px">Budget og Mad · version 120</p>
+  </div>
+
+<nav class="nav"><div>
+  <button data-v="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/></svg>Overblik</button>
+  <button data-v="tx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>Poster</button>
+  <button class="fab" id="add" aria-label="Tilføj post"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-v="bud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 19V11M12 19V5M19 19v-6"/></svg>Budget</button>
+  <button data-v="goal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg>Mål</button>
+</div></nav>
+
+<div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
+<div class="tour" id="tour" role="dialog" aria-live="polite"><small><span class="wave" id="wave"><i></i><i></i><i></i></span><span id="tstep"></span></small><p id="ttext"></p><div class="tb"><button id="tstop">Stop</button><button class="go" id="tnext">Næste</button></div></div>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="undo">Fortryd</button></div>
+
+<script>if(window.parent!==window)document.documentElement.classList.add('iframe');
+{
+const P={
+ cart:'<path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>',
+ home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
+ car:'<path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><circle cx="7.5" cy="13" r=".8"/><circle cx="16.5" cy="13" r=".8"/>',
+ star:'<path d="M12 4l2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.8 5.4-.7z"/>',
+ loop:'<path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/>',
+ shirt:'<path d="M8 4l-5 3 2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0z"/>',
+ heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+ dots:'<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>',
+ coin:'<circle cx="12" cy="12" r="8"/><path d="M12 7v10M9.5 9.5h4a1.8 1.8 0 0 1 0 3.5h-3a1.8 1.8 0 0 0 0 3.5h4"/>',
+ shield:'<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+ kid:'<circle cx="12" cy="12" r="8"/><path d="M9 14a3.5 3.5 0 0 0 6 0"/><circle cx="9.5" cy="10" r=".6"/><circle cx="14.5" cy="10" r=".6"/>',
+ bank:'<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+ paw:'<circle cx="7" cy="10" r="1.8"/><circle cx="17" cy="10" r="1.8"/><circle cx="10" cy="6" r="1.8"/><circle cx="14" cy="6" r="1.8"/><path d="M8 17c0-2.5 2-4.5 4-4.5s4 2 4 4.5c0 1.8-1.6 2.5-4 2.5s-4-.7-4-2.5z"/>',
+ moto:'<circle cx="6" cy="16" r="3"/><circle cx="18" cy="16" r="3"/><path d="M6 16l4-6h5l3 6M13 10l-1-3h-2M15 10h3"/>',
+ boat:'<path d="M3 16h18l-2 4H5zM12 3v11M12 4l6 9h-6"/>',
+ cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ minus:'<path d="M5 12h14"/>',
+ gift:'<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1.5-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3.5-2-5 1"/>',
+ baby:'<circle cx="12" cy="8" r="4"/><path d="M6 21c0-3.3 2.7-6 6-6s6 2.7 6 6"/>',
+ bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'
+};
+const ic=(k)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${P[k]}</svg>`;
+const CATS={
+ mad:{n:'Mad',i:'cart',c:'#ff8fa3'},
+ bolig:{n:'Bolig',i:'home',c:'#c9b8e6'},
+ transport:{n:'Transport',i:'car',c:'#ffc2a8'},
+ fritid:{n:'Fritid',i:'star',c:'#f7d38b'},
+ abon:{n:'Abonnementer',i:'loop',c:'#8f7aa8'},
+ toj:{n:'Tøj',i:'shirt',c:'#f5a8c9'},
+ sundhed:{n:'Sundhed',i:'heart',c:'#9fe0c7'},
+ andet:{n:'Andet',i:'dots',c:'#d8cfe0'},
+ fors:{n:'Forsikringer',i:'shield',c:'#a8d8ff'},
+ born:{n:'Børn',i:'kid',c:'#ffd9a8'},
+ laan:{n:'Lån og pension',i:'bank',c:'#b8c0ff'},
+ dyr:{n:'Kæledyr',i:'paw',c:'#e8c4a0'},
+ opsp:{n:'Opsparing',i:'star',c:'#c9a3ff'},
+ lon:{n:'Indtægt',i:'coin',c:'#9fe0c7'}
+};
+const KEYS={mad:['netto','rema','føtex','fotex','lidl','bilka','meny','coop','irma','spar','kvickly','løvbjerg','bager','slagter','dagligvare'],
+ transport:['dsb','rejsekort','benzin','diesel','clever','opladning','parkering','tog','bus','taxa','circle k','q8','ok ','shell','ingo','uno-x','f24','værksted','bro'],
+ abon:['spotify','netflix','viaplay','hbo','disney','tv2','youtube','icloud','mobil','telefon','internet','fitness'],
+ fors:['forsikring','tryg','topdanmark','alm. brand','codan','gjensidige','sygeforsikring'],
+ born:['institution','sfo','vuggestue','børnehave','dagpleje','lommepenge'],
+ laan:['realkredit','totalkredit','nykredit','pension','a-kasse','fagforening','afdrag','ydelse'],
+ dyr:['dyrlæge','zoo','fressnapf','dyrehandel','kattegrus','hundefoder','kattefoder'],
+ bolig:['husleje','el ','strøm','vand','varme','ikea','jysk','bauhaus','silvan','harald nyborg'],
+ fritid:['biograf','restaurant','café','cafe','bar','koncert','tivoli','pizza','sushi','mcdonald','burger','gave','bog'],
+ toj:['h&m','zara','vero moda','jack','sko','tøj','magasin','zalando'],
+ sundhed:['apotek','læge','tandlæge','frisør','matas','normal'],
+ lon:['løn','lon','overførsel','refusion','skat retur','børnepenge','su']};
+const guess=(t)=>{t=' '+t.toLowerCase()+' ';for(const k in KEYS)if(KEYS[k].some(w=>t.includes(w)))return k;return null};
+
+const kr=(v,d=0)=>new Intl.NumberFormat('da-DK',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
+const esc=(s)=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=new Date();today.setHours(12,0,0,0);
+const uid=()=>Math.random().toString(36).slice(2,10);
+
+function demo(){
+ const tx=[],add=(mo,day,amt,cat,note)=>{const d=new Date(today.getFullYear(),today.getMonth()+mo,day,12);if(d<=today)tx.push({id:uid(),amt,cat,note,date:iso(d)})};
+ for(const mo of [-1,0]){
+  const shops=['Netto','Rema 1000','Føtex','Lidl','Bager'];
+  for(let d=2;d<=30;d+=2)add(mo,d,-Math.round(90+((d*37+mo*11)%260)),'mad',shops[d%5]);
+  add(mo,4,-180,'transport','Rejsekort');add(mo,9,-420,'transport','Clever opladning');add(mo,22,-390,'transport','Clever opladning');
+  add(mo,7,-245,'fritid','Café');add(mo,13,-389,'fritid','Pizza fredag');add(mo,20,-540,'fritid','Biograf');
+  add(mo,11,-499,'toj','H&M');add(mo,17,-165,'sundhed','Apotek');add(mo,24,-350,'andet','Gave');
+ }
+ return {tx,bud:{mad:4200,bolig:8600,transport:1200,fritid:1400,abon:600,toj:700,sundhed:400,fors:1500,born:0,laan:0,dyr:600,andet:500},
+  inc:[{id:uid(),who:'Mig',n:'Løn',a:18500,day:1,from:iso(new Date(today.getFullYear(),today.getMonth()-1,1,12))},{id:uid(),who:'Min partner',n:'Løn',a:17200,day:1,from:iso(new Date(today.getFullYear(),today.getMonth()-1,1,12))}],skip:[],own:[{id:'odemo3',t:'pers',name:'Mig'},{id:'odemo4',t:'pers',name:'Min partner'},{id:'odemo1',t:'bil',name:''},{id:'odemo2',t:'hund',name:''}],
+  fix:[['Husleje / boligafgift',7900,'bolig',1,1],['El',450,'bolig',5,1],['Vand og afledning',570,'bolig',1,3],['Mig: Mobil',149,'abon',15,1,'odemo3','Mobil'],['Min partner: Mobil',149,'abon',15,1,'odemo4','Mobil'],['Internet',150,'abon',15,1],['Streaming (Netflix m.fl.)',129,'abon',3,1],['Musik (Spotify m.fl.)',119,'abon',2,1],['Indboforsikring',780,'fors',1,3],['Bil: Bilforsikring',1650,'fors',1,3,'odemo1','Bilforsikring'],['Bil: Grøn ejerafgift',1240,'transport',1,6,'odemo1','Grøn ejerafgift'],['Hund: Foder',350,'dyr',1,1,'odemo2','Foder'],['Hund: Sygeforsikring',219,'fors',1,1,'odemo2','Sygeforsikring']].map(([n,a,cat,day,freq,g,k])=>({id:uid(),n,a,cat,day,freq,...(g?{g,k}:{}),from:iso(new Date(today.getFullYear(),today.getMonth()-1,1,12))})),
+  goals:[{id:uid(),n:'Sommerferie',t:40000,s:9500,d:'2027-06-01'},{id:uid(),n:'Buffer til uforudsete ting',t:15000,s:11200,d:''}]};
+}
+// Budget og Mad 4, version 26: data ligger inde i appens egne data (kun på denne enhed). Ingen eksempeltal.
+const BRO=(()=>{try{return window.parent!==window&&window.parent.RAADERUM?window.parent.RAADERUM:null}catch(e){return null}})();
+if(!BRO){location.replace('./#budget');throw new Error('Budget åbnes inde i appen')}
+const TOM=()=>({tx:[],bud:{mad:0,bolig:0,transport:0,fritid:0,abon:0,toj:0,sundhed:0,fors:0,born:0,laan:0,dyr:0,andet:0},goals:[],inc:[],skip:[],fix:[],own:[],ch:[],trash:[]});
+let S;try{S=BRO?BRO.hent():JSON.parse(localStorage.getItem('madapp-v1-raaderum'))}catch(e){}
+if(!S||!S.tx)S=TOM();S.bud=S.bud||{};
+S.inc=S.inc||[];S.inc.forEach(x=>{if(x.who==null)x.who=''});S.skip=S.skip||[];S.goals=S.goals||[];S.fix=S.fix||[];S.own=S.own||[];S.ch=S.ch||[];S.trash=(S.trash||[]).filter(t=>Date.now()-t.ts<30*864e5);
+let DB=null,COL=null,busy=false,again=false,qt=null;const last={};
+const saveLocal=()=>{try{if(BRO)BRO.gem(S);else localStorage.setItem('madapp-v1-raaderum',JSON.stringify(S))}catch(e){}};
+let PREV=null;const COLS=['tx','fix','inc','goals'];
+let HIST=[],FUT=[],SNAP=JSON.stringify(S);
+function urBtns(){const u=$('undoB'),r=$('redoB');if(u)u.disabled=!HIST.length;if(r)r.disabled=!FUT.length}
+function histStep(){const j=JSON.stringify(S);if(j!==SNAP){HIST.push(SNAP);if(HIST.length>50)HIST.shift();FUT=[];SNAP=j}urBtns()}
+function histReset(){HIST=[];FUT=[];SNAP=JSON.stringify(S);urBtns()}
+function histGo(from,to,msg){if(!from.length)return toast(msg[1],null);const cur=JSON.stringify(S);if(cur!==SNAP){HIST.push(SNAP);SNAP=cur;if(from===FUT)FUT=[]}
+ if(!from.length)return toast(msg[1],null);to.push(SNAP);SNAP=from.pop();S=JSON.parse(SNAP);snapPrev();saveLocal();if(typeof DB!=='undefined'&&DB)chip('busy','Gemmer…');else chip('','Gemt ✓');queueRemote();render();urBtns();toast(msg[0],null)}
+const undo=()=>histGo(HIST,FUT,['Fortrudt','Der er ikke mere at fortryde']);
+const redo=()=>histGo(FUT,HIST,['Gentaget','Der er ikke mere at gentage']);
+document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||'')))return;const k=e.key.toLowerCase();if(k==='z'&&!e.shiftKey){e.preventDefault();undo()}else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();redo()}});
+const save=()=>{trackTrash();histStep();saveLocal();if(typeof DB!=='undefined'&&DB){chip('busy','Gemmer…')}else{chip('','Gemt ✓')}queueRemote()};
+
+let view='home',cur=new Date(today.getFullYear(),today.getMonth(),1),q='';
+const $=(id)=>document.getElementById(id);
+const mkey=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const inMonth=(d)=>S.tx.filter(t=>t.date.startsWith(mkey(d)));
+const budTotal=()=>Object.values(S.bud).reduce((a,b)=>a+b,0);
+function spentBy(list){const o={};list.forEach(t=>{if(t.amt<0)o[t.cat]=(o[t.cat]||0)-t.amt});return o}
+
+function row(t){const c=CATS[t.cat]||CATS.andet;
+ return `<button class="row" data-id="${t.id}"><span class="ico" style="background:${c.c}">${ic(c.i)}</span><span class="grow"><b>${esc(t.note||c.n)}</b><small>${c.n}${t.who?' · <span style="color:var(--ink)">'+esc(t.who)+'</span>':''}</small></span><span class="amt ${t.amt>0?'in':'out'}">${t.amt>0?'+':'−'}${kr(Math.abs(t.amt),Math.abs(t.amt)%1?2:0)} kr</span></button>`}
+
+function home(){
+ const list=inMonth(cur),sp=spentBy(list),spent=Object.values(sp).reduce((a,b)=>a+b,0);
+ const inc=list.filter(t=>t.amt>0).reduce((a,t)=>a+t.amt,0),incPlan=Math.max(inc,recurOn(cur).filter(r=>r.amt>0).reduce((a,r)=>a+r.amt,0)),fixM=recurOn(cur).filter(r=>r.amt<0).reduce((a,r)=>a-r.amt,0),BT=budTotal(),B=BT>fixM?BT:Math.max(BT,incPlan);
+ const dim=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate();
+ const isNow=mkey(cur)===mkey(today),past=cur<new Date(today.getFullYear(),today.getMonth(),1);
+ const dayNo=isNow?today.getDate():past?dim:0,left=dim-dayNo+(isNow?1:0);
+ const rest=B-spent,perDay=left>0?rest/left:0;
+ const frac=Math.min(spent/B,1),tfrac=dayNo/dim;
+ const C=2*Math.PI*44,over=spent>B;
+ const FIX=['bolig','abon'],vB=Object.entries(S.bud).filter(([k])=>!FIX.includes(k)).reduce((a,[,v])=>a+v,0),vS=Object.entries(sp).filter(([k])=>!FIX.includes(k)).reduce((a,[,v])=>a+v,0),varPace=vB?vS/vB:0;
+ const forecast=dayNo>2?spent/dayNo*dim:spent;
+ const VB=Math.max(0,B-fixM);
+ const varOn=(ds)=>list.filter(t=>t.amt<0&&!t.rec&&t.date===ds).reduce((a,t)=>a-t.amt,0),varBefore=(ds)=>list.filter(t=>t.amt<0&&!t.rec&&t.date<ds).reduce((a,t)=>a-t.amt,0);
+ const allow=(d)=>{const ds=iso(new Date(cur.getFullYear(),cur.getMonth(),d,12));return {ds,a:(VB-varBefore(ds))/(dim-d+1),u:varOn(ds)}};
+ const tday=isNow?allow(dayNo):null,leftToday=tday?tday.a-tday.u:0;
+ const madB=S.bud.mad||0,madS=sp.mad||0,madLeft=madB-madS,madDay=left>0?madLeft/left:0;
+ const days=isNow?[...Array(Math.min(dayNo,7))].map((_,i)=>dayNo-i).map(d=>({d,...allow(d)})):[];
+ // smart tip
+ let tip;
+ const top=Object.entries(sp).filter(([k])=>S.bud[k]).map(([k,v])=>[k,v/S.bud[k]]).sort((a,b)=>b[1]-a[1])[0];
+ if(!list.length)tip='Ingen poster endnu denne måned. Tryk på plus-knappen for at lægge den første ind – det tager tre sekunder.';
+ else if(past)tip=over?`Måneden sluttede ${kr(spent-B)} kr over budget.`:`Flot – måneden sluttede med ${kr(B-spent)} kr tilovers. Overvej at flytte dem til et af dine mål.`;
+ else if(forecast>B*1.03)tip=`Med det nuværende tempo ender du omkring <b>${kr(forecast-B)} kr over</b>. Hold dig under ${kr(Math.max(perDay,0))} kr om dagen, så når du det.`;
+ else if(top&&top[1]>.9)tip=`${CATS[top[0]].n} har brugt ${Math.round(top[1]*100)} % af sit budget. Resten af måneden kører fint.`;
+ else tip=`Du ligger godt. Fortsætter du sådan, har du cirka <b>${kr(B-forecast)} kr</b> tilovers når måneden slutter.`;
+ const cats=Object.entries(sp).sort((a,b)=>b[1]-a[1]);
+ const recent=[...list].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+ return `
+ <div class="hero">
+  <svg viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9af5c4"/><stop offset="1" stop-color="#2fc28a"/></linearGradient></defs>
+   <circle cx="50" cy="50" r="44" fill="none" style="stroke:var(--card2)" stroke-width="5"/>
+   <circle class="arc" cx="50" cy="50" r="44" fill="none" stroke="${over?'#ff5a63':'url(#g)'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-frac)}"/>
+   ${isNow?`<circle cx="${50+44*Math.cos(tfrac*2*Math.PI)}" cy="${50+44*Math.sin(tfrac*2*Math.PI)}" r="2.2" fill="#fff"/>`:''}
+  </svg>
+  <div class="c">
+   <small>${isNow?'Til overs i dag':past?'Resultat for måneden':'Budget for måneden'}</small>
+   <div class="big" style="${isNow&&leftToday<0?'color:var(--red)':''}">${kr(isNow?leftToday:past?B-spent:B)}<span>kr</span></div>
+   <small>${isNow?`af ${kr(Math.max(tday.a,0))} kr i dag · ${kr(Math.max(rest,0))} kr tilbage i måneden`:`${kr(spent)} af ${kr(B)} kr brugt`}</small>
+   ${!(B>0)&&!spent?`<button class="startind" data-qf="ind">Skriv din løn ind ›</button>`:''}
+   ${dayNo&&(B>0||spent)?(()=>{const bad=isNow?(rest<0||varPace>tfrac+.15):spent>B,warn=!bad&&isNow&&varPace>tfrac+.05;const col=bad?'var(--red)':warn?'var(--warn)':'var(--good)';const mouth=bad?'M8.5 16.5q3.5-3 7 0':warn?'M8.5 15.5h7':'M8.5 14.5q3.5 3 7 0';
+    return `<span class="mood" style="color:${col}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10" r=".9" fill="currentColor"/><circle cx="15" cy="10" r=".9" fill="currentColor"/><path d="${mouth}"/></svg>${bad?'Du har brugt for meget':warn?'Pas lidt på':'Det går fint'}</span>`})():''}
+  </div>
+ </div>
+ <div class="pills">
+  <div class="pill"><small>Indtægt</small><b style="color:var(--good)">${kr(inc)} kr</b></div>
+  <div class="pill"><small>Brugt</small><b style="color:var(--red)">${kr(spent)} kr</b></div>
+  <div class="pill"><small>Til overs</small><b style="color:${inc-spent<0?'var(--warn)':'var(--good)'}">${kr(inc-spent)} kr</b></div>
+ </div>
+ ${madB?(()=>{const fc=isNow&&dayNo>3?madS/dayNo*dim:madS,warnTxt=madLeft<0?`Du er <b>${kr(-madLeft)} kr over</b> madbudgettet.`:isNow&&fc>madB*1.05?`Med jeres tempo ender I ca. <b>${kr(fc-madB)} kr over</b> madbudgettet.`:'';return `<button class="food" data-food>${warnTxt?`<div class="fwarn ${madLeft<0?'bad':''}">${ic('bulb')}<span>${warnTxt} Tryk for gode råd.</span></div>`:''}<div class="t"><b>${ic('cart')}Mad</b><span class="amt" style="color:${madLeft<0?'var(--red)':'var(--good)'}">${madLeft<0?kr(-madLeft)+' kr over':kr(madLeft)+' kr tilbage'}</span></div>
+  <div class="bar" style="height:10px"><i style="width:${Math.min(madS/madB,1)*100}%;background:${madLeft<0?'var(--red)':'var(--rose)'}"></i></div>
+  <div class="m"><span>${kr(madS)} af ${kr(madB)} kr brugt</span>${isNow&&madLeft>0?`<span>ca. <b style="color:var(--ink)">${kr(madDay)} kr</b> om dagen</span>`:''}</div><div class="frad">Gode råd til madbudgettet ›</div></button>`})():''}
+ ${days.length?`<h2>Til overs dag for dag</h2><div class="days">${days.map(x=>{const lo=x.a-x.u;return `<div class="dcell ${x.d===dayNo?'now':''}"><small>${x.d===dayNo?'I dag':(w=>w.charAt(0).toUpperCase()+w.slice(1))(new Date(x.ds+'T12:00').toLocaleDateString('da-DK',{weekday:'short'}))+' '+x.d+'.'}</small><b style="color:${lo<0?'var(--red)':'var(--good)'}">${lo<0?'−':'+'}${kr(Math.abs(lo))}</b><small>brugt ${kr(x.u)}</small></div>`}).join('')}</div>`:''}
+ <div class="acts3"><button class="big3 ind" data-qf="ind">${ic('plus')}<span>Penge ind</span></button><button class="big3 ud" data-qf="ud">${ic('minus')}<span>Penge ud</span></button><button class="big3 cam" id="bonbtn">${ic('cam')}<span>Bon</span></button></div>
+ <h2>Hvad vil du se?</h2>
+ <div class="qgrid">${[['tx','Poster','dots'],['bon','Bonner','cam'],['goal','Opsparing','star'],['year','Hele året','coin'],['bud','Faste udgifter','home'],['mad','Mad','cart'],['trash','Papirkurv','loop'],['help','Hjælp','bulb']].map(([v,t,i])=>`<button class="qt" data-q="${v}">${ic(i)}<span>${t}</span></button>`).join('')}</div>
+ <div style="display:none"><button class="bonlink" data-v="bon">${ic('cam')}Mine bonner (${bonList().length})</button><button class="bonlink" data-v="trash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>Papirkurv (${(S.trash||[]).length})</button></div>
+ <h2>Brugt i ${cur.toLocaleDateString('da-DK',{month:'long'})} <a data-go="tx">Se alle</a></h2>
+ <div class="card">${cats.length?cats.map(([k,v])=>{const c=CATS[k],b=S.bud[k]||0,p=b?v/b:0;
+  return `<div class="row"><span class="ico" style="background:${c.c}">${ic(c.i)}</span><span class="grow"><b>${c.n}</b><div class="bar"><i style="width:${Math.min(p,1)*100}%;background:${p>1?'var(--red)':c.c}"></i></div></span><span class="amt out">${kr(v)} kr${b?`<br><small style="color:var(--mute);font:13px Inter">af ${kr(b)}</small>`:''}</span></div>`}).join(''):'<p class="empty">Intet brugt endnu. Tag et billede af din første bon.</p>'}</div>
+ <details class="more"><summary>Mere: tips, udfordringer, alle måneder</summary>
+ <div class="tip">${ic('bulb')}<div>${tip}</div></div>
+ ${SAM||DBX?`<button class="tourbtn" data-v="sam" style="position:relative"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.6"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M15 14.3c3 0 6 1.7 6 4.7"/></svg>${samWait()?`Din partner har sendt ${samWait()} ${samWait()===1?'ting':'ting'} – se og godkend`:'Samarbejde med din partner'}${samWait()?`<span class="tag" style="background:var(--red);color:#fff;margin-left:4px">${samWait()}</span>`:''}</button>`:''}
+ ${coachHtml()}
+ <button class="tourbtn" data-year><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Se alle måneder i året</button>
+ <button class="tourbtn" id="tourbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l5 4V6L7 10H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>Hør hvad appen kan – rundvisning med tale</button>
+ </details>
+ <div style="display:none">${cats.length?cats.map(([k,v])=>{const c=CATS[k],b=S.bud[k]||0,p=b?v/b:0;
+  return `<div class="row"><span class="ico" style="background:${c.c}">${ic(c.i)}</span><span class="grow"><b>${c.n}</b><div class="bar"><i style="width:${Math.min(p,1)*100}%;background:${p>1?'var(--warn)':c.c}"></i></div></span><span class="amt out">${kr(v)} kr<br><small style="color:var(--mute);font:13px Inter">af ${kr(b)}</small></span></div>`}).join(''):'<p class="empty">Intet brugt endnu</p>'}</div>
+ <h2>Seneste <a data-go="tx">Alle poster</a></h2>
+ <div class="card">${recent.length?recent.map(row).join(''):'<p class="empty">Ingen poster</p>'}</div>`;
+}
+
+function txv(){
+ let list=inMonth(cur).filter(t=>!q||fz(q,t.note+' '+(CATS[t.cat]||{}).n+' '+(t.who||''))>0).sort((a,b)=>b.date.localeCompare(a.date));
+ const g={};list.forEach(t=>(g[t.date]=g[t.date]||[]).push(t));
+ return `<button class="dbtn wide" id="bankbtn2" style="width:100%;margin-top:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>Indlæs poster fra banken</button><input class="search" id="q" placeholder="Søg fx Netto, mad, café…" value="${esc(q)}" autocomplete="off">
+ ${Object.keys(g).length?Object.entries(g).map(([d,ts])=>{const dd=new Date(d+'T12:00');const lab=d===iso(today)?'I dag':d===iso(new Date(today-864e5))?'I går':dd.toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'});
+  const sum=ts.reduce((a,t)=>a+t.amt,0);
+  return `<div class="day">${lab} <span style="float:right;color:${sum<0?'var(--red)':'var(--good)'}">${sum<0?'−':'+'}${kr(Math.abs(sum))} kr</span></div><div class="card">${ts.map(row).join('')}</div>`}).join(''):`<p class="empty">${q?'Intet matcher din søgning':'Ingen poster i denne måned'}</p>`}`;
+}
+
+function budv(){
+ const sp=spentBy(inMonth(cur)),B=budTotal(),spent=Object.values(sp).reduce((a,b)=>a+b,0);
+ return `<div class="pills" style="grid-template-columns:1fr 1fr;margin-top:12px"><div class="pill"><small>Samlet budget</small><b>${kr(B)} kr</b></div><div class="pill"><small>Tilbage</small><b style="color:${B-spent<0?'var(--warn)':'var(--good)'}">${kr(B-spent)} kr</b></div></div>
+ <div class="jump">${[['s-ind','Indtægter'],['s-fast','Faste udgifter'],['s-kat','Budget pr. kategori']].map(([i,t])=>`<button data-jump="${i}">${t}</button>`).join('')}<button data-year>Alle måneder</button><button data-go2="house">Udfyld listen</button></div>
+ <h2 id="s-ind">Faste indtægter <a id="nl">+ Tilføj løn</a></h2>
+ <div class="card">${S.inc.length?S.inc.map(x=>`<button class="row" data-inc="${x.id}"><span class="ico" style="background:var(--good)">${ic('coin')}</span><span class="grow"><b>${esc(x.who||x.n)}</b><small>${x.who?esc(x.n)+' · ':''}d. ${x.day}. hver måned · tryk for at rette</small></span><span class="amt in">+${kr(x.a)} kr</span></button>`).join('')+`<div class="row" style="border-top:1px solid var(--line);border-radius:0"><span class="grow"><b>I alt pr. måned</b></span><span class="amt in">+${kr(S.inc.reduce((a,x)=>a+x.a,0))} kr</span></div>`+(()=>{const g={};S.inc.forEach(x=>{const k=x.who||'Uden navn';g[k]=(g[k]||0)+x.a});const e=Object.entries(g);return e.length>1?`<div style="display:flex;flex-wrap:wrap;gap:8px;padding:2px 4px 12px">${e.map(([k,v])=>`<span class="sm" style="display:inline-flex;align-items:center;gap:6px">${esc(k)} <b style="color:var(--good);font-weight:500">${kr(v)} kr</b></span>`).join('')}</div>`:''})():'<p class="empty">Ingen faste indtægter endnu. Tilføj din løn, så kommer den ind af sig selv hver måned.</p>'}</div>
+ <h2 id="s-fast">Faste udgifter <a id="nf">+ Tilføj egen</a></h2>
+ <button class="act cam" id="wizbtn" style="width:100%;margin-bottom:10px">${ic('plus')}<span>Skriv faste udgifter ind – trin for trin</span></button>
+ <button class="dbtn" id="house" style="width:100%;margin-bottom:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/><path d="M9 14h6M9 17h4"/></svg>Se hele listen (forsikringer, medicin, bil, dyr …)</button>
+ <div class="card">${S.fix.length?S.fix.map(x=>{const c=CATS[x.cat]||CATS.andet;return `<button class="row" data-fix="${x.id}"><span class="ico" style="background:${c.c}">${ic(c.i)}</span><span class="grow"><b>${esc(x.n)}</b><small>${c.n} · ${FQ[x.freq||1]}${x.who&&!x.med?' · <span style="color:var(--ink)">'+esc(x.who)+'</span>':''}</small></span><span class="amt out">−${kr(x.a)} kr</span></button>`}).join('')+`<div class="row" style="border-top:1px solid var(--line);border-radius:0"><span class="grow"><b>I alt pr. måned</b><small>i gennemsnit</small></span><span class="amt out">−${kr(fixMonthly())} kr</span></div>`:'<p class="empty">Ingen faste udgifter endnu. Tilføj husleje, el og abonnementer, så kommer de ind af sig selv hver måned.</p>'}</div>
+ <h2 id="s-kat">Budget pr. kategori – tryk på et beløb for at ændre det</h2>
+ <div class="card">${Object.keys(CATS).filter(k=>k!=='lon').map(k=>{const c=CATS[k],b=S.bud[k]||0,v=sp[k]||0,p=b?v/b:0;
+  return `<div class="row"><span class="ico" style="background:${c.c}">${ic(c.i)}</span><span class="grow"><b>${c.n}</b><small><span style="color:${v?'var(--red)':'inherit'}">${kr(v)} kr brugt</span> · ${b?(p>1?`${kr(v-b)} kr over`:`${kr(b-v)} kr tilbage`):'intet budget'}</small><div class="bar"><i style="width:${Math.min(p,1)*100}%;background:${p>1?'var(--warn)':c.c}"></i></div></span><input class="bedit" inputmode="numeric" data-b="${k}" value="${b}" aria-label="Budget for ${c.n}"></div><button class="addcat" data-addcat="${k}">+ Tilføj post under ${c.n}</button>`}).join('')}</div>`;
+}
+
+function goalv(){
+ return `<h2>Dine opsparinger <a id="ng">+ Ny opsparing</a></h2>
+ <div class="chips" style="flex-wrap:wrap;overflow:visible;padding:0 0 14px">${SAVE.filter(n=>!S.goals.some(g=>g.n===n)).slice(0,8).map(n=>`<button class="chip" style="background:var(--card);padding:0 14px;color:var(--ink)" data-qs="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div>
+ ${S.goals.length?S.goals.map(g=>{const p=g.t>0?g.s/g.t:0;let m='';
+  if(g.d){const months=Math.max(1,(new Date(g.d).getFullYear()-today.getFullYear())*12+new Date(g.d).getMonth()-today.getMonth());m=g.s<g.t?`Læg ${kr((g.t-g.s)/months)} kr til side om måneden i ${months} md.`:'Mål nået!'}
+  return `<div class="goal"><div class="t"><b>${esc(g.n)}${g.who?` <small style="font:500 13px Inter;color:var(--mute)">· ${esc(g.who)}</small>`:''}</b><span class="amt">${g.t>0?`${kr(g.s)} / ${kr(g.t)} kr`:`${kr(g.s)} kr sparet`}</span></div>
+  <div class="bar"><i style="width:${Math.min(p,1)*100}%;background:linear-gradient(90deg,#ff8fa3,#c9a3ff)"></i></div>
+  ${g.m?`<div class="m" style="margin-top:4px"><span>Lægges til side automatisk: ${kr(g.m)} kr hver måned</span></div>`:''}<div class="m"><span>${g.t>0?Math.round(p*100)+' %':'Intet mål sat – tryk Ret'}${g.d?' · '+new Date(g.d).toLocaleDateString('da-DK',{month:'long',year:'numeric'}):''}</span><span>${m}</span></div>
+  <div class="btns"><button class="sm" data-gadd="${g.id}">+ Indsæt</button><button class="sm" data-gedit="${g.id}">Ret</button><button class="sm" data-gdel="${g.id}">Slet</button></div></div>`}).join(''):'<p class="empty">Ingen mål endnu</p>'}`;
+}
+
+const TT={trash:'Papirkurv',bon:'Bon-mappe',home:'Overblik',tx:'Poster',bud:'Budget',goal:'Mål',year:'Alle måneder',sam:'Samarbejde'};
+/* ---------- årsoverblik ---------- */
+function recurOn(m){const out=[];const mk=m.getFullYear()*12+m.getMonth();
+ const all=[...S.goals.filter(g=>g.m>0&&g.from).map(g=>({from:g.from,freq:1,amt:-g.m,cat:'opsp',n:'Opsparing: '+g.n})),
+  ...S.inc.map(r=>({from:r.from,freq:r.freq||1,amt:r.a,cat:'lon',n:r.who?r.n+' – '+r.who:r.n})),...S.fix.map(r=>({from:r.from,freq:r.freq||1,amt:-r.a,cat:r.cat,n:r.n}))];
+ all.forEach(r=>{const f=new Date(r.from+'T12:00'),fk=f.getFullYear()*12+f.getMonth();if(mk>=fk&&(mk-fk)%r.freq===0)out.push(r)});return out}
+function yearv(){const y=cur.getFullYear(),nowK=today.getFullYear()*12+today.getMonth();let TI=0,TO=0;
+ const months=[...Array(12)].map((_,i)=>{const m=new Date(y,i,1,12),k=y*12+i,fut=k>nowK;const cats={};let inc=0,out=0;
+  if(!fut){inMonth(m).forEach(t=>{if(t.amt>0)inc+=t.amt;else{out-=t.amt;cats[t.cat]=(cats[t.cat]||0)-t.amt}})}
+  else{recurOn(m).forEach(r=>{if(r.amt>0)inc+=r.amt;else{cats[r.cat]=(cats[r.cat]||0)-r.amt}});Object.entries(S.bud).forEach(([c,v])=>{if(v>(cats[c]||0))cats[c]=v});out=Object.values(cats).reduce((a,v)=>a+v,0)}
+  TI+=inc;TO+=out;return {m,i,k,fut,inc,out,cats}});
+ const mx=Math.max(1,...months.map(x=>Math.max(x.inc,x.out)));
+ return `<div class="pills" style="margin-top:12px"><div class="pill"><small>Indtægt ${y}</small><b style="color:var(--good)">${kr(TI)} kr</b></div><div class="pill"><small>Udgifter ${y}</small><b style="color:var(--red)">${kr(TO)} kr</b></div><div class="pill"><small>Til overs</small><b style="color:${TI-TO<0?'var(--red)':'var(--good)'}">${kr(TI-TO)} kr</b></div></div>
+ <p style="color:var(--mute);font-size:16px;margin:12px 2px 4px">Tryk på en måned for at se, hvad pengene gik til. Kommende måneder er beregnet ud fra jeres budget og faste indtægter og udgifter.</p>
+ ${months.map(x=>{const name=x.m.toLocaleDateString('da-DK',{month:'long'}),left=x.inc-x.out;
+  return `<details class="goal ymon" ${x.k===nowK?'open':''} style="padding:12px 14px"><summary style="list-style:none;cursor:pointer">
+   <div class="t"><b style="text-transform:capitalize">${name}${x.fut?' <small style="font:500 12px Inter;color:var(--mute);background:var(--card2);padding:2px 8px;border-radius:8px;vertical-align:middle">forventet</small>':x.k===nowK?' <small style="font:500 12px Inter;color:#1a0f1f;background:var(--rose);padding:2px 8px;border-radius:8px;vertical-align:middle">nu</small>':''}</b><span class="amt" style="color:${left<0?'var(--red)':'var(--good)'}">${left<0?'−':'+'}${kr(Math.abs(left))} kr</span></div>
+   <div class="bar" style="height:6px;margin-top:8px"><i style="width:${x.inc/mx*100}%;background:var(--good)"></i></div>
+   <div class="bar" style="height:6px;margin-top:4px"><i style="width:${x.out/mx*100}%;background:var(--red)"></i></div>
+   <div class="m"><span style="color:var(--good)">Ind ${kr(x.inc)} kr</span><span style="color:var(--red)">Ud ${kr(x.out)} kr</span></div></summary>
+   <div style="margin-top:8px">${Object.entries(x.cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>{const C=CATS[c]||CATS.andet;return `<div class="row" style="padding:6px 0"><span class="ico" style="background:${C.c};width:34px;height:34px;border-radius:11px">${ic(C.i)}</span><span class="grow"><b>${C.n}</b></span><span class="amt out">−${kr(v)} kr</span></div>`}).join('')||'<p class="empty" style="padding:10px">Ingen udgifter</p>'}
+   ${x.fut?'':`<button class="sm" style="width:100%;margin-top:6px" data-gomonth="${x.i}">Se alle poster i ${name}</button>`}</div></details>`}).join('')}`}
+function runInc(){
+ let added=false;
+ const all=[...S.goals.filter(g=>g.m>0&&g.from).map(g=>({id:'g'+g.id,from:g.from,day:1,freq:1,amt:-g.m,cat:'opsp',note:'Opsparing: '+g.n,goal:g})),...S.inc.map(r=>({...r,amt:r.a,cat:'lon',note:r.who?r.n+' – '+r.who:r.n})),...S.fix.map(r=>({...r,amt:-r.a,note:r.n,who:r.who||''}))];
+ for(const r of all){
+  const f=new Date(r.from+'T12:00');let m=new Date(f.getFullYear(),f.getMonth(),1,12);const fq=r.freq||1;
+  while(m<=today){
+   if(((m.getFullYear()-f.getFullYear())*12+m.getMonth()-f.getMonth())%fq){m=new Date(m.getFullYear(),m.getMonth()+1,1,12);continue}
+   const dim=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),d=new Date(m.getFullYear(),m.getMonth(),Math.min(r.day,dim),12),key=r.id+'|'+mkey(m);
+   if(d<=today&&d>=f&&!S.skip.includes(key)&&!S.tx.some(t=>t.rec===key)){
+    const mk=mkey(m),same=S.tx.find(t=>!t.rec&&t.date.startsWith(mk)&&Math.abs(t.amt-r.amt)<.01);
+    if(same){S.skip.push(key)}else{S.tx.push({id:uid(),amt:r.amt,cat:r.cat,note:r.note,who:r.who||(r.goal&&r.goal.who)||'',date:iso(d),rec:key});if(r.goal&&!(r.goal.t&&r.goal.s>=r.goal.t))r.goal.s+=-r.amt}added=true}
+   m=new Date(m.getFullYear(),m.getMonth()+1,1,12);
+  }
+ }
+ if(added)save();
+}
+function fraIndkob(){if(!BRO)return;S.ud=S.ud||[];let n=0;
+ (BRO.udgifter()||[]).forEach(u=>{if(!u||!u.id||S.ud.includes(u.id)||!(u.belob>0))return;S.ud.push(u.id);S.tx.push({id:uid(),amt:-u.belob,cat:'mad',note:u.tekst||'Indkøb',date:u.dato||iso(today),fra:'indkob'});n++});
+ if(n)saveLocal()}
+function render(){
+ fraIndkob();runInc();
+ $('ttl').textContent=TT[view];$('back').classList.toggle('show',view!=='home'||(window.parent!==window&&typeof window.parent.gaaTil==='function'));
+ $('mlab').textContent=view==='year'?'År '+cur.getFullYear():cur.toLocaleDateString('da-DK',{month:'long',year:'numeric'});
+ $('view').innerHTML={trash:trashv,bon:bonv,home,tx:txv,bud:budv,goal:goalv,year:yearv,sam:samv}[view]();
+ document.querySelectorAll('.nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+ const qi=$('q');if(qi){qi.oninput=()=>{q=qi.value;const p=qi.selectionStart;render();const n=$('q');n.focus();n.setSelectionRange(p,p)}}
+}
+
+/* ---------- add / edit sheet ---------- */
+let F;
+function openAdd(t){
+ F=t?{...t,val:String(Math.abs(t.amt)).replace('.',','),type:t.amt>0?'in':'out',auto:false}:{id:null,val:'',type:'out',cat:'mad',note:'',date:iso(today),auto:true};
+ drawSheet();$('sheet').classList.add('open');
+}
+function drawSheet(){
+ const cats=Object.keys(CATS).filter(k=>F.type==='in'?k==='lon'||k==='andet':k!=='lon');
+ if(!cats.includes(F.cat))F.cat=cats[0];
+ const MAIN=F.type==='in'?['lon','andet']:['mad','transport','fritid','toj','sundhed','andet'],rest=cats.filter(k=>!MAIN.includes(k));
+ if(!MAIN.includes(F.cat)&&!rest.includes(F.cat))F.cat=MAIN[0];
+ $('panel').innerHTML=`<div class="grip"></div>
+ <h1 style="font-size:24px;margin:0 0 2px;text-align:center">${F.id?'Ret':F.type==='in'?'Hvad har du fået?':'Hvad har du købt?'}</h1>
+ <div class="disp ${F.type}" id="disp">${F.val||'0'}<span> kr</span></div>
+ <div class="tiles">${MAIN.map(k=>`<button class="tile ${F.cat===k?'on':''}" data-c="${k}"><i style="background:${CATS[k].c}">${ic(CATS[k].i)}</i>${CATS[k].n}</button>`).join('')}</div>
+ ${rest.length?`<details class="xtra"${rest.includes(F.cat)?' open':''}><summary>Andre kategorier</summary><div class="chips" style="flex-wrap:wrap;overflow:visible">${rest.map(k=>`<button class="chip ${F.cat===k?'on':''}" data-c="${k}"><i style="background:${CATS[k].c}">${ic(CATS[k].i)}</i>${CATS[k].n}</button>`).join('')}</div></details>`:''}
+ <div class="hint" id="hint" style="text-align:center"></div>
+ <div class="keys">${['1','2','3','4','5','6','7','8','9',',','0','⌫'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div>
+ <button class="save" id="ok">${F.id?'Gem ændring':'Gem'}</button>
+ ${F.id?'<button class="save ghost" id="del">Slet</button>':''}
+ <details class="xtra"${F.id||F.type==='in'?' open':''}><summary>Flere valg: navn, dato, hvem</summary>
+ <div class="seg" style="margin-top:6px"><button data-t="out" class="${F.type==='out'?'on':''}">Udgift</button><button data-t="in" class="${F.type==='in'?'on':''}">Indtægt</button></div>
+ <input class="field" id="note" placeholder="Hvad var det? fx Netto, tandlæge" value="${esc(F.note)}" autocomplete="off" spellcheck="true" lang="da" style="margin-top:10px">
+ <div class="chips" id="sugg" style="padding-top:8px"></div>
+ <input class="field" type="date" id="date" value="${F.date}" style="margin-top:8px">
+ <div style="font-size:15px;color:var(--mute);margin:10px 0 0 4px">Hvem er den til?</div>
+ <div class="chips" style="flex-wrap:wrap;overflow:visible;padding:6px 0">${NAMES().map(n=>`<button class="chip ${F.who===n?'on':''}" data-who="${esc(n)}" style="padding:0 14px">${esc(n)}</button>`).join('')}</div>
+ <input class="field" id="who" placeholder="Eller skriv et navn" value="${esc(F.who||'')}" autocomplete="off">
+ ${SAM&&!F.id?`<label style="display:flex;gap:10px;align-items:center;margin-top:12px;font-size:15px"><input type="checkbox" id="sendp" ${SAMSEND?'checked':''} style="width:22px;height:22px;accent-color:var(--rose)">Send til min partner til godkendelse</label>`:''}
+ </details>`;
+ const n=$('note');
+ const sg=()=>{const q=n.value.trim(),el=$('sugg');if(!q||!el){if(el)el.innerHTML='';return}
+  const res=catalog().filter(c=>F.type==='in'?c.cat==='lon':c.cat!=='lon').map(c=>({...c,sc:fz(q,c.n)})).filter(c=>c.sc>0&&nrm(c.n)!==nrm(q)).sort((a,b)=>b.sc-a.sc).slice(0,6);
+  el.innerHTML=res.map((c,i)=>`<button class="chip" data-sg="${i}"><i style="background:${(CATS[c.cat]||CATS.andet).c}">${ic((CATS[c.cat]||CATS.andet).i)}</i>${esc(c.n)}</button>`).join('');F.sg=res};
+ n.addEventListener('input',sg);sg();
+ n.oninput=()=>{F.note=n.value;if(F.auto&&F.type==='out'&&n.value.trim().length>2&&!guess(n.value)&&F.cat!=='andet'){F.cat='andet';document.querySelectorAll('[data-c]').forEach(c=>c.classList.toggle('on',c.dataset.c==='andet'))}if(F.auto){const g=guess(n.value);if(g&&(F.type==='out'?g!=='lon':g==='lon')){if(F.cat!==g){F.cat=g;document.querySelectorAll('[data-c]').forEach(c=>c.classList.toggle('on',c.dataset.c===g))}$('hint').textContent='Kategori gættet: '+CATS[g].n}}};
+}
+$('panel').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.t){F.type=b.dataset.t;F.cat=F.type==='in'?'lon':'mad';drawSheet()}
+ else if(b.dataset.who!=null){$('who').value=b.dataset.who;document.querySelectorAll('[data-who]').forEach(x=>x.classList.toggle('on',x===b))}
+ else if(b.dataset.sg!=null){const c=F.sg[+b.dataset.sg];F.note=c.n;F.cat=c.cat;F.auto=false;const n=$('note');n.value=c.n;document.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x.dataset.c===c.cat));$('sugg').innerHTML='';$('hint').textContent='Kategori: '+(CATS[c.cat]||CATS.andet).n}
+ else if(b.dataset.c){F.cat=b.dataset.c;F.auto=false;document.querySelectorAll('[data-c]').forEach(c=>c.classList.toggle('on',c.dataset.c===F.cat))}
+ else if(b.dataset.k){const k=b.dataset.k;
+  if(k==='⌫')F.val=F.val.slice(0,-1);
+  else if(k===','){if(!F.val.includes(','))F.val=(F.val||'0')+','}
+  else if(!(F.val.includes(',')&&F.val.split(',')[1].length>=2)&&F.val.length<9)F.val=(F.val==='0'?'':F.val)+k;
+  $('disp').innerHTML=(F.val||'0')+'<span> kr</span>'}
+ else if(b.id==='ok'){const v=parseFloat((F.val||'0').replace(',','.'));if(!v){$('hint').textContent='Skriv et beløb først';return}
+  const t={rec:F.rec,id:F.id||uid(),amt:F.type==='in'?v:-v,cat:F.cat,note:$('note').value.trim(),who:$('who').value.trim(),date:$('date').value||iso(today)};
+  if(F.id)S.tx=S.tx.map(x=>x.id===F.id?t:x);else S.tx.push(t);
+  if(!F.id&&$('sendp')){SAMSEND=$('sendp').checked;if(SAMSEND)samSend('tx',{amt:t.amt,cat:t.cat,note:t.note,who:t.who,date:t.date})}
+  save();close();const d=new Date(t.date+'T12:00');cur=new Date(d.getFullYear(),d.getMonth(),1);render();
+  const bw=t.amt<0&&S.bud[t.cat]?(spentBy(inMonth(cur))[t.cat]||0)/S.bud[t.cat]:0,cn=(CATS[t.cat]||CATS.andet).n;
+  toast(bw>1?`Pas på: ${cn} er nu over budget (${Math.round(bw*100)} %)`:bw>.8?`Du har brugt ${Math.round(bw*100)} % af budgettet til ${cn}`:F.id?'Ændring gemt':'Post tilføjet',null)}
+ else if(b.id==='del'){const old=S.tx.find(x=>x.id===F.id);S.tx=S.tx.filter(x=>x.id!==F.id);if(old.rec)S.skip.push(old.rec);const gg=old.rec&&old.rec[0]==='g'?S.goals.find(g=>old.rec.startsWith('g'+g.id+'|')):null;if(gg)gg.s=Math.max(0,gg.s+old.amt);save();close();render();toast('Lagt i papirkurven',()=>{S.tx.push(old);if(old.rec)S.skip=S.skip.filter(k=>k!==old.rec)})}
+});
+const close=()=>{beforeClose=null;$('sheet').classList.remove('open')};
+let beforeClose=null;
+const sheetBack=()=>{if(beforeClose){const f=beforeClose;beforeClose=null;f()}else close()};
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')sheetBack()});
+/* Ejeren 3.12.2026: Tilbage-knap øverst på alle sider. Har en side ikke sin egen, sættes en ind. */
+new MutationObserver(()=>{const p=$('panel');if(!$('sheet').classList.contains('open')||p.querySelector('.wb,.ptb'))return;const b=document.createElement('button');b.className='sm wb ptb';b.type='button';b.innerHTML='‹ Tilbage';b.onclick=e=>{e.stopPropagation();sheetBack()};const g=p.querySelector('.grip');g?g.after(b):p.prepend(b)}).observe($('panel'),{childList:true});
+new MutationObserver(()=>{const p=$('panel');if($('sheet').classList.contains('open')&&!p.querySelector('.wb,.ptb')){const b=document.createElement('button');b.className='sm wb ptb';b.type='button';b.innerHTML='‹ Tilbage';b.onclick=e=>{e.stopPropagation();sheetBack()};const g=p.querySelector('.grip');g?g.after(b):p.prepend(b)}}).observe($('sheet'),{attributes:true,attributeFilter:['class']});
+document.addEventListener('keydown',e=>{if(!$('sheet').classList.contains('open')||!$('disp')||['INPUT','SELECT'].includes(e.target.tagName))return;
+ if(e.key==='Escape')close();else{const m={Backspace:'⌫','.':',',',':',',Enter:null};const k=e.key in m?m[e.key]:/^\d$/.test(e.key)?e.key:undefined;
+ if(k===null)$('ok').click();else if(k){const b=document.querySelector(`[data-k="${k}"]`);b&&b.click()}}});
+
+/* ---------- toast ---------- */
+let tt,undoFn;
+function toast(msg,fn){$('tmsg').textContent=msg;undoFn=fn;$('undo').style.display=fn?'':'none';$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),4000)}
+$('undo').onclick=()=>{$('toast').classList.remove('show');if(HIST.length&&JSON.stringify(S)===SNAP)undo();else if(undoFn){undoFn();save();render()}};
+
+/* ---------- small dialog for goals ---------- */
+function ask(title,fields,cb,del){
+ $('panel').innerHTML=`<div class="grip"></div><h1 style="font-size:24px;margin-bottom:14px">${title}</h1>
+ ${fields.map((f,i)=>`<label for="f${i}" style="display:block;font-size:15px;color:var(--mute);margin:0 0 4px 4px">${f.l||f.ph}</label>`+(f.chips?`<div class="chips" style="flex-wrap:wrap;overflow:visible;padding:0 0 12px;margin-top:-4px">${f.chips.map(c=>`<button class="chip" data-fill="${f.chips.indexOf(c)}" data-fi="${i}" data-to="${f.to}">${esc(c)}</button>`).join('')}</div>`:f.sel?`<select class="field" style="margin-bottom:12px" id="f${i}">${f.sel.map(([k,t])=>`<option value="${k}" ${k===f.v?'selected':''}>${t}</option>`).join('')}</select>`:`<input class="field" style="margin-bottom:12px" id="f${i}" type="${f.type||'text'}" ${f.num?'inputmode="decimal"':''} placeholder="${f.ph}" value="${esc(f.v??'')}">`)).join('')}
+ <div class="hint" id="ferr"></div>
+ <button class="save" id="fok">Gem</button>${del?'<button class="save ghost" id="fdel">Slet</button>':''}`;
+ $('panel').querySelectorAll('[data-fill]').forEach(c=>c.onclick=()=>{const f=fields[+c.dataset.fi];$('f'+c.dataset.to).value=f.chips[+c.dataset.fill];$('panel').querySelectorAll(`[data-fi="${c.dataset.fi}"]`).forEach(x=>x.classList.toggle('on',x===c))});
+ $('sheet').classList.add('open');$('f0').focus();
+ $('fok').onclick=()=>{const err=cb(fields.map((f,i)=>f.chips?null:$('f'+i).value).filter((v,i)=>!fields[i].chips));if(err){$('ferr').textContent=err;return}close();save();render()};
+ if(del)$('fdel').onclick=()=>{close();del();save();render()};
+}
+const SAVE=['Ferie','Gaver og jul','Ny bil','Bilreparationer','Bolig – hus','Bolig – lejlighed','Udbetaling til bolig','Renovering','Buffer / nødopsparing','Børneopsparing','Konfirmation','Bryllup','Elektronik','Tandlæge','Pension','Fritid og hobby'];
+const NAMES=()=>[...new Set([...(S.own||[]).filter(o=>o.t==='pers').map(o=>o.name),...S.inc.map(x=>x.who),...S.tx.map(t=>t.who),...S.fix.map(x=>x.who),...S.goals.map(g=>g.who)].filter(Boolean)),'Fælles'];
+let PRE='';const takePre=()=>{const p=PRE;PRE='';return p};
+const num=(v)=>parseFloat(String(v).replace(/\./g,'').replace(',','.'));
+
+/* ---------- global clicks ---------- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,a');if(!b||b.closest('#panel'))return;
+ if(b.dataset.v){view=b.dataset.v;q='';render();scrollTo(0,0)}
+ else if(b.dataset.go){view=b.dataset.go;render();scrollTo(0,0)}
+ else if(b.id==='add')quickPick();
+ else if(b.dataset.qf)quickFlow(b.dataset.qf);
+ else if(b.id==='prev'){cur=new Date(cur.getFullYear(),cur.getMonth()-(view==='year'?12:1),1);render()}
+ else if(b.id==='next'){cur=new Date(cur.getFullYear(),cur.getMonth()+(view==='year'?12:1),1);render()}
+ else if(b.dataset.gomonth!=null){cur=new Date(cur.getFullYear(),+b.dataset.gomonth,1);view='tx';q='';render();scrollTo(0,0)}
+ else if(b.dataset.year!=null){view='year';render();scrollTo(0,0)}
+ else if(b.dataset.id){const t=S.tx.find(x=>x.id===b.dataset.id);if(t&&t.bon&&t.bon!==1&&!b.closest('#panel'))bonDone(t.bon,null,false);else t&&openAdd(t)}
+ else if(b.id==='ng')ask('Ny opsparing',[{l:'Hvad sparer du op til?',ph:'Skriv selv, eller vælg herunder',v:takePre()},{l:'Vælg',chips:SAVE,to:0},{l:'Mål i kr',ph:'fx 10000',num:1},{l:'Læg til side hver måned (valgfrit, kr)',ph:'fx 500',num:1},{l:'Hvornår skal målet nås? (valgfri)',ph:'Måned',type:'month'},{l:'Hvem sparer op? (valgfri)',ph:'fx Anna, Peter, Fælles'},{l:'Vælg navn',chips:NAMES(),to:5}],([n,t,m,d,who])=>{const v=num(t);if(!n.trim()||!v)return'Skriv både navn og beløb';if(SAM)samSend('goal',{who:(who||'').trim(),n:n.trim(),t:v,m:num(m)||0,d:d?d+'-01':''});S.goals.push({id:uid(),who:(who||'').trim(),n:n.trim(),t:v,s:0,m:num(m)||0,d:d?d+'-01':'',from:iso(new Date(today.getFullYear(),today.getMonth(),1,12))});toast('Opsparing oprettet',null)});
+ else if(b.dataset.gadd){const g=S.goals.find(x=>x.id===b.dataset.gadd);ask('Indsæt på '+esc(g.n),[{l:'Beløb i kr',ph:'fx 500',num:1}],([v])=>{v=num(v);if(!v)return'Skriv et beløb';g.s+=v;toast(kr(v)+' kr sat ind',()=>{g.s-=v})})}
+ else if(b.dataset.gdel){const i=S.goals.findIndex(x=>x.id===b.dataset.gdel),old=S.goals[i];S.goals.splice(i,1);save();render();toast('Lagt i papirkurven',()=>S.goals.splice(i,0,old))}
+ else if(b.id==='nl')ask('Ny fast indtægt',[{l:'Hvem får pengene?',ph:'fx Anna, Peter',v:''},{l:'Hvad er det?',ph:'fx Løn, Feriepenge, Børnepenge',v:'Løn'},{l:'Beløb udbetalt (kr)',ph:'fx 18500',num:1,v:''},{l:'Udbetales den (dag i måneden)',ph:'fx 1',num:1,v:'1'}],([w,n,a,d])=>{a=num(a);if(!w.trim()||!a)return'Skriv både navn og beløb';S.inc.push({id:uid(),who:w.trim(),n:n.trim()||'Løn',a,day:Math.min(Math.max(Math.round(num(d)||1),1),31),from:iso(new Date(today.getFullYear(),today.getMonth(),1,12))});toast('Indtægt tilføjet',null)});
+ else if(b.dataset.inc){const x=S.inc.find(y=>y.id===b.dataset.inc);ask('Ret indtægt',[{l:'Hvem får pengene?',ph:'fx Anna, Peter',v:x.who},{l:'Hvad er det?',ph:'fx Løn, Feriepenge, Børnepenge',v:x.n},{l:'Beløb udbetalt (kr)',ph:'fx 18500',num:1,v:String(x.a)},{l:'Udbetales den (dag i måneden)',ph:'fx 1',num:1,v:String(x.day)}],([w,n,a,d])=>{a=num(a);if(!w.trim()||!a)return'Skriv både navn og beløb';x.who=w.trim();x.n=n.trim()||'Løn';x.a=a;x.day=Math.min(Math.max(Math.round(num(d)||1),1),31);toast('Ændring gemt',null)},()=>{const i=S.inc.indexOf(x);S.inc.splice(i,1);toast('Lagt i papirkurven',()=>S.inc.splice(i,0,x))})}
+ else if(b.dataset.gedit){const g=S.goals.find(x=>x.id===b.dataset.gedit);ask('Ret opsparing',[{l:'Navn',ph:'Navn',v:g.n},{l:'Mål i kr',ph:'Beløb',num:1,v:String(g.t)},{l:'Opsparet indtil nu (kr)',ph:'Beløb',num:1,v:String(g.s)},{l:'Læg til side hver måned (valgfrit, kr)',ph:'fx 500',num:1,v:g.m?String(g.m):''},{l:'Hvornår (valgfri)',ph:'Måned',type:'month',v:g.d?g.d.slice(0,7):''},{l:'Hvem sparer op? (valgfri)',ph:'fx Anna, Peter, Fælles',v:g.who||''},{l:'Vælg navn',chips:NAMES(),to:5}],([n,t,sv,m,d,who])=>{g.who=(who||'').trim();t=num(t);if(!n.trim()||!t)return'Skriv både navn og beløb';g.n=n.trim();g.t=t;g.s=num(sv)||0;if((num(m)||0)!==(g.m||0)){g.m=num(m)||0;g.from=g.from||iso(new Date(today.getFullYear(),today.getMonth(),1,12))}g.d=d?d+'-01':'';toast('Ændring gemt',null)},()=>{const i=S.goals.indexOf(g);S.goals.splice(i,1);toast('Lagt i papirkurven',()=>S.goals.splice(i,0,g))})}
+ else if(b.id==='nf'||b.dataset.fix){const x=b.dataset.fix?S.fix.find(y=>y.id===b.dataset.fix):null;
+  const cats=Object.keys(CATS).filter(k=>k!=='lon').map(k=>[k,CATS[k].n]);
+  ask(x?'Ret fast udgift':'Ny fast udgift',[{l:'Hvad er det?',ph:'fx Husleje, Netflix, Forsikring',v:x?x.n:takePre()},{l:'Beløb pr. betaling (kr)',ph:'fx 7900',num:1,v:x?String(x.a):''},{l:'Kategori',sel:cats,v:x?x.cat:'bolig'},{l:'Hvor tit betales den?',sel:Object.entries(FQ),v:x?String(x.freq||1):'1'},{l:'Trækkes den (dag i måneden)',ph:'fx 1',num:1,v:x?String(x.day):'1'},{l:'Hvem er den til? (valgfri)',ph:'fx Anna, Peter, Fælles',v:x?x.who||'':''},{l:'Vælg navn',chips:NAMES(),to:5}],
+   ([n,a,cat,fq,d,who])=>{who=(who||'').trim();a=num(a);fq=+fq||1;if(!n.trim()||!a)return'Skriv både navn og beløb';d=Math.min(Math.max(Math.round(num(d)||1),1),31);
+    if(x){Object.assign(x,{n:n.trim(),a,cat,day:d,freq:fq,who});toast('Ændring gemt',null)}else{S.fix.push({id:uid(),n:n.trim(),a,cat,day:d,freq:fq,who,from:iso(new Date(today.getFullYear(),today.getMonth(),1,12))});if(SAM){samSend('fix',{n:n.trim(),a,cat,day:d,freq:fq,who});toast('Fast udgift tilføjet og sendt til din partner',null)}else toast('Fast udgift tilføjet',null)}},
+   x?()=>{const i=S.fix.indexOf(x);S.fix.splice(i,1);toast('Lagt i papirkurven',()=>S.fix.splice(i,0,x))}:null)}
+ else if(b.id==='tourbtn')tour();
+ else if(b.id==='wizbtn')fixWizard();
+ else if(b.dataset.food!=null)foodSheet();
+ else if(b.dataset.q){const v=b.dataset.q;if(v==='help')helpSheet('');else if(v==='mad'){view='tx';q='mad';render();scrollTo(0,0)}else if(v==='bud'){fixWizard()}else{view=v;q='';render();scrollTo(0,0)}}
+ else if(b.id==='helpbtn')helpSheet('');
+ else if(b.id==='bonbtn'||b.id==='bonbtn3')$('bonf').click();
+ else if(b.dataset.bon)bonDone(b.dataset.bon,null,false);
+ else if(b.id==='add2')openAdd();
+ else if(b.id==='sharebtn'){if(DBX)shareSheet()}
+ else if(b.id==='savechip'){saveLocal();if(DB)flush();toast(DB?'Alt er gemt – også i skyen':'Alt er gemt på denne enhed',null)}
+ else if(b.id==='undoB')undo();
+ else if(b.id==='redoB')redo();
+ else if(b.dataset.addcat){openAdd();F.cat=b.dataset.addcat;F.auto=false;drawSheet()}
+ else if(b.id==='back'&&view==='home'&&window.parent!==window&&typeof window.parent.gaaTil==='function'){window.parent.gaaTil('forside')}
+ else if(b.id==='back'){view='home';q='';render();scrollTo({top:0,behavior:'smooth'})}
+ else if(b.dataset.jump){const t=$(b.dataset.jump);t&&t.scrollIntoView({behavior:'smooth',block:'start'})}
+ else if(b.dataset.go2==='house')houseSheet();
+ else if(b.id==='setbtn'||b.id==='setbtn2')settings();
+ else if(b.dataset.qs){PRE=b.dataset.qs;$('ng').click()}
+ else if(b.id==='house')houseSheet();
+ else if(b.id==='bankbtn'||b.id==='bankbtn2')$('bankf').click();
+ else if(b.id==='bakbtn')backup();
+ else if(b.id==='resbtn')$('bakf').click();
+ else if(b.id==='reset'){confirmSheet('⚠️ Er du helt sikker?','Du er ved at slette HELE budgettet: alle poster, indtægter, faste udgifter, beløb pr. kategori og mål. Fortrød du? Tryk »Fortryd« øverst, eller hent det i papirkurven.','Ja, slet det hele',()=>{const gl=S.ud||[],tr=S.trash||[];S=TOM();S.ud=gl;S.trash=tr;S.migr=1;save();render();toast('Budgettet er nulstillet',()=>{})})}
+});
+document.addEventListener('change',e=>{const k=e.target.dataset.b;if(k){S.bud[k]=Math.max(0,parseFloat(e.target.value.replace(',','.'))||0);save();render()}});
+
+/* ---------- cloud sync (PC + iPhone) ---------- */
+function chip(cls,txt){const c=$('savechip');if(!c)return;c.className='savechip '+cls;c.querySelector('span').textContent=txt}
+function setSync(st,msg){chip({saved:'',saving:'busy',loading:'busy',error:'bad',offline:'bad',local:''}[st]||'',{saved:MODE==='hus'?'Fælles ✓':'Gemt ✓',saving:'Gemmer…',loading:'Henter…',error:'Ikke gemt i sky',offline:'Offline',local:'Gemt ✓'}[st]);const el=$('sync');el.className='sync '+({saved:'ok',saving:'busy',loading:'busy',error:'bad',offline:'bad'}[st]||'');
+ el.querySelector('span').textContent=msg||{local:'Gemmes kun på denne enhed',loading:'Henter dine data…',saving:'Gemmer…',saved:MODE==='hus'?'Gemt i det fælles budget – I ser de samme tal':'Gemt i skyen – samme data på PC og telefon',offline:'Kan ikke nå skyen lige nu – gemmes på enheden',error:'Kunne ikke gemme i skyen – gemmes på enheden'}[st]}
+function split(){const d={main:{bud:S.bud,inc:S.inc,fix:S.fix,goals:S.goals,skip:S.skip,own:S.own||[],ch:S.ch||[],trash:S.trash||[],qx:S.qx||{}}};
+ S.tx.forEach(t=>{const k='tx'+t.date.slice(0,4);(d[k]=d[k]||{tx:[]}).tx.push(t)});
+ Object.keys(last).forEach(k=>{if(k.startsWith('tx')&&!d[k])d[k]={tx:[]}});return d}
+function queueRemote(){if(!DB)return;clearTimeout(qt);qt=setTimeout(flush,700)}
+async function flush(){if(!DB)return;if(busy){again=true;return}busy=true;setSync('saving');const col=COL;
+ try{for(const [k,v] of Object.entries(split())){const j=JSON.stringify(v);if(last[k]!==j){await col.doc(k).set(v);if(col!==COL)break;last[k]=j}}setSync('saved')}
+ catch(e){setSync('error',e&&e.code==='quota_exceeded'?'Skyen er fuld – gemmes på enheden':e&&e.code==='invalid_argument'&&MODE==='hus'?'Du må ikke skrive i det fælles budget – bed ejeren invitere dig som Redaktør (Editor)':null)}
+ busy=false;if(again){again=false;flush()}}
+function applyRemote(docs){const m=docs.main;let tx=[];Object.keys(docs).filter(k=>k.startsWith('tx')).sort().forEach(k=>tx=tx.concat(docs[k].tx||[]));
+ const seen=new Set();tx=tx.filter(t=>!t.rec||(seen.has(t.rec)?false:(seen.add(t.rec),true)));
+ S={tx,bud:m.bud||{},inc:m.inc||[],fix:m.fix||[],goals:m.goals||[],skip:m.skip||[],own:m.own||[],ch:m.ch||[],trash:m.trash||[],qx:m.qx||{}};snapPrev();saveLocal();histReset();
+ if(!$('sheet').classList.contains('open'))render()}
+let DBX=null,UIDX=null,unsub=null,MODE='me',PREF={};
+function startSync(){if(unsub){unsub();unsub=null}Object.keys(last).forEach(k=>delete last[k]);DB=null;
+ COL=DBX.collection(MODE==='hus'?'hus/data':'data/users/'+UIDX);setSync('loading');let first=true;const myCol=COL;
+ const timer=setTimeout(()=>{if(first)setSync('offline')},10000);
+ unsub=COL.onSnapshot(snap=>{if(COL!==myCol||snap.metadata.hasPendingWrites)return;
+  const docs={};snap.docs.forEach(d=>{if(d.id==='main'||d.id.startsWith('tx'))docs[d.id]=d.data()});
+  if(first){if(snap.metadata.fromCache&&!docs.main)return;clearTimeout(timer);first=false;DB=DBX;
+   if(!docs.main){flush();toast(MODE==='hus'?'Det fælles budget er oprettet':'Dine data gemmes nu i skyen',null);return}
+   Object.entries(docs).forEach(([k,v])=>last[k]=JSON.stringify(v));applyRemote(docs);setSync('saved');return}
+  let changed=false;Object.entries(docs).forEach(([k,v])=>{const j=JSON.stringify(v);if(last[k]!==j){last[k]=j;changed=true}});
+  if(changed&&!busy)applyRemote(docs);
+ },e=>{clearTimeout(timer);setSync('error')})}
+(async()=>{try{
+ if(!window.claude||!claude.use)return setSync('local');
+ const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+ const id=user&&await user.id();if(!db||!id)return setSync('local');
+ DBX=db;UIDX=id;
+ try{const p=await db.collection('data/users/'+id).doc('pref').get();if(p.exists){PREF=p.data()||{}}}catch(e){}
+ shareUI();startSync();if(PREF.name)samStart();if(!$('sheet').classList.contains('open'))render();
+}catch(e){setSync('local')}})();
+function shareUI(){const el=$('sharestat');if(!el)return;el.parentElement.hidden=!DBX;
+ el.textContent=!DBX?'Samarbejde kræver, at appen er åbnet på claude.ai.':PREF.name?'Du samarbejder som "'+PREF.name+'". Hver har sin egen app – I sender ting til hinanden og godkender dem.':'Hver har sin egen app. Send poster, faste udgifter og opsparinger til hinanden, og godkend dem, før de kommer ind.';
+ $('sharebtn').textContent=PREF.name?'Åbn samarbejde':'Start samarbejde med din partner';$('sharebtn').disabled=!DBX}
+async function switchMode(to){if(busy){setTimeout(()=>switchMode(to),300);return}
+ try{await DBX.collection('data/users/'+UIDX).doc('pref').set({shared:to==='hus'})}catch(e){toast('Kunne ikke skifte – prøv igen',null);return}
+ MODE=to;shareUI();startSync()}
+function shareSheet(){
+ if(MODE==='hus'){confirmSheet('Stop fælles budget','Du går tilbage til dit eget budget. Det fælles budget bliver liggende, så din partner kan bruge det videre, og du kan slå det til igen.','Brug kun mit eget',()=>switchMode('me'));return}
+ $('panel').innerHTML=`<div class="grip"></div><h1 style="font-size:24px;margin-bottom:8px">Del budgettet</h1>
+ <p style="margin:0 0 10px">Så ser I de samme tal og kan begge skrive i budgettet – på hver jeres telefon og PC.</p>
+ <div class="card" style="padding:12px 14px;margin-bottom:8px"><b>1. Tryk "Gør budgettet fælles" herunder</b><p style="color:var(--mute);margin:4px 0 0;font-size:15px">Er der ikke et fælles budget endnu, bliver dine tal til det fælles budget.</p></div>
+ <div class="card" style="padding:12px 14px;margin-bottom:8px"><b>2. Inviter din partner</b><p style="color:var(--mute);margin:4px 0 0;font-size:15px">Åbn appen på claude.ai, tryk <b>Del</b> øverst, skriv din partners e-mail og giv adgang som <b>Redaktør</b> (Editor), så hun/han også kan skrive i budgettet.</p></div>
+ <div class="card" style="padding:12px 14px;margin-bottom:8px"><b>3. Din partner åbner linket</b><p style="color:var(--mute);margin:4px 0 0;font-size:15px">Og trykker <b>Dine data → Del budgettet med din partner → Gør budgettet fælles</b>.</p></div>
+ <div class="hint" id="sherr"></div>
+ <button class="save" id="shok">Gør budgettet fælles</button><button class="save ghost" id="shno">Annuller</button>`;
+ $('sheet').classList.add('open');$('shno').onclick=close;
+ $('shok').onclick=async()=>{$('shok').disabled=true;let ex=null;try{const d=await DBX.collection('hus/data').doc('main').get();if(d.exists)ex=d}catch(e){}
+  if(ex){let n=0;try{const q=await DBX.collection('hus/data').get();q.docs.forEach(d=>{if(d.id.startsWith('tx'))n+=(d.data().tx||[]).length})}catch(e){}
+   confirmSheet('Der findes allerede et fælles budget',`Det har ${n} poster. Du skifter over til det. Dine egne tal bliver gemt, så du kan skifte tilbage.`,'Brug det fælles budget',()=>switchMode('hus'))}
+  else{close();await switchMode('hus')}}}
+
+
+/* ---------- backup ---------- */
+async function backup(){const data=JSON.stringify({app:'raaderum',saved:new Date().toISOString(),...S},null,1);
+ try{const dl=window.claude&&claude.use?await claude.use('downloads'):null;
+  if(dl){await dl.save({filename:'raaderum-sikkerhedskopi-'+iso(today)+'.json',data});toast('Sikkerhedskopi hentet',null);return}}catch(e){if(e&&/cancel|declin|abort/i.test(String(e.code||e.message)))return}
+ try{await navigator.clipboard.writeText(data);toast('Kopieret – sæt den ind i en note og gem den',null)}catch(e){toast('Kunne ikke hente kopien her',null)}}
+function confirmSheet(title,msg,ok,fn){$('panel').innerHTML=`<div class="grip"></div><h1 style="font-size:24px;margin-bottom:10px">${title}</h1><p style="color:var(--mute);margin:0 0 6px">${msg}</p><button class="save" id="cok">${ok}</button><button class="save ghost" id="cno">Annuller</button>`;
+ $('sheet').classList.add('open');$('cok').onclick=()=>{close();fn()};$('cno').onclick=close}
+$('bakf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ let d;try{d=JSON.parse(await f.text())}catch(x){}
+ if(!d||!Array.isArray(d.tx)){toast('Det er ikke en sikkerhedskopi fra Råderum',null);return}
+ confirmSheet('Indlæs sikkerhedskopi',`Kopien er fra ${d.saved?new Date(d.saved).toLocaleDateString('da-DK',{day:'numeric',month:'long',year:'numeric'}):'ukendt dato'} og har ${d.tx.length} poster. Den erstatter alt, der er i appen nu.`,'Indlæs kopien',()=>{
+  const old=JSON.stringify(S);S={tx:d.tx,bud:d.bud||{},inc:d.inc||[],fix:d.fix||[],goals:d.goals||[],skip:d.skip||[],own:d.own||[],ch:d.ch||[],qx:d.qx||{}};save();render();toast('Sikkerhedskopi indlæst',()=>{S=JSON.parse(old)})})};
+
+/* ---------- bank import (CSV) ---------- */
+function csvRows(text){const lines=text.split(/\r?\n/).filter(l=>l.trim());const sample=lines.slice(0,8).join('\n');
+ const dl=[';','\t',','].map(c=>[c,sample.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
+ return lines.map(l=>{const out=[];let cur='',qq=false;for(let i=0;i<l.length;i++){const ch=l[i];if(ch==='"'){if(qq&&l[i+1]==='"'){cur+='"';i++}else qq=!qq}else if(ch===dl&&!qq){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out.map(x=>x.trim())})}
+function pDate(s){let m=s.match(/^(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{2,4})/);if(m){const y=m[3].length===2?2000+ +m[3]:+m[3];return iso(new Date(y,m[2]-1,+m[1],12))}
+ m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?iso(new Date(+m[1],m[2]-1,+m[3],12)):null}
+function pAmt(s){s=s.replace(/\s|kr\.?|DKK/gi,'').replace('−','-');if(!/^[+-]?[\d.,]+$/.test(s)||!/\d/.test(s))return null;
+ if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(!/\.\d{1,2}$/.test(s))s=s.replace(/\./g,'');const v=parseFloat(s);return isNaN(v)?null:v}
+function parseBank(text){const rows=csvRows(text);if(!rows.length)return[];let di=-1,ti=-1,ai=-1,start=0;
+ for(let i=0;i<Math.min(6,rows.length);i++){const h=rows[i].map(c=>c.toLowerCase());
+  const fd=h.findIndex(c=>/dato|date/.test(c)),fa=h.findIndex(c=>/bel(ø|o)b|amount/.test(c));
+  if(fd>=0&&fa>=0){di=fd;ai=fa;ti=h.findIndex(c=>/tekst|beskriv|modtager|navn|text|description/.test(c));start=i+1;break}}
+ const body=rows.slice(start);const nc=Math.max(...body.map(r=>r.length));
+ if(di<0){const sc=[...Array(nc)].map((_,c)=>({d:body.filter(r=>r[c]&&pDate(r[c])).length,a:body.filter(r=>r[c]&&pAmt(r[c])!==null).length,len:body.reduce((x,r)=>x+((r[c]||'').replace(/[\d.,\-\s]/g,'').length),0)}));
+  di=sc.map((x,i)=>[x.d,i]).sort((a,b)=>b[0]-a[0])[0][1];ai=sc.findIndex((x,i)=>i!==di&&x.a>body.length*.6)}
+ if(ti<0){let best=-1,bl=-1;for(let c=0;c<nc;c++){if(c===di||c===ai)continue;const l=body.reduce((x,r)=>x+((r[c]||'').replace(/[\d.,\-\s]/g,'').length),0);if(l>bl){bl=l;best=c}}ti=best}
+ if(di<0||ai<0)return[];
+ return body.map(r=>{const date=pDate(r[di]||''),amt=pAmt(r[ai]||'');if(!date||amt===null||!amt)return null;
+  const note=(ti>=0?r[ti]:'').replace(/\d{6,}/g,'').replace(/\s{2,}/g,' ').trim()||'Bankpost';
+  let cat=amt>0?'lon':(guess(note)||'andet');if(amt<0&&cat==='lon')cat='andet';
+  const dup=S.tx.some(t=>Math.abs(t.amt-amt)<.01&&Math.abs(new Date(t.date)-new Date(date))<=3*864e5);
+  return {date,amt,note,cat,dup,on:!dup}}).filter(Boolean)}
+$('bankf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ const buf=await f.arrayBuffer();let text=new TextDecoder('utf-8').decode(buf);if(text.includes('\uFFFD'))text=new TextDecoder('windows-1252').decode(buf);
+ const items=parseBank(text);
+ if(!items.length){confirmSheet('Kunne ikke læse filen','Hent kontoudtoget som CSV-fil i netbanken (fx Coop Bank: Konto → Eksportér → CSV) og prøv igen.','OK',()=>{});return}
+ items.sort((a,b)=>b.date.localeCompare(a.date));
+ const catOpts=(v)=>Object.keys(CATS).map(k=>`<option value="${k}" ${k===v?'selected':''}>${CATS[k].n}</option>`).join('');
+ const draw=()=>{const n=items.filter(i=>i.on).length,dups=items.filter(i=>i.dup).length;
+  $('panel').innerHTML=`<div class="grip"></div><h1 style="font-size:24px;margin-bottom:6px">Indlæs fra banken</h1>
+  <p style="color:var(--mute);margin:0;font-size:15px">Fandt ${items.length} poster${dups?` · ${dups} findes allerede og er fravalgt`:''}. Ret kategorien hvis den er forkert. Kontonumre bliver ikke gemt.</p>
+  <div class="imlist">${items.map((it,i)=>`<div class="imr ${it.dup?'dup':''}"><input type="checkbox" data-i="${i}" ${it.on?'checked':''} aria-label="Medtag"><div><div class="nt">${esc(it.note)}</div><small>${new Date(it.date+'T12:00').toLocaleDateString('da-DK',{day:'numeric',month:'short',year:'numeric'})}${it.dup?' · findes allerede':''}</small></div><span class="amt ${it.amt>0?'in':'out'}">${it.amt>0?'+':'−'}${kr(Math.abs(it.amt),Math.abs(it.amt)%1?2:0)} kr</span><select class="sel" data-s="${i}">${catOpts(it.cat)}</select></div>`).join('')}</div>
+  <button class="save" id="imok">Indlæs ${n} poster</button><button class="save ghost" id="imno">Annuller</button>`;
+  $('imno').onclick=close;
+  $('imok').onclick=()=>{const add=items.filter(i=>i.on).map(i=>({id:uid(),amt:i.amt,cat:i.cat,note:i.note,date:i.date,imp:1}));if(!add.length)return close();
+   S.tx.push(...add);const ids=new Set(add.map(t=>t.id));save();close();const d=new Date(add[0].date+'T12:00');cur=new Date(d.getFullYear(),d.getMonth(),1);view='tx';render();
+   toast(add.length+' poster indlæst',()=>{S.tx=S.tx.filter(t=>!ids.has(t.id))})};
+  $('panel').querySelectorAll('[data-i]').forEach(c=>c.onchange=()=>{items[c.dataset.i].on=c.checked;$('imok').textContent='Indlæs '+items.filter(i=>i.on).length+' poster'});
+  $('panel').querySelectorAll('[data-s]').forEach(c=>c.onchange=()=>{items[c.dataset.s].cat=c.value});
+ };
+ draw();$('sheet').classList.add('open')};
+
+/* ---------- fuzzy search (tåler stavefejl) ---------- */
+const nrm=(t)=>String(t).toLowerCase().replace(/æ/g,'ae').replace(/ø/g,'oe').replace(/å/g,'aa').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return m||n;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function fz(q,text){const qn=nrm(q);if(!qn)return 1;const tn=nrm(text);if(!tn)return 0;if(tn.startsWith(qn))return 4;if(qn.length>=3&&tn.includes(qn))return 3;
+ const ws=tn.split(' '),tol=(l)=>l>=7?2:l>=4?1:0;
+ return qn.split(' ').every(qw=>ws.some(w=>w.startsWith(qw)||(qw.length>=3&&lev(qw,w.slice(0,qw.length))<=tol(qw.length))||(qw.length>=4&&lev(qw,w)<=tol(qw.length))))?2:0}
+function catalog(){const out=[],seen=new Set(),add=(n,cat)=>{const k=nrm(n);if(k&&!seen.has(k)){seen.add(k);out.push({n,cat})}};
+ [...S.tx].reverse().forEach(t=>add(t.note,t.cat));
+ HOUSE.forEach(([g,gc,items])=>items.forEach(([n,fq,cat])=>add(n,cat||gc)));
+ Object.values(OWN).forEach(([g,gc,ic2,items])=>items.forEach(([n,fq,cat])=>add(n,cat||gc)));
+ INS.forEach(n=>add(n,'fors'));UNIONS.forEach(n=>add(n,'laan'));AKASSER.forEach(n=>add(n,'laan'));
+ Object.entries(KEYS).forEach(([k,ws])=>ws.forEach(w=>{w=w.trim();if(w.length>2)add(w.replace(/(^|[\s-])\S/g,c=>c.toUpperCase()),k)}));
+ return out}
+
+/* ---------- household expense list ---------- */
+const FQ={1:'Hver måned',3:'Hvert kvartal',6:'Hvert halve år',12:'En gang om året',24:'Hvert 2. år'};
+const FQS={1:'Hver md.',3:'Kvartal',6:'Halvår',12:'Årligt',24:'Hvert 2. år'};
+function fixMonthly(){return S.fix.reduce((a,x)=>a+x.a/(x.freq||1),0)}
+const INS=['Tryg','Alm. Brand','Codan','If (tidl. Topdanmark)','GF Forsikring','Gjensidige','LB Forsikring','Købstædernes Forsikring','TJM Forsikring','Sygeforsikring "danmark"','Dansk Sundhedssikring','PFA','Danica Pension','Velliv','AP Pension','PensionDanmark','Agria Dyreforsikring','Andet selskab'];
+const LEJE=[['Leasing af bil',1,'transport'],['Leasing af elbil',1,'transport'],['Leje af el-cykel eller cykel (fx Swapfiets)',1,'transport'],['Leje af parkeringsplads',1,'transport'],['Leje af garage',1,'transport'],['Leje af depotrum / opbevaring',1,'andet'],['Leje af trailer eller værktøj',12,'andet'],['Leasing af mobil',1,'abon'],['Leasing af computer eller tablet',1,'abon'],['Leje af router eller tv-boks',1,'abon'],['Leje af vaskemaskine eller hvidevarer',1,'bolig'],['Leje af møbler',1,'bolig'],['Leje af varmepumpe eller solceller',1,'bolig'],['Leje af kolonihave',12,'fritid'],['Leje af sommerhus eller feriebolig',12,'fritid'],['Leje af festtøj (kjole, jakkesæt)',12,'toj'],['Leje af babyudstyr eller legetøj',1,'born'],['Leje af hjælpemidler',1,'sundhed'],['Anden leje eller leasing',1,'andet']];
+const HOUSE=[
+ ['Bolig','bolig',[['Husleje / boligafgift',1],['Boliglån (realkredit)',1],['Ejendomsskat',1],['Fællesudgifter / grundejerforening',1],['Varme (fjernvarme / gas)',1],['El',1],['Vand og afledning',3],['Renovation / affald',3],['Skorstensfejer',12],['Vedligehold af hus og have',1],['Alarm / tyverisikring',1],['Rengøringshjælp',1],['Vinduespudser',3],['Haveservice',1]]],
+ ['Forsikringer','fors',[['Husforsikring',3,'fors',INS],['Indboforsikring',3,'fors',INS],['Ejerskifteforsikring',12,'fors',INS],['Rejseforsikring',12,'fors',INS],['Familie-ulykkesforsikring',3,'fors',INS],['Børneforsikring',3,'fors',INS],['Elektronik- og mobilforsikring',1,'fors',INS],['Cykelforsikring',12,'fors',INS],['Knallert- / scooterforsikring',12,'fors',INS],['Retshjælpsforsikring',12,'fors',INS]]],
+ ['Transport','transport',[['Pendlerkort / Rejsekort',1],['Parkering',1],['Broafgift / Brobizz',1],['Cykel og reparation',12]]],
+ ['Abonnementer og medier','abon',[['Internet',1],['TV-pakke',1],['Streaming (Netflix m.fl.)',1],['Musik (Spotify m.fl.)',1],['Avis og blade',1],['Cloud og apps',1],['Måltidskasser',1],['Spil og gaming',1],['Lydbøger og e-bøger',1]]],
+ ['Mad og husholdning','mad',[['Dagligvarer',1],['Rengøring og husholdning',1,'andet']]],
+ ['Børn','born',[['Institution / SFO',1],['Fritidsaktiviteter',1],['Lommepenge',1],['Tøj til børn',1]]],
+ ['Leje og leasing','andet',LEJE],
+ ['Lån','laan',[['Forbrugslån',1],['Kreditkort',1],['Studielån',1],['Andet lån',1]]],
+ ['Andet','andet',[['Gaver og fødselsdage',1],['Jul',12],['Ferie',12,'fritid'],['Velgørenhed',1],['Bankgebyrer',3],['Foreninger og kontingenter',12],['Sportsklub',6,'fritid'],['Hobby',1,'fritid'],['Udlandsoverførsler til familie',1]]]];
+const UNIONS=['3F – Fagligt Fælles Forbund','HK Danmark','Det Faglige Hus','Krifa','FOA','Dansk Metal','IDA','Djøf','Dansk Magisterforening – DM','Lederne','BUPL','Danmarks Lærerforening','Dansk Sygeplejeråd','Socialpædagogerne','Dansk El-Forbund','Blik og Rør','Malerforbundet','Fødevareforbundet NNF','Serviceforbundet','Teknisk Landsforbund','PROSA','Frie Funktionærer','Anden fagforening'];
+const AKASSER=['3F A-kasse','HK A-kasse','Det Faglige Hus A-kasse','Krifa A-kasse','FOA A-kasse','Metals A-kasse','ASE','Akademikernes A-kasse','Lærernes A-kasse','Anden a-kasse'];
+const OWN={
+ pers:['Voksen med indtægt','laan','user',[['Fagforening',3,'laan',UNIONS],['A-kasse',1,'laan',AKASSER],['Sygeforsikring "danmark"',3,'fors',['Basis','Gruppe 5','Gruppe 1','Gruppe 2']],['Tandlæge',6,'sundhed'],['Privat pension',1,'laan'],['Livsforsikring',1,'fors',INS],['Ulykkesforsikring',3,'fors',INS],['Kritisk sygdom',1,'fors',INS],['Sundhedsforsikring',1,'fors',INS],['Tandforsikring',1,'fors',INS],['Lønsikring',1,'fors',INS],['Erhvervsevneforsikring',1,'fors',INS],['Mobil',1,'abon'],['Medicin / apotek',1,'sundhed'],['Vitaminer og kosttilskud',1,'sundhed'],['Fysioterapi',1,'sundhed'],['Kiropraktor / zoneterapi',1,'sundhed'],['Psykolog',1,'sundhed'],['Fodterapeut',3,'sundhed'],['Høreapparat og batterier',12,'sundhed'],['Hjælpemidler',12,'sundhed'],['Briller / linser',12,'sundhed'],['Frisør',1,'sundhed'],['Fitness / sport',1,'fritid'],['Tøj og sko',1,'toj']]],
+ bil:['Bil','transport','car',[['Billån / leasing',1],['Bilforsikring',3,'fors',INS],['Grøn ejerafgift',6],['Opladning / brændstof',1],['Service og reparation',12],['Dæk',12],['Syn',24],['Vejhjælp (fx FDM)',12],['Vask',1]]],
+ mc:['Motorcykel','transport','moto',[['Lån',1],['Forsikring',3,'fors',INS],['Ejerafgift',6],['Benzin',1],['Service og reparation',12],['Dæk',24],['Udstyr (hjelm, tøj)',12]]],
+ camp:['Campingvogn / trailer','transport','car',[['Forsikring',12,'fors',INS],['Vægtafgift',12],['Opbevaring',12],['Campingplads',12,'fritid'],['Vedligehold',12]]],
+ baad:['Båd','fritid','boat',[['Forsikring',12,'fors',INS],['Bådplads / havn',12],['Vinteropbevaring',12],['Brændstof',1],['Vedligehold',12]]],
+ hus2:['Sommerhus','bolig','home',[['Lån',1],['Ejendomsskat',1],['El',3],['Vand',12],['Forsikring',12,'fors',INS],['Vedligehold',12]]],
+ hund:['Hund','dyr','paw',[['Foder',1],['Sygeforsikring',1,'fors',INS],['Ansvarsforsikring',12,'fors',INS],['Dyrlæge og vaccination',12],['Loppe- og ormekur',3],['Trimning',3],['Hundepasning / pension',12],['Legetøj og udstyr',1]]],
+ kat:['Kat','dyr','paw',[['Foder',1],['Kattegrus',1],['Forsikring',1,'fors',INS],['Dyrlæge og vaccination',12],['Loppe- og ormekur',3],['Kattepension',12]]],
+ hest:['Hest','dyr','paw',[['Opstaldning',1],['Foder og hø',1],['Smed',3],['Dyrlæge',12],['Forsikring',1,'fors',INS],['Udstyr',12]]],
+ dyr:['Andet dyr','dyr','paw',[['Foder',1],['Strøelse og udstyr',1],['Dyrlæge',12],['Forsikring',1,'fors',INS]]]};
+function houseSheet(){
+ S.own=S.own||[];
+ let W={own:JSON.parse(JSON.stringify(S.own)),v:{}};
+ S.fix.forEach(x=>{if(x.med)return;const k=x.g?x.g+'|'+x.k:'b|'+x.n;W.v[k]={a:x.a,f:x.freq||1,p:x.p||''}});
+ if(!W.v['b|Dagligvarer']&&S.bud.mad>0)W.v['b|Dagligvarer']={a:S.bud.mad,f:1,p:''};
+ W.med=S.fix.filter(x=>x.med).map(x=>({id:x.id,name:x.mname||x.n,who:x.who||'',a:x.a,f:x.freq||1}));
+ if(!W.own.some(o=>o.t==='pers')){const names=[...new Set(S.inc.map(x=>x.who).filter(Boolean))];(names.length?names:['']).forEach(n=>W.own.unshift({id:'o'+uid(),t:'pers',name:n}))}
+ const pers=()=>W.own.filter(o=>o.t==='pers');
+ const H=[];let pre=null,dirty=false,hq='';
+ const filter=()=>{const q=hq.trim(),P=$('panel');P.querySelectorAll('.hide-s').forEach(e=>e.style.display=q?'none':'');
+  let hits=0;P.querySelectorAll('details.hgrp').forEach(d=>{const t=d.querySelector('summary').textContent;const gm=q&&fz(q,t)>=3;let any=false;
+   d.querySelectorAll('.hrow[data-s]').forEach(rw=>{const ok=!q||gm||fz(q,q.length<3?(rw.querySelector('span')||rw).textContent+' '+(rw.dataset.n||''):rw.dataset.s)>0;rw.style.display=ok?'':'none';if(ok)any=true});
+   const nr=d.querySelector('.hrow:not([data-s])');if(nr)nr.style.display=q&&!gm?'none':'';
+   d.style.display=!q||any||gm?'':'none';if(q&&(any||gm)){d.open=true;hits++}});
+  const goals=q?S.goals.filter(g=>fz(q,g.n+' opsparing mål')>0):[];
+  $('hres').innerHTML=q?`${hits?'':`<p class="empty" style="padding:16px 4px 8px">Fandt ikke "${esc(q)}" i listen.</p>`}
+   ${goals.map(g=>`<button class="dbtn" style="width:100%;margin-top:8px" data-hgoal="${g.id}">${ic('coin')}Sæt penge ind på opsparingen "${esc(g.n)}"</button>`).join('')}
+   <button class="dbtn" style="width:100%;margin-top:8px" data-hnew="fix">${ic('loop')}Tilføj "${esc(q)}" som fast udgift</button>
+   <button class="dbtn" style="width:100%;margin-top:8px" data-hnew="once">${ic('dots')}Tilføj "${esc(q)}" som en enkelt post</button>
+   <button class="dbtn" style="width:100%;margin-top:8px" data-hnew="goal">${ic('star')}Opret opsparing "${esc(q)}"</button>`:'';
+  $('hres').querySelectorAll('[data-hnew],[data-hgoal]').forEach(b=>b.onclick=()=>{const kind=b.dataset.hnew,gid=b.dataset.hgoal,name=q.charAt(0).toUpperCase()+q.slice(1);
+   grab();if(dirty||JSON.stringify(W)!==start)save2();else close();
+   setTimeout(()=>{if(gid){const g=S.goals.find(x=>x.id===gid);ask('Indsæt på '+esc(g.n),[{l:'Beløb i kr',ph:'fx 500',num:1}],([v])=>{v=num(v);if(!v)return'Skriv et beløb';g.s+=v;toast(kr(v)+' kr sat ind',()=>{g.s-=v})})}
+    else if(kind==='fix'){PRE=name;$('nf').click()}
+    else if(kind==='goal'){view='goal';render();PRE=name;$('ng').click()}
+    else {openAdd();const n=$('note');n.value=name;n.dispatchEvent(new Event('input'))}},60)})};
+ const push=(st)=>{H.push(st);dirty=true;const b=$('hun');if(b)b.disabled=false};
+ const lab=(o)=>o.name||(o.t==='pers'?'Voksen '+(pers().indexOf(o)+1):OWN[o.t][0]);
+ const og=(o)=>{const T=OWN[o.t];return {id:o.id,own:o,title:lab(o),cat:T[1],icon:T[2],color:o.t==='pers'?'#9fe0c7':CATS[T[1]].c,items:T[3]}};
+ const groups=()=>[...pers().map(og),...HOUSE.map(([g,gc,items])=>({id:'b',title:g,cat:gc,icon:CATS[gc].i,color:CATS[gc].c,items})),...W.own.filter(o=>o.t!=='pers').map(og)];
+ const key=(g,n)=>g.id==='b'?'b|'+n:g.id+'|'+n;
+ const grab=()=>{$('panel').querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k,f=$('panel').querySelector(`[data-kf="${CSS.escape(k)}"]`);const a=num(i.value)||0,pk=$('panel').querySelector(`[data-kp="${CSS.escape(k)}"]`);if(a)W.v[k]={a,f:+f.value,p:pk?pk.value:''};else delete W.v[k]});
+  $('panel').querySelectorAll('[data-on]').forEach(i=>{const o=W.own.find(x=>x.id===i.dataset.on);if(o)o.name=i.value.trim()});
+  $('panel').querySelectorAll('[data-mn]').forEach(i=>{const m=W.med.find(x=>x.id===i.dataset.mn);if(!m)return;const P=$('panel');m.name=i.value;m.who=P.querySelector(`[data-mw="${m.id}"]`).value;m.a=num(P.querySelector(`[data-ma="${m.id}"]`).value)||0;m.f=+P.querySelector(`[data-mf="${m.id}"]`).value})};
+ const TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>';
+ const medHtml=()=>{const who=[...pers().map(lab),'Hele familien','Børn'];const c=CATS.sundhed;
+  return `<details class="hgrp" id="medgrp" ${W.med.length||medOpen?'open':''}><summary><span class="ico" style="background:${c.c}">${ic('heart')}</span>Medicin<em data-mt></em></summary>
+  <p style="color:var(--mute);font-size:16px;margin:0 0 4px 44px">Skriv hver slags medicin for sig, og hvem der tager den.</p>
+  ${W.med.map(m=>`<div class="hrow" data-s="${esc('medicin apotek piller '+m.name+' '+m.who)}" data-n="${esc(m.name)}">
+   <input data-mn="${m.id}" value="${esc(m.name)}" placeholder="Navn på medicin" spellcheck="true" lang="da" style="grid-column:1/-1;text-align:left;font-family:Inter" aria-label="Navn på medicin">
+   <select data-mw="${m.id}" style="grid-column:1/-1" aria-label="Hvem tager den">${who.map(w=>`<option ${w===m.who?'selected':''}>${esc(w)}</option>`).join('')}</select>
+   <input data-ma="${m.id}" inputmode="decimal" placeholder="Pris" value="${m.a?String(m.a).replace('.',','):''}" class="${m.a?'has':''}" aria-label="Pris">
+   <select data-mf="${m.id}" aria-label="Hvor tit">${Object.keys(FQ).map(f=>`<option value="${f}" ${+f===m.f?'selected':''}>${FQS[f]}</option>`).join('')}</select>
+   <button class="hx" data-md="${m.id}" aria-label="Slet medicin">${TRASH}</button></div>`).join('')}
+  <button class="dbtn" data-madd style="width:calc(100% - 44px);margin:8px 0 10px 44px">${ic('heart')}+ Tilføj medicin</button></details>`};
+ let medOpen=false;
+ const PERP=1750;W.eat=W.eat||Math.max(1,pers().length);
+ const estHtml=()=>`<div class="hrow" style="grid-template-columns:auto auto 1fr;align-items:center;background:var(--card2);border-radius:14px;padding:10px 12px;margin:2px 0 8px 44px;border:0">
+  <span style="grid-column:1/-1;font-size:16px;font-weight:400;color:var(--mute)">Ved du ikke hvad I bruger? Vælg hvor mange der spiser med, så foreslår appen et ca. beløb. Det bliver jeres budget til mad – jeres rigtige indkøb trækkes fra det.</span>
+  <div style="display:flex;align-items:center;gap:6px"><button class="hx" style="color:var(--ink)" data-eat="-1" aria-label="Færre">−</button><b style="min-width:62px;text-align:center" id="eatn">${W.eat} ${W.eat===1?'person':'personer'}</b><button class="hx" style="color:var(--ink)" data-eat="1" aria-label="Flere">+</button></div>
+  <span></span><button class="sm" data-est style="background:var(--rose);color:#1a0f1f;font-weight:600">Brug ca. ${kr(Math.round(W.eat*PERP/50)*50)} kr</button></div>`;
+ const openNow=()=>[...$('panel').querySelectorAll('details.hgrp')].map((d,i)=>d.open?i:-1).filter(i=>i>=0);
+ const draw=(openId)=>{const G=groups();
+  $('panel').innerHTML=`<div class="grip"></div>
+  <div class="htop"><h1 style="font-size:24px;margin-bottom:4px">Husstandens udgifter</h1>
+  <input class="search" id="hq" style="margin:4px 0 8px" type="search" placeholder="Søg – fx forsikring, tandlæge, Tryg, 3F…" autocomplete="off" spellcheck="true" lang="da" value="${esc(hq)}">
+  <div class="pill" style="display:flex;justify-content:space-between;align-items:baseline"><small>I alt pr. måned i gennemsnit</small><b id="htot" style="color:var(--red)"></b></div></div>
+  <div class="hide-s"><p style="color:var(--mute);margin:6px 0 6px;font-size:15px">Hvor mange voksne har en indtægt?</p>
+  <div class="seg" style="grid-template-columns:repeat(4,1fr)">${[1,2,3,4].map(n=>`<button data-pc="${n}" class="${pers().length===n?'on':''}">${n===1?'1 indtægt':n+' indtægter'}</button>`).join('')}</div>
+  <p style="color:var(--mute);margin:12px 0 2px;font-size:15px">Hvad har I? Tryk for at tilføje – fx to biler eller to hunde.</p>
+  <div class="chips" style="flex-wrap:wrap;overflow:visible">${Object.entries(OWN).filter(([t])=>t!=='pers').map(([t,T])=>`<button class="chip" data-add="${t}"><i style="background:${CATS[T[1]].c}">${ic(T[2])}</i>${T[0]}</button>`).join('')}</div>
+  <p style="color:var(--mute);margin:10px 0 6px;font-size:16px">Skriv beløbet ud for det, I betaler, og vælg hvor tit. Lad resten stå tomt.</p></div>
+  ${G.map((g,gi)=>(gi===0?medHtml():'')+(()=>{const any=g.items.some(([n])=>W.v[key(g,n)]);
+   return `<details class="hgrp" ${any||g.id===openId||(Array.isArray(openId)&&openId.includes(gi))||(gi===0&&!openId)?'open':''}><summary><span class="ico" style="background:${g.color}">${ic(g.icon)}</span>${esc(g.title)}<em data-gt="${gi}"></em></summary>
+   ${g.own?`<div class="hrow" style="grid-template-columns:minmax(0,1fr) auto"><input data-on="${g.id}" value="${esc(g.own.name||'')}" placeholder="${g.own.t==='pers'?'Navn på personen':'Navn, fx '+(g.own.t==='bil'?'Audi':g.own.t==='hund'||g.own.t==='kat'?'Bella':'valgfrit')}" style="text-align:left;font-family:Inter" aria-label="Navn">${g.own.t==='pers'?'<span></span>':`<button class="sm" data-rm="${g.id}">Fjern</button>`}</div>`:''}
+   ${g.items.map(([n,fq,c2,picks])=>{const k=key(g,n),x=W.v[k];return `<div class="hrow" data-s="${esc(n+' '+g.title+' '+(CATS[c2||g.cat]||{}).n+' '+(picks?picks.join(' '):'')+(x&&x.p?' '+x.p:''))}"><span>${esc(n)}</span>${picks?`<select class="pick" data-kp="${esc(k)}" aria-label="Vælg ${esc(n)}"><option value="">${picks===INS?'Vælg forsikringsselskab…':'Vælg '+esc(n.toLowerCase())+'…'}</option>${picks.map(p=>`<option ${x&&x.p===p?'selected':''}>${esc(p)}</option>`).join('')}</select>`:''}<input inputmode="decimal" placeholder="0" data-k="${esc(k)}" data-g="${gi}" value="${x?String(x.a).replace('.',','):''}" class="${x?'has':''}" aria-label="Beløb for ${esc(n)}"><select data-kf="${esc(k)}" aria-label="Hvor tit">${Object.keys(FQ).map(f=>`<option value="${f}" ${+f===(x?x.f:fq)?'selected':''}>${FQS[f]}</option>`).join('')}</select><button class="hx" data-x="${esc(k)}" aria-label="Slet ${esc(n)}" ${x?'':'hidden'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg></button></div>${n==='Dagligvarer'&&g.id==='b'?estHtml():''}`}).join('')}</details>`})()).join('')}
+  <div id="hres"></div>
+  <div class="hbot"><button class="undo2" id="hun" ${H.length?'':'disabled'}>Fortryd</button><button class="save" id="hok">Gem listen</button></div>`;
+  const upd=()=>{let tot=0;const gt={};$('panel').querySelectorAll('[data-k]').forEach(i=>{const a=num(i.value)||0,f=+$('panel').querySelector(`[data-kf="${CSS.escape(i.dataset.k)}"]`).value;tot+=a/f;gt[i.dataset.g]=(gt[i.dataset.g]||0)+a/f;i.classList.toggle('has',!!a)});
+   let mt=0;$('panel').querySelectorAll('[data-ma]').forEach(i=>{const a=num(i.value)||0,f=+$('panel').querySelector(`[data-mf="${i.dataset.ma}"]`).value;mt+=a/f;i.classList.toggle('has',!!a)});tot+=mt;
+   const me=$('panel').querySelector('[data-mt]');if(me)me.textContent=mt?'−'+kr(mt)+' kr/md.':'';
+   $('htot').textContent='−'+kr(tot)+' kr';$('panel').querySelectorAll('[data-gt]').forEach(e=>{const v=gt[e.dataset.gt];e.textContent=v?'−'+kr(v)+' kr/md.':''})};
+  $('panel').querySelectorAll('[data-k],[data-kf],[data-ma],[data-mf]').forEach(i=>i.addEventListener('input',upd));upd();
+  const mg=$('medgrp');if(mg)mg.addEventListener('toggle',()=>medOpen=mg.open);
+  $('panel').querySelectorAll('[data-eat]').forEach(c=>c.onclick=()=>{grab();W.eat=Math.min(12,Math.max(1,W.eat+ +c.dataset.eat));const sc=$('panel').scrollTop;draw(openNow());$('panel').scrollTop=sc});
+  $('panel').querySelectorAll('[data-est]').forEach(c=>c.onclick=()=>{grab();push(JSON.stringify(W));W.v['b|Dagligvarer']={a:Math.round(W.eat*PERP/50)*50,f:1,p:''};const sc=$('panel').scrollTop;draw(openNow());$('panel').scrollTop=sc;toast('Ca. beløb sat ind – du kan rette eller slette det',null)});
+  $('panel').querySelectorAll('[data-madd]').forEach(c=>c.onclick=()=>{grab();push(JSON.stringify(W));const m={id:'m'+uid(),name:'',who:pers().length?lab(pers()[0]):'Hele familien',a:0,f:1};W.med.push(m);medOpen=true;const sc=$('panel').scrollTop;draw(openNow());$('panel').scrollTop=sc;const el=$('panel').querySelector(`[data-mn="${m.id}"]`);if(el){el.scrollIntoView({block:'center'});el.focus()}});
+  $('panel').querySelectorAll('[data-md]').forEach(c=>c.onclick=()=>{grab();push(JSON.stringify(W));W.med=W.med.filter(m=>m.id!==c.dataset.md);const sc=$('panel').scrollTop;draw(openNow());$('panel').scrollTop=sc});
+  $('panel').querySelectorAll('[data-k],[data-kf],[data-kp],[data-on],[data-mn],[data-mw],[data-ma],[data-mf]').forEach(i=>{i.addEventListener('focus',()=>{grab();pre=JSON.stringify(W)});i.addEventListener('change',()=>{if(pre){push(pre);pre=null}grab();const k=i.dataset.k;if(k){const x=$('panel').querySelector(`[data-x="${CSS.escape(k)}"]`);if(x)x.hidden=!num(i.value)}})});
+  $('panel').querySelectorAll('[data-x]').forEach(c=>c.onclick=()=>{grab();push(JSON.stringify(W));delete W.v[c.dataset.x];const sc=$('panel').scrollTop;draw(openNow());$('panel').scrollTop=sc});
+  const hi=$('hq');hi.oninput=()=>{hq=hi.value;filter()};filter();
+  $('hun').onclick=()=>{if(!H.length)return;const sc=$('panel').scrollTop;W=JSON.parse(H.pop());draw(openNow());$('panel').scrollTop=sc;toast('Fortrudt',null)};
+  $('panel').querySelectorAll('[data-pc]').forEach(c=>c.onclick=()=>{grab();push(JSON.stringify(W));const n=+c.dataset.pc,P=pers();
+   if(P.length<n){for(let i=P.length;i<n;i++)W.own.unshift({id:'o'+uid(),t:'pers',name:''})}
+   else P.slice(n).forEach(o=>{W.own=W.own.filter(x=>x!==o);Object.keys(W.v).forEach(k=>{if(k.startsWith(o.id+'|'))delete W.v[k]})});draw()});
+  $('panel').querySelectorAll('[data-add]').forEach(c=>c.onclick=()=>{grab();push(JSON.stringify(W));const t=c.dataset.add,o={id:'o'+uid(),t,name:''};const n=W.own.filter(x=>x.t===t).length;if(n)o.name=OWN[t][0]+' '+(n+1);W.own.push(o);draw(o.id);
+   const el=$('panel').querySelector(`[data-on="${o.id}"]`);el&&el.scrollIntoView({block:'center',behavior:'smooth'})});
+  $('panel').querySelectorAll('[data-rm]').forEach(c=>c.onclick=()=>{grab();push(JSON.stringify(W));const id=c.dataset.rm;W.own=W.own.filter(x=>x.id!==id);Object.keys(W.v).forEach(k=>{if(k.startsWith(id+'|'))delete W.v[k]});draw()});
+  $('hok').onclick=save2};
+ const save2=()=>{beforeClose=null;grab();const old=JSON.stringify({fix:S.fix,bud:S.bud,own:S.own});const from=iso(new Date(today.getFullYear(),today.getMonth(),1,12));let cnt=0;
+  const want=[];groups().forEach(g=>g.items.forEach(([n,fq,cat])=>{const k=key(g,n),x=W.v[k];want.push({g:g.id==='b'?null:g.id,k:n,name:(g.id==='b'?n:lab(g.own)+': '+n)+(x&&x.p?' – '+x.p:''),cat:cat||g.cat,x})}));
+  want.forEach(w=>{if(!w.g&&w.k==='Dagligvarer'){S.bud.mad=w.x?Math.round(w.x.a/(w.x.f||1)):0;const ex=S.fix.find(y=>!y.g&&y.n==='Dagligvarer');if(ex)S.fix.splice(S.fix.indexOf(ex),1);if(w.x)cnt++;return}
+   const ex=S.fix.find(y=>w.g?(y.g===w.g&&y.k===w.k):(!y.g&&y.n===w.k));
+   if(w.x){cnt++;if(ex)Object.assign(ex,{n:w.name,a:w.x.a,freq:w.x.f,cat:w.cat,p:w.x.p||''});else S.fix.push({id:uid(),n:w.name,a:w.x.a,cat:w.cat,day:1,freq:w.x.f,p:w.x.p||'',from,...(w.g?{g:w.g,k:w.k}:{})})}
+   else if(ex)S.fix.splice(S.fix.indexOf(ex),1)});
+  const ids=new Set(W.own.map(o=>o.id));S.fix=S.fix.filter(x=>!x.g||ids.has(x.g));S.own=W.own;
+  const keepM=new Set();W.med.filter(m=>m.a>0&&m.name.trim()).forEach(m=>{cnt++;keepM.add(m.id);const o={n:'Medicin: '+m.name.trim()+(m.who?' – '+m.who:''),a:m.a,freq:m.f,cat:'sundhed',med:1,mname:m.name.trim(),who:m.who};
+   const ex=S.fix.find(x=>x.id===m.id);if(ex)Object.assign(ex,o);else S.fix.push({id:m.id,day:1,from,...o})});
+  S.fix=S.fix.filter(x=>!x.med||keepM.has(x.id));
+  const per={};S.fix.forEach(x=>per[x.cat]=(per[x.cat]||0)+x.a/(x.freq||1));
+  Object.entries(per).forEach(([k,v])=>{if((S.bud[k]||0)<v)S.bud[k]=Math.ceil(v/50)*50});
+  save();close();render();toast(cnt+' faste udgifter gemt',()=>{const o=JSON.parse(old);S.fix=o.fix;S.bud=o.bud;S.own=o.own})};
+ beforeClose=()=>{grab();if(dirty||JSON.stringify(W)!==start)save2();else close()};
+ let start;draw();start=JSON.stringify(W);$('sheet').classList.add('open');$('panel').scrollTop=0}
+
+/* ---------- indstillinger: tekst, farver, skrift ---------- */
+const UI_DEF={size:1,skin:'nat',acc:'#ff8fa3',font:'std'};
+let UI;try{UI={...UI_DEF,...JSON.parse(localStorage.getItem('raaderum-ui')||'{}')}}catch(e){UI={...UI_DEF}}
+const FONTS={std:['Standard (Inter)','"Inter Tight",Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'],let:['Let at læse','"Atkinson Hyperlegible",Arial,sans-serif'],rund:['Rund og venlig','Nunito,Arial,sans-serif'],klassisk:['Klassisk','Georgia,"Times New Roman",serif'],sys:['Telefonens egen','system-ui,-apple-system,"Segoe UI",Roboto,sans-serif']};
+const SKINS={nat:['Nat (lilla)','#1a0f1f'],lys:['Lys','#f6f2f7'],hav:['Hav (blå)','#0d1b2a'],skov:['Skov (grøn)','#0f1d17'],kontrast:['Høj kontrast','#000']};
+const ACCS={'#ff8fa3':'Rosa','#4fdb93':'Grøn','#6ab7ff':'Blå','#ffb067':'Orange','#c9a3ff':'Lilla','#f7d38b':'Gul'};
+const SIZES={0.9:'Lille',1:'Normal',1.15:'Stor',1.3:'Meget stor'};
+function applyUI(){const h=document.documentElement;h.dataset.skin=UI.skin;h.style.setProperty('--rose',UI.acc);
+ if(UI.font!=='std'){h.dataset.font=UI.font;h.style.setProperty('--ff',FONTS[UI.font][1])}else{delete h.dataset.font;h.style.removeProperty('--ff')}
+ document.body.style.zoom=UI.size;try{localStorage.setItem('raaderum-ui',JSON.stringify(UI))}catch(e){}}
+applyUI();
+function settings(){const o=(grp,obj,cur,lab,sw)=>`<div class="opts">${Object.entries(obj).map(([k,v])=>`<button class="opt ${String(cur)===String(k)?'on':''}" data-set="${grp}" data-val="${k}">${sw?`<span class="sw" style="background:${sw(k,v)}"></span>`:''}${lab(k,v)}</button>`).join('')}</div>`;
+ $('panel').innerHTML=`<div class="grip"></div><h1 style="font-size:24px;margin-bottom:2px">Indstillinger</h1>
+ <p style="color:var(--mute);margin:0;font-size:16px">Du ser ændringen med det samme. Det gemmes på denne enhed.</p>
+ <div class="setg">Tekststørrelse</div>${o('size',SIZES,UI.size,(k,v)=>`<span style="font-size:${14*k}px">${v}</span>`)}
+ <div class="setg">Farvetema og baggrund</div>${o('skin',SKINS,UI.skin,(k,v)=>v[0],(k,v)=>v[1])}
+ <div class="setg">Accentfarve (knapper og ring)</div>${o('acc',ACCS,UI.acc,(k,v)=>v,(k)=>k)}
+ <div class="setg">Skrifttype</div>${o('font',FONTS,UI.font,(k,v)=>`<span style="font-family:${v[1]||'Inter'}">${v[0]}</span>`)}
+ <button class="save" id="setok" style="margin-top:20px">Færdig</button><button class="save ghost" id="setreset">Nulstil til standard</button>`;
+ $('panel').querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const g=b.dataset.set;UI[g]=g==='size'?+b.dataset.val:b.dataset.val;applyUI();settings()});
+ $('setok').onclick=close;$('setreset').onclick=()=>{UI={...UI_DEF};applyUI();settings();toast('Standard er sat igen',null)};
+ $('sheet').classList.add('open')}
+
+/* ---------- samarbejde: hver sin app, send og godkend ---------- */
+let SAM=false,SAMSEND=true,SITEMS=[],sunsub=null;
+const KIND={tx:'Post',fix:'Fast udgift',goal:'Opsparing',inc:'Indtægt'};
+function sLabel(it){const d=it.data||{};if(it.kind==='tx')return (d.note||'Post')+' · '+(d.amt>0?'+':'−')+kr(Math.abs(d.amt))+' kr';
+ if(it.kind==='fix')return d.n+' · −'+kr(d.a)+' kr '+(FQS[d.freq||1]||'').toLowerCase();if(it.kind==='goal')return d.n+' · mål '+kr(d.t)+' kr'+(d.m?', '+kr(d.m)+' kr/md.':'');return d.n+' · +'+kr(d.a)+' kr'}
+async function samSend(kind,data){if(!DBX||!PREF.name)return;try{await DBX.collection('samarb').doc().set({kind,data,by:UIDX,byName:PREF.name,ts:Date.now(),dec:{}})}catch(e){toast('Kunne ikke sende til din partner',null)}}
+function samWait(){return SITEMS.filter(i=>i.by!==UIDX&&!(i.dec||{})[UIDX]).length}
+function samStart(){if(sunsub||!DBX)return;SAM=true;
+ sunsub=DBX.collection('samarb').orderBy('ts','desc').limit(300).onSnapshot(sn=>{SITEMS=sn.docs.map(d=>({id:d.id,...d.data()}));const n=SITEMS.filter(i=>i.by!==UIDX&&!(i.dec||{})[UIDX]).length;
+  if((view==='sam'||view==='home')&&!$('sheet').classList.contains('open'))render()},e=>{})}
+function samApply(it){const d=it.data||{},from=iso(new Date(today.getFullYear(),today.getMonth(),1,12));
+ if(it.kind==='tx')S.tx.push({id:uid(),amt:d.amt,cat:d.cat,note:d.note,who:d.who||'',date:d.date||iso(today),fromP:it.byName});
+ else if(it.kind==='fix')S.fix.push({id:uid(),n:d.n,a:d.a,cat:d.cat,day:d.day||1,freq:d.freq||1,who:d.who||'',from});
+ else if(it.kind==='goal')S.goals.push({id:uid(),n:d.n,t:d.t,s:0,m:d.m||0,d:d.d||'',who:d.who||'',from});
+ else if(it.kind==='inc')S.inc.push({id:uid(),who:d.who||'',n:d.n,a:d.a,day:d.day||1,from});save()}
+async function samDecide(id,v){const it=SITEMS.find(x=>x.id===id);if(!it)return;if(v==='ok')samApply(it);
+ try{await DBX.collection('samarb').doc(id).update({dec:{[UIDX]:{v,name:PREF.name,ts:Date.now()}}})}catch(e){toast('Kunne ikke gemme dit svar – prøv igen',null);return}
+ toast(v==='ok'?'Godkendt og lagt ind i dit budget':'Afvist',null)}
+function samv(){
+ if(!DBX)return `<p class="empty">Samarbejde virker, når appen er åbnet på claude.ai. Så får I hver jeres egen app og kan sende ting til hinanden.</p>`;
+ if(!PREF.name)return `<div class="scard" style="margin-top:12px"><b style="font:500 20px 'Inter Tight'">Samarbejd med din partner</b>
+  <p style="margin:6px 0 10px">I får hver jeres egen app med jeres egne tal. Når én af jer tilføjer noget, kan det sendes til den anden, som ser det her og trykker <b>Godkend</b>, før det kommer ind i budgettet.</p>
+  <label style="font-size:15px;color:var(--mute)">Hvad hedder du?</label><input class="field" id="samname" placeholder="fx Anna" style="margin:4px 0 10px">
+  <button class="save" id="samgo">Start samarbejde</button>
+  <p style="color:var(--mute);font-size:16px;margin:12px 0 0">Bagefter: Del appen fra claude.ai (knappen <b>Del</b>) med din partners e-mail som <b>Redaktør</b>. Din partner åbner linket, skriver sit navn her og trykker Start.</p></div>`;
+ const mine=SITEMS.filter(i=>i.by===UIDX),wait=SITEMS.filter(i=>i.by!==UIDX&&!(i.dec||{})[UIDX]),done=SITEMS.filter(i=>i.by!==UIDX&&(i.dec||{})[UIDX]);
+ const when=(t)=>new Date(t).toLocaleDateString('da-DK',{day:'numeric',month:'short'})+' kl. '+new Date(t).toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'});
+ const card=(it,btns)=>{const d=it.data||{},c=CATS[d.cat]||CATS[it.kind==='goal'?'opsp':it.kind==='inc'?'lon':'andet'];
+  return `<div class="scard"><div class="t"><b>${esc(it.byName)}</b><small>${when(it.ts)}</small></div>
+  <div class="row" style="padding:8px 0"><span class="ico" style="background:${c.c}">${ic(c.i)}</span><span class="grow"><b>${esc(sLabel(it))}</b><small>${KIND[it.kind]}${d.who?' · til '+esc(d.who):''}</small></span></div>${btns}</div>`};
+ return `<p style="color:var(--mute);margin:12px 2px">Du er <b style="color:var(--ink)">${esc(PREF.name)}</b>. Når du tilføjer noget, kan du sende det til din partner. Det, din partner sender, kommer her.</p>
+ <h2>Venter på dig ${wait.length?`<span class="tag" style="background:var(--red);color:#fff">${wait.length}</span>`:''}</h2>
+ ${wait.length?wait.map(it=>card(it,`<div class="btns"><button class="sm" style="flex:1;background:var(--good);color:#06291a;font-weight:700" data-sok="${it.id}">Godkend</button><button class="sm" style="flex:1" data-sno="${it.id}">Afvis</button></div>`)).join(''):'<p class="empty" style="padding:16px">Intet venter lige nu.</p>'}
+ <h2>Det har du sendt</h2>
+ ${mine.length?mine.slice(0,40).map(it=>{const ds=Object.values(it.dec||{});return card(it,`<div class="m" style="color:var(--mute);font-size:16px">${ds.length?ds.map(x=>`<span style="color:${x.v==='ok'?'var(--good)':'var(--red)'}">${x.v==='ok'?'Godkendt':'Afvist'} af ${esc(x.name)}</span>`).join(' · '):'Venter på svar'}</div>`)}).join(''):'<p class="empty" style="padding:16px">Du har ikke sendt noget endnu.</p>'}
+ ${done.length?`<h2>Det har du svaret på</h2>${done.slice(0,30).map(it=>card(it,`<small style="color:${it.dec[UIDX].v==='ok'?'var(--good)':'var(--red)'}">${it.dec[UIDX].v==='ok'?'Du godkendte':'Du afviste'}</small>`)).join('')}`:''}
+ <button class="sm" style="width:100%;margin-top:14px" id="samren">Skift mit navn</button>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.closest('#panel'))return;
+ if(b.id==='samgo'){const n=$('samname').value.trim();if(!n){$('samname').focus();return}PREF={...PREF,name:n};try{await DBX.collection('data/users/'+UIDX).doc('pref').set(PREF)}catch(x){}samStart();shareUI();render();toast('Samarbejde startet – del nu appen med din partner',null)}
+ else if(b.dataset.sok)samDecide(b.dataset.sok,'ok');
+ else if(b.dataset.sno)samDecide(b.dataset.sno,'no');
+ else if(b.id==='samren')ask('Skift dit navn',[{l:'Dit navn',ph:'fx Anna',v:PREF.name}],([n])=>{if(!n.trim())return'Skriv et navn';PREF={...PREF,name:n.trim()};DBX.collection('data/users/'+UIDX).doc('pref').set(PREF).catch(()=>{});shareUI()})});
+
+/* ---------- spare-coach: lær ikke at bruge for meget ---------- */
+const TAKE=['pizza','burger','takeaway','take away','wolt','just eat','mcdonald','sushi','kebab','café','cafe','kiosk','7-eleven','shawarma','pølse'];
+const TIPS=['Skriv en indkøbsliste, før du handler – og hold dig til den.','Vent 24 timer, før du køber noget, du ikke havde planlagt.','Gå jeres abonnementer igennem én gang om året, og opsig dem, I ikke bruger.','Sæt opsparingen over den dag, lønnen kommer – så bruger I den ikke.','Tag madpakke med – små køb hver dag bliver til mange penge på en måned.','Indhent tilbud på forsikringer hvert år – det kan ofte betale sig at skifte.','Handl ikke sulten – så kommer der flere ting i kurven.','Brug rester: planlæg én "tøm-køleskabet"-aften om ugen.'];
+const CH={nospend:{n:'3 brugfri dage denne uge',d:'Dage uden andre køb end de faste udgifter.'},
+ mad:{n:'Hold mad under budget denne måned',d:'Jeres rigtige madindkøb skal holde sig under 90 % af budgettet.'},
+ take:{n:'Ingen takeaway eller café i 14 dage',d:'Pizza, burger, café, kiosk og lignende tæller.'}};
+function chState(c){const t0=new Date(c.start+'T12:00');
+ if(c.t==='nospend'){const wk=new Date(t0);const days=[];for(let d=new Date(wk);d<=today&&days.length<7;d.setDate(d.getDate()+1))days.push(iso(d));
+  const free=days.filter(dd=>!S.tx.some(x=>x.date===dd&&x.amt<0&&!x.rec)).length;const left=7-days.length;
+  return {p:Math.min(free/3,1),txt:free>=3?'Klaret! '+free+' brugfri dage':`${free} af 3 brugfri dage · ${left} dage tilbage`,ok:free>=3,fail:free+left<3}}
+ if(c.t==='mad'){const tg=Math.round((S.bud.mad||0)*.9),sp=S.tx.filter(x=>x.cat==='mad'&&x.amt<0&&x.date.startsWith(c.start.slice(0,7))).reduce((a,x)=>a-x.amt,0);const over=sp>tg;
+  return {p:tg?Math.min(sp/tg,1):0,txt:`${kr(sp)} af ${kr(tg)} kr brugt på mad`+(over?' – over målet':''),ok:!over&&mkey(today)!==c.start.slice(0,7),fail:over}}
+ const bad=S.tx.filter(x=>x.amt<0&&x.date>=c.start&&TAKE.some(w=>(' '+x.note.toLowerCase()).includes(w)));const days=Math.min(14,Math.floor((today-t0)/864e5)+1);
+ return {p:bad.length?0:days/14,txt:bad.length?`Brudt af "${bad[0].note}" – prøv igen`:days>=14?'Klaret! 14 dage uden takeaway':`Dag ${days} af 14 uden takeaway`,ok:!bad.length&&days>=14,fail:!!bad.length}}
+function insights(){const out=[],list=inMonth(cur),sp=spentBy(list.filter(t=>!t.rec));const isNow=mkey(cur)===mkey(today);
+ const prev=new Date(cur.getFullYear(),cur.getMonth()-1,1),psp=spentBy(inMonth(prev).filter(t=>!t.rec));const dim=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate(),day=isNow?today.getDate():dim;
+ Object.entries(spentBy(list)).forEach(([c,v])=>{const b=S.bud[c];if(b&&v>b)out.push({c:'var(--red)',t:`${CATS[c].n} er ${kr(v-b)} kr over budget. Prøv at holde igen resten af måneden.`,w:3})});
+ Object.entries(sp).forEach(([c,v])=>{const pace=(psp[c]||0)*day/dim;if(pace>0&&v>pace*1.25&&v-pace>200)out.push({c:'var(--warn)',t:`Du har brugt ${kr(v-pace)} kr mere på ${CATS[c].n.toLowerCase()} end på samme tid sidste måned.`,w:2})});
+ const small=list.filter(t=>t.amt<0&&-t.amt<100&&!t.rec);if(small.length>=6)out.push({c:'var(--warn)',t:`${small.length} små køb under 100 kr giver tilsammen ${kr(small.reduce((a,t)=>a-t.amt,0))} kr. De små beløb løber op.`,w:1});
+ const ab=S.fix.filter(x=>x.cat==='abon').reduce((a,x)=>a+x.a/(x.freq||1),0);if(ab>300)out.push({c:'var(--dusk)',t:`Jeres abonnementer koster ca. ${kr(ab)} kr om måneden – ${kr(ab*12)} kr om året. Er der nogen, I ikke bruger?`,w:0});
+ if(!out.some(o=>o.w>=2))out.push({c:'var(--good)',t:'Godt gået – ingen kategorier løber løbsk lige nu.',w:-1});
+ return out.sort((a,b)=>b.w-a.w).slice(0,3)}
+function coachHtml(){const act=S.ch.filter(c=>!c.done);
+ return `<section class="coach"><h3>Spare-coach</h3>
+ ${insights().map(i=>`<div class="ins"><i style="background:${i.c}"></i><div>${i.t}</div></div>`).join('')}
+ <div class="ins"><i style="background:var(--rose)"></i><div><b>Dagens tip:</b> ${TIPS[(today.getDate()+today.getMonth())%TIPS.length]}</div></div>
+ <h3 style="margin-top:12px">Udfordringer</h3>
+ ${act.map(c=>{const st=chState(c);return `<div class="goal" style="background:var(--card2);margin-bottom:8px;padding:12px"><div class="t"><b style="font-size:16px">${CH[c.t].n}</b></div>
+  <div class="bar"><i style="width:${st.p*100}%;background:${st.fail?'var(--red)':'var(--good)'}"></i></div><div class="m"><span>${st.txt}</span><button class="sm" data-chstop="${c.id}" style="height:34px">${st.ok||st.fail?'Færdig':'Stop'}</button></div></div>`}).join('')}
+ <div class="chips" style="flex-wrap:wrap;overflow:visible;padding:4px 0 0">${Object.entries(CH).filter(([k])=>!act.some(c=>c.t===k)).map(([k,v])=>`<button class="chip" style="background:var(--card2);padding:0 14px;color:var(--ink)" data-chgo="${k}">+ ${v.n}</button>`).join('')}</div></section>`}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('#panel'))return;
+ if(b.dataset.chgo){const t=b.dataset.chgo;let st=iso(today);if(t==='mad')st=mkey(today)+'-01';S.ch.push({id:uid(),t,start:st});save();render();toast('Udfordring startet: '+CH[t].n,null)}
+ else if(b.dataset.chstop){const i=S.ch.findIndex(c=>c.id===b.dataset.chstop),old=S.ch[i];S.ch.splice(i,1);save();render();toast('Udfordring fjernet',()=>S.ch.splice(i,0,old))}});
+
+/* ---------- bon: tag billede, læs og træk fra ---------- */
+function bonv(){const L=bonList().filter(b=>b.date.startsWith(mkey(cur)));
+ setTimeout(()=>{document.querySelectorAll('[data-bimg]').forEach(async im=>{const v=await BDB.get(im.dataset.bimg);if(v)im.src=URL.createObjectURL(v);else im.replaceWith(Object.assign(document.createElement('span'),{className:'bnoimg',textContent:'Intet billede'}))})},0);
+ return `<button class="act cam" id="bonbtn3" style="width:100%;margin-top:12px">${ic('cam')}<span>Tag billede af en ny bon</span></button>
+ <p style="color:var(--mute);margin:12px 2px">${L.length?`${L.length} ${L.length===1?'bon':'bonner'} i ${cur.toLocaleDateString('da-DK',{month:'long'})} · i alt <b style="color:var(--red)">${kr(L.reduce((a,b)=>a+b.sum,0))} kr</b>. Tryk på en bon for at se den, gemme den eller slette den.`:'Ingen bonner i denne måned. Brug pilene øverst for at se andre måneder.'}</p>
+ <div class="bgrid">${L.map(b=>`<button class="bcell" data-bon="${b.id}"><img data-bimg="${b.id}" alt=""><b>${esc(b.note)}</b><small>${new Date(b.date+'T12:00').toLocaleDateString('da-DK',{day:'numeric',month:'short'})} · ${kr(b.sum)} kr</small></button>`).join('')}</div>`}
+const BDB=(()=>{let p=null;const open=()=>p||(p=new Promise(res=>{try{const q=indexedDB.open('raaderum-bonner',1);q.onupgradeneeded=()=>q.result.createObjectStore('b');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}}));
+ const tx=async(m,f)=>{const d=await open();if(!d)return null;return new Promise(res=>{try{const t=d.transaction('b',m),st=t.objectStore('b'),q=f(st);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}})};
+ return {put:(k,v)=>tx('readwrite',s=>s.put(v,k)),get:k=>tx('readonly',s=>s.get(k)),del:k=>tx('readwrite',s=>s.delete(k))}})();
+function bonList(){const m={};S.tx.forEach(t=>{if(t.bon&&t.bon!==1){(m[t.bon]=m[t.bon]||{id:t.bon,date:t.date,note:t.note,sum:0,tx:[]});m[t.bon].sum-=t.amt;m[t.bon].tx.push(t)}});return Object.values(m).sort((a,b)=>b.date.localeCompare(a.date))}
+async function saveImg(id){const v=await BDB.get(id);if(!v)return toast('Billedet findes ikke på denne enhed',null);const b=bonList().find(x=>x.id===id)||{};const name=`bon-${b.date||iso(today)}-${(b.note||'bon').replace(/[^\wæøåÆØÅ-]+/g,'-')}.jpg`;
+ try{const dl=window.claude&&claude.use?await claude.use('downloads'):null;if(dl){await dl.save({filename:name,data:v});toast('Billedet er gemt',null);return}}catch(e){}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(v);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Billedet er gemt i Overførsler / Filer',null)}catch(e){toast('Kunne ikke gemme billedet her',null)}}
+function shrink(file){return new Promise(res=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(bl=>{res({blob:bl||file,url:u})},'image/jpeg',.85)};im.onerror=()=>res({blob:file,url:u});im.src=u})}
+async function readBon(blob){try{const smp=window.claude&&claude.use?await claude.use('sample'):null;if(!smp)return null;
+ const lim=smp.limits?await smp.limits():{images:true};if(!lim||!lim.images)return null;
+ const keys=Object.keys(CATS).filter(k=>k!=='lon').map(k=>k+' = '+CATS[k].n).join(', ');
+ const p=`Du læser en dansk kassebon (kvittering) på billedet. Svar KUN med JSON uden forklaring:
+{"butik":"butikkens navn","dato":"ÅÅÅÅ-MM-DD eller null","total":beløb i kroner som tal (det der står ved I ALT / TOTAL / AT BETALE),"linjer":[{"tekst":"vare","beloeb":tal,"kategori":"nøgle"}]}
+Kategori-nøgler: ${keys}. Brug "mad" for madvarer og drikke, "andet" hvis du er i tvivl. Rabatter trækkes fra den vare de hører til. Kan du ikke læse bonen, så svar {"fejl":"kort grund på dansk"}.`;
+ const r=await smp(p,{images:[blob],modelTier:'default'});const t=(r&&r.text||'').replace(/```json|```/g,'');const j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));return j}catch(e){return {fejl:e&&e.code==='not_granted'?'Bon-læsning er slået fra':'Kunne ikke læse bonen automatisk'}}}
+$('bonf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ const {blob,url}=await shrink(f);
+ $('panel').innerHTML=`<div class="grip"></div><h1 style="font-size:24px;margin-bottom:4px">Bon</h1><img class="bonimg" src="${url}" alt="Billede af bonen"><div class="spin"></div><p style="text-align:center;color:var(--mute)">Læser bonen…</p>`;
+ $('sheet').classList.add('open');
+ const j=await readBon(blob);const bid='b'+uid();await BDB.put(bid,blob);
+ if(j&&j.total>0){const G=bonGroups(j);const d=/^\d{4}-\d\d-\d\d$/.test(j.dato||'')?j.dato:iso(today);const name=(j.butik||'Bon').trim();
+  const add=G.map(([k,v])=>({id:uid(),amt:-Math.round(v*100)/100,cat:k,note:name,who:'',date:d,bon:bid}));S.tx.push(...add);save();const dd=new Date(d+'T12:00');cur=new Date(dd.getFullYear(),dd.getMonth(),1);render();bonDone(bid,url,true)}
+ else bonSheet(url,j,bid)};
+function bonGroups(j){const groups={};(j.linjer||[]).forEach(l=>{const k=CATS[l.kategori]&&l.kategori!=='lon'?l.kategori:'andet';groups[k]=(groups[k]||0)+(+l.beloeb||0)});
+ let G=Object.entries(groups).filter(([,v])=>v>0);const gsum=G.reduce((a,[,v])=>a+v,0);
+ if(!(j.total>0)||!G.length||Math.abs(gsum-j.total)>Math.max(2,j.total*.03))G=[[guess(j.butik||'')||'mad',j.total>0?j.total:0]];return G}
+function bonDone(bid,url,fresh){const b=bonList().find(x=>x.id===bid);if(!b){close();return}
+ const show=u=>{$('panel').innerHTML=`<div class="grip"></div><h1 style="font-size:24px;margin-bottom:4px">${fresh?'Bonen er gemt':'Bon'}</h1>
+ ${u?`<img class="bonimg" src="${u}" alt="Billede af bonen">`:'<p class="empty" style="padding:10px">Billedet findes ikke på denne enhed</p>'}
+ <div class="card" style="margin-bottom:10px">${b.tx.map(t=>row(t)).join('')}</div>
+ <p style="margin:0 0 10px;font-size:15px">${esc(b.note)} · ${new Date(b.date+'T12:00').toLocaleDateString('da-DK',{day:'numeric',month:'long'})} · <b style="color:var(--red)">${kr(b.sum,b.sum%1?2:0)} kr</b>${fresh?' er trukket fra':''}</p>
+ <button class="save" id="bdone">Færdig</button>
+ <div class="btns"><button class="sm" style="flex:1" id="bsave">Gem billedet på telefonen</button><button class="sm" style="flex:1;color:var(--red)" id="bdel">Slet bonen</button></div>`;
+ $('sheet').classList.add('open');$('bdone').onclick=close;$('bsave').onclick=()=>saveImg(bid);
+ $('bdel').onclick=()=>confirmSheet('Slet bonen?','Billedet og beløbet på '+kr(b.sum,b.sum%1?2:0)+' kr bliver slettet. Du kan fortryde lige bagefter.','Ja, slet',async()=>{const old=b.tx.slice(),img=await BDB.get(bid);S.tx=S.tx.filter(t=>t.bon!==bid);save();render();toast('Bonen ligger i papirkurven',()=>{S.tx.push(...old)})})};
+ if(url)show(url);else BDB.get(bid).then(v=>show(v?URL.createObjectURL(v):''))}
+function bonSheet(url,j,bid){j=j||{};const auto=j.total>0;const G=bonGroups(j);
+ const catOpts=v=>Object.keys(CATS).filter(k=>k!=='lon').map(k=>`<option value="${k}" ${k===v?'selected':''}>${CATS[k].n}</option>`).join('');
+ $('panel').innerHTML=`<div class="grip"></div><h1 style="font-size:24px;margin-bottom:4px">${auto?'Bonen er læst':'Skriv beløbet fra bonen'}</h1>
+ <img class="bonimg" src="${url}" alt="Billede af bonen">
+ ${j.fejl&&!auto?`<p class="hint" style="margin:0 0 6px">${esc(j.fejl)} – skriv totalen ind, mens du kigger på billedet.</p>`:auto?'<p style="color:var(--mute);margin:0 0 8px;font-size:16px">Tjek at tallene passer med bonen, og tryk Gem.</p>':''}
+ <label class="setg" style="margin:6px 0 4px;display:block">Butik</label><input class="field" id="bb" value="${esc(j.butik||'')}" placeholder="fx Netto">
+ <label class="setg" style="margin:10px 0 4px;display:block">Dato</label><input class="field" type="date" id="bd" value="${/^\d{4}-\d\d-\d\d$/.test(j.dato||'')?j.dato:iso(today)}">
+ <label class="setg" style="margin:10px 0 4px;display:block">${G.length>1?'Fordelt på kategorier':'Beløb i alt og kategori'}</label>
+ ${G.map(([k,v],i)=>`<div style="display:grid;grid-template-columns:1fr 130px;gap:8px;margin-bottom:8px"><select class="field" data-bc="${i}">${catOpts(k)}</select><input class="field" data-ba="${i}" inputmode="decimal" value="${v?String(Math.round(v*100)/100).replace('.',','):''}" placeholder="0,00" style="text-align:right;font:500 18px 'Inter Tight'"></div>`).join('')}
+ <div class="hint" id="berr"></div>
+ <button class="save" id="bok">Gem og træk fra budgettet</button><button class="save ghost" id="bno">Annuller</button>`;
+ $('sheet').classList.add('open');$('bno').onclick=()=>{BDB.del(bid);close()};
+ if(!auto)setTimeout(()=>{const a=$('panel').querySelector('[data-ba="0"]');a&&a.focus()},50);
+ $('bok').onclick=()=>{const name=$('bb').value.trim()||'Bon',d=$('bd').value||iso(today);const add=[];
+  $('panel').querySelectorAll('[data-ba]').forEach(i=>{const a=num(i.value);if(a>0)add.push({id:uid(),amt:-a,cat:$('panel').querySelector(`[data-bc="${i.dataset.ba}"]`).value,note:name,who:'',date:d,bon:bid})});
+  if(!add.length){$('berr').textContent='Skriv beløbet fra bonen';return}
+  S.tx.push(...add);save();const dd=new Date(d+'T12:00');cur=new Date(dd.getFullYear(),dd.getMonth(),1);render();bonDone(bid,url,true)}}
+
+/* ---------- papirkurv ---------- */
+function snapPrev(){PREV={};COLS.forEach(c=>{PREV[c]=new Map((S[c]||[]).map(x=>[x.id,x]))})}
+function trackTrash(){if(!PREV){snapPrev();return}S.trash=S.trash||[];const batch='k'+uid(),now=Date.now();
+ COLS.forEach(c=>{const cur=new Set((S[c]||[]).map(x=>x.id));PREV[c].forEach((x,id)=>{if(!cur.has(id))S.trash.unshift({id:'t'+uid(),b:batch,ts:now,kind:c,item:JSON.parse(JSON.stringify(x))})});
+  (S[c]||[]).forEach(x=>{if(!PREV[c].has(x.id))S.trash=S.trash.filter(t=>!(t.kind===c&&t.item.id===x.id))})});
+ if(S.trash.length>400)S.trash.length=400;snapPrev()}
+function tLabel(t){const x=t.item;if(t.kind==='tx')return [(x.note||(CATS[x.cat]||CATS.andet).n)+(x.bon&&x.bon!==1?' (bon)':''),(x.amt>0?'+':'−')+kr(Math.abs(x.amt),Math.abs(x.amt)%1?2:0)+' kr · '+new Date(x.date+'T12:00').toLocaleDateString('da-DK',{day:'numeric',month:'short'}),CATS[x.cat]||CATS.andet];
+ if(t.kind==='fix')return [x.n,'Fast udgift · −'+kr(x.a)+' kr',CATS[x.cat]||CATS.andet];if(t.kind==='inc')return [(x.who?x.who+': ':'')+x.n,'Fast indtægt · +'+kr(x.a)+' kr',CATS.lon];return [x.n,'Opsparing · '+kr(x.s)+' af '+kr(x.t)+' kr',CATS.opsp]}
+function restore(ids){let n=0;ids.forEach(id=>{const t=S.trash.find(z=>z.id===id);if(!t)return;const L=S[t.kind]=S[t.kind]||[];if(!L.some(x=>x.id===t.item.id)){L.push(t.item);n++;if(t.item.rec)S.skip=S.skip.filter(k=>k!==t.item.rec)}S.trash=S.trash.filter(z=>z.id!==id)});save();render();toast(n===1?'Sat ind igen':n+' ting sat ind igen',null)}
+function trashv(){const T=S.trash||[];const groups=[];T.forEach(t=>{let g=groups.find(x=>x.b===t.b);if(!g)groups.push(g={b:t.b,ts:t.ts,items:[]});g.items.push(t)});
+ return `<p style="color:var(--mute);margin:12px 2px">Det, du sletter, ligger her i 30 dage. Tryk <b style="color:var(--ink)">Sæt ind igen</b> for at få det tilbage.</p>
+ ${groups.length?groups.map(g=>`<div class="scard"><div class="t"><small>Slettet ${new Date(g.ts).toLocaleDateString('da-DK',{day:'numeric',month:'short'})} kl. ${new Date(g.ts).toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'})}</small>${g.items.length>1?`<button class="sm" data-rall="${g.b}">Sæt alle ${g.items.length} ind igen</button>`:''}</div>
+  ${g.items.map(t=>{const [a,b2,C]=tLabel(t);return `<div class="row" style="padding:8px 0"><span class="ico" style="background:${C.c}">${ic(C.i)}</span><span class="grow"><b>${esc(a)}</b><small>${esc(b2)}</small></span><button class="sm" data-rone="${t.id}">Sæt ind igen</button></div>`}).join('')}</div>`).join('')+`<button class="save ghost" id="tempty" style="color:var(--red)">Tøm papirkurven</button>`:'<p class="empty">Papirkurven er tom.</p>'}`}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('#panel'))return;
+ if(b.dataset.rone)restore([b.dataset.rone]);
+ else if(b.dataset.rall)restore(S.trash.filter(t=>t.b===b.dataset.rall).map(t=>t.id));
+ else if(b.id==='tempty')confirmSheet('Tøm papirkurven?','Alt i papirkurven bliver slettet for altid og kan ikke sættes ind igen.','Ja, tøm den',()=>{const bons=new Set(S.trash.filter(t=>t.kind==='tx'&&t.item.bon&&t.item.bon!==1).map(t=>t.item.bon));S.trash=[];save();bons.forEach(id=>{if(!S.tx.some(t=>t.bon===id))BDB.del(id)});render();toast('Papirkurven er tømt',null)})});
+
+/* ---------- hjælp: spørg om alt ---------- */
+const HELP=[
+ ['home','Hvad betyder det store tal?','Det er det, du har til overs i dag.|Appen tager det, der er tilbage af månedens budget (efter de faste udgifter), og deler det med de dage, der er tilbage. Det, du har købt i dag, trækkes fra.|Er tallet rødt, har du brugt mere end dagens beløb. Bruger du mindre i dag, får du mere i morgen.','.hero','tal råderum bruge i dag ring'],
+ ['home','Hvad betyder ansigtet?','Grønt ansigt: Det går fint.|Gult ansigt: Pas lidt på – du bruger lidt hurtigere end måneden går.|Rødt ansigt: Du har brugt for meget. Prøv at holde igen resten af måneden.','.mood','smiley farve grøn gul rød'],
+ ['home','Hvordan skriver jeg en udgift ind?','Tryk på den røde knap "Penge ud".|Tryk på det billede, der passer – fx Mad.|Tast beløbet. Vælg "Kun denne gang" eller "Hver måned".|Tryk Gem.','[data-qf=ud]','udgift købt post tilføj plus indtaste'],
+ ['home','Hvordan tager jeg billede af en bon?','Tryk på "Tag billede af bon".|Tag billedet af hele bonen.|Appen gemmer bonen og trækker beløbet fra. Står der "Skriv beløbet fra bonen", så skriv totalen og tryk Gem.','#bonbtn','bon kvittering kamera foto billede scanne'],
+ ['bon','Hvor finder jeg mine bonner?','Tryk på "Mine bonner" på forsiden.|Her er alle bonner for måneden. Brug pilene øverst for andre måneder.|Tryk på en bon for at se den, gemme billedet eller slette den.','[data-v=bon]','bonner mappe kvitteringer gemme billede'],
+ ['tx','Hvordan retter eller sletter jeg noget?','Tryk på "Poster" i bunden.|Tryk på den post, du vil ændre.|Ret beløbet og tryk "Gem ændring" – eller tryk "Slet".|Kom du til at slette? Tryk "Fortryd", eller hent det i papirkurven.','[data-v=tx]','rette slette ændre fjerne fejl post'],
+ ['trash','Hvordan får jeg noget tilbage, jeg har slettet?','Tryk på "Papirkurv" på forsiden.|Find det, du har slettet.|Tryk "Sæt ind igen". Ting ligger i papirkurven i 30 dage.','[data-v=trash]','papirkurv fortryd gendanne tilbage slettet'],
+ ['bud','Hvordan skriver jeg min løn ind?','Tryk på "Budget" i bunden.|Tryk "+ Tilføj løn" ved Faste indtægter.|Skriv hvem der får den, beløbet og hvilken dag den kommer.|Tryk Gem. Lønnen kommer selv ind hver måned.','#nl','løn indtægt penge ind'],
+ ['bud','Hvordan skriver jeg husleje, forsikring og andre faste udgifter ind?','Tryk "Faste udgifter" under "Hvad vil du se?" på forsiden.|Appen spørger om én ting ad gangen, fx "Betaler I husleje?". Tryk Ja eller Nej.|Siger du Ja: tast beløbet, tryk hvor tit, og tryk "Gem og videre".|Til sidst trykker du Færdig. Udgifterne bliver trukket af sig selv.','#wizbtn','faste udgifter husleje forsikring el vand abonnement liste'],
+ ['home','Hvad gør jeg, hvis vi bruger for meget på mad?','Tryk på kortet "Mad" på forsiden.|Her står, om I er over madbudgettet, og hvor meget I kan bruge om dagen for at nå det.|Læs "Gode råd til madbudgettet" – fx madplan, indkøbsliste og at handle 1–2 gange om ugen.','.food','over madbudget for meget mad råd spare mad'],
+ ['home','Hvor mange penge er der tilbage til mad?','Se kortet "Mad" på forsiden lige under tallene.|Der står, hvor meget der er tilbage til mad i måneden, og ca. hvor meget I kan bruge om dagen.|Tryk "Mad" under "Hvad vil du se?" for at se alle madkøb.','.food','mad tilbage penge madbudget dag'],
+ ['home','Hvordan ser jeg, hvad jeg har til overs hver dag?','Se "Til overs dag for dag" på forsiden.|Grønne tal betyder, at du havde penge til overs den dag. Røde tal betyder, at du brugte for meget.','.days','til overs dag hver dag daglig'],
+ ['bud','Hvor meget skal vi bruge på mad?','Tryk på "Budget" og "Udfyld listen".|Åbn "Mad og husholdning".|Vælg hvor mange der spiser med, og tryk "Brug ca. … kr". Appen regner med ca. 1.750 kr pr. person om måneden.|Du kan altid rette beløbet.','#house','mad madbudget dagligvarer hvor meget'],
+ ['bud','Hvordan skriver jeg medicin ind?','Tryk på "Budget" og "Udfyld listen".|Åbn "Medicin" øverst.|Tryk "+ Tilføj medicin", skriv navnet, hvem der tager den, prisen og hvor tit.|Tryk "Gem listen".','#house','medicin piller apotek'],
+ ['bud','Hvordan skriver jeg bil, hund eller kat ind?','Tryk på "Budget" og "Udfyld listen".|Tryk på fx "Bil" eller "Hund" under "Hvad har I?".|Skriv beløbene for det, I betaler.|Tryk "Gem listen".','#house','bil hund kat dyr motorcykel båd'],
+ ['bud','Hvordan ændrer jeg budgettet for en kategori?','Tryk på "Budget" i bunden.|Tryk på "Budget pr. kategori" øverst.|Tryk på beløbet ud for kategorien, og skriv et nyt.','[data-jump=s-kat]','budget kategori ændre beløb'],
+ ['goal','Hvordan laver jeg en opsparing?','Tryk på "Mål" i bunden.|Tryk på en af knapperne, fx "+ Ferie", eller "+ Ny opsparing".|Skriv hvor meget du vil spare op – og gerne et fast beløb hver måned.|Tryk Gem.','#ng','opsparing spare mål ferie'],
+ ['goal','Hvordan sætter jeg penge ind på en opsparing?','Tryk på "Mål" i bunden.|Tryk "+ Indsæt" ved opsparingen.|Skriv beløbet og tryk Gem.','[data-gadd]','indsætte opsparing penge'],
+ ['home','Hvordan ser jeg andre måneder?','Tryk på pilene ‹ og › ved siden af måneden øverst.','#prev','måned tidligere sidste næste'],
+ ['year','Hvordan ser jeg hele året?','Åbn "Mere" på forsiden.|Tryk "Se alle måneder i året".|Tryk på en måned for at se, hvad pengene gik til.','[data-year]','år alle måneder årsoverblik'],
+ ['tx','Hvordan finder jeg en bestemt post?','Tryk på "Poster" i bunden.|Skriv i søgefeltet, fx "Netto" – det gør ikke noget, hvis du staver forkert.','#q','søge finde post'],
+ ['home','Hvordan får jeg større tekst eller andre farver?','Tryk på tandhjulet øverst.|Vælg tekststørrelse, farver og skrift.|Tryk "Færdig".','#setbtn','tekst større farve skrift indstillinger'],
+ ['home','Bliver mine tal gemt?','Ja – alt gemmes med det samme. Der står "Gemt ✓" øverst.|Vil du være helt sikker, så tryk "Hent sikkerhedskopi" nederst på siden en gang imellem.','#savechip','gemme gemt sikkerhedskopi backup'],
+ ['home','Hvordan lægger jeg posterne ind fra banken?','Hent kontoudtoget som CSV-fil i din netbank.|Tryk "Indlæs poster fra banken" nederst på siden.|Vælg filen, tjek listen, og tryk "Indlæs".','#bankbtn','bank netbank csv indlæse'],
+ ['home','Hvordan skriver jeg penge ind, fx løn eller en gave?','Tryk på den grønne knap "Penge ind".|Tryk fx "Løn" eller "Gave".|Tast beløbet. Vælg "Hver måned" for løn – så kommer den selv hver måned.|Tryk Gem.','[data-qf=ind]','indtægt gave penge ind'],
+ ['home','Hvad er spare-coachen?','Åbn "Mere" på forsiden.|Coachen giver tips ud fra dine egne tal og siger til, hvis noget løber løbsk.|Du kan starte udfordringer, fx "3 brugfri dage denne uge".','.more','coach tips spare udfordring'],
+ ['home','Hvordan kan jeg spare penge?','Skriv en indkøbsliste, før du handler, og hold dig til den.|Vent 24 timer, før du køber noget, du ikke havde planlagt.|Gå jeres abonnementer igennem, og opsig dem, I ikke bruger.|Sæt opsparingen over, den dag lønnen kommer.|Start en udfordring under "Mere" på forsiden.','.more','spare penge råd tips billigere'],
+ ['home','Hvad er "Til overs"?','Det er dine indtægter minus det, du har brugt i måneden.|Er tallet rødt, har du brugt mere, end der er kommet ind.','.pills','til overs indtægt brugt'],
+ ['sam','Hvordan samarbejder jeg med min partner?','Det virker kun på claude.ai.|Åbn "Mere" på forsiden og tryk "Samarbejde med din partner".|Skriv dit navn og tryk Start. Del appen med din partner som Redaktør.','[data-v=sam]','partner samarbejde dele kæreste']];
+function showMe(i){const h=HELP[i];close();const v=h[0];if(view!==v&&v!=='house'){view=v;render()}
+ setTimeout(()=>{if(h[3]==='#house'){view='bud';render()}const d=document.querySelector('.more');if(d&&h[3]&&d.querySelector(h[3]))d.open=true;
+  const el=h[3]&&document.querySelector(h[3]);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),4000)}},120)}
+async function askAI(q){const smp=window.claude&&claude.use?await claude.use('sample').catch(()=>null):null;if(!smp)return null;
+ const list=inMonth(cur),sp=spentBy(list),inc=list.filter(t=>t.amt>0).reduce((a,t)=>a+t.amt,0);
+ const sum=`Måned: ${cur.toLocaleDateString('da-DK',{month:'long',year:'numeric'})}. Indtægt ${kr(inc)} kr. Brugt pr. kategori: ${Object.entries(sp).map(([k,v])=>(CATS[k]||CATS.andet).n+' '+kr(v)+' kr (budget '+kr(S.bud[k]||0)+')').join(', ')||'intet'}. Faste udgifter i alt ca. ${kr(fixMonthly())} kr/md. Opsparinger: ${S.goals.map(g=>g.n+' '+kr(g.s)+'/'+kr(g.t)).join(', ')||'ingen'}.`;
+ const guide=HELP.map(h=>'Spørgsmål: '+h[1]+'\nSvar: '+h[2].split('|').join(' ')).join('\n');
+ const r=await smp(`Du er hjælpen i budget-appen Råderum. Svar på dansk, meget enkelt og kort, så et barn kan forstå det. Brug nummererede trin, når det handler om at bruge appen, og nævn knapperne med deres præcise navne. Svar også på spørgsmål om budget og penge ud fra brugerens tal. Hvis du ikke ved det, så sig det.\n\nSådan virker appen:\n${guide}\n\nBrugerens tal: ${sum}\n\nSpørgsmål: ${q}`,{modelTier:'quick'});return r&&r.text}
+function helpSheet(q){const ctx=view;
+ const draw=()=>{const qq=$('hsq')?$('hsq').value:q;const STOP=new Set(['hvordan','hvad','hvor','hvem','hvorfor','jeg','min','mit','mine','man','en','et','at','det','der','den','de','på','i','til','af','og','kan','skal','er','gør','får','få','vil','med','om','noget','sådan','appen']);const W=nrm(qq||'').split(' ').filter(w=>w.length>1&&!STOP.has(w));
+  const L=HELP.map((h,i)=>({h,i,sc:h[0]==='sam'&&!DBX?0:qq?(W.length?W.reduce((a,w)=>a+(fz(w,h[1]+' '+h[4])>0?2:fz(w,h[2])>0?1:0),0):0):(h[0]===ctx?2:1)})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc);
+  $('hlist').innerHTML=(L.length?L.map(({h,i})=>`<details class="hq"><summary>${esc(h[1])}</summary><ol>${h[2].split('|').map(t=>`<li>${esc(t)}</li>`).join('')}</ol>${h[3]?`<button class="sm" data-show="${i}" style="margin-bottom:12px">Vis mig hvor</button>`:''}</details>`).join(''):`<p class="empty" style="padding:14px">Jeg fandt ikke noget om "${esc(qq)}". Prøv med andre ord, eller vælg et af spørgsmålene, når feltet er tomt.</p>`);
+  $('hlist').querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>showMe(+b.dataset.show))};
+ $('panel').innerHTML=`<div class="grip"></div><h1 style="font-size:26px;margin-bottom:6px">Hjælp</h1>
+ <p style="color:var(--mute);margin:0 0 8px">Skriv dit spørgsmål med dine egne ord – eller vælg et herunder.</p>
+ <input class="search" id="hsq" style="margin-top:0" type="search" placeholder="Fx: hvordan sletter jeg?" value="${esc(q)}" spellcheck="true" lang="da" autocomplete="off">
+ 
+ <div id="hlist" style="margin-top:8px"></div><button class="save ghost" id="hclose">Luk</button>`;
+ $('sheet').classList.add('open');draw();$('hsq').oninput=draw;$('hclose').onclick=close;
+ }
+const AIOK=false;
+
+/* ---------- madbudget: råd ---------- */
+const MADRAAD=['Lav en madplan for ugen, før I handler – så køber I kun det, I skal bruge.','Skriv en indkøbsliste, og hold jer til den.','Handl 1–2 gange om ugen i stedet for hver dag. Hver tur i butikken giver ekstra køb.','Kig i tilbudsaviserne, og planlæg retterne efter tilbuddene.','Sammenlign kiloprisen – store pakker er ikke altid billigst.','Vælg butikkens eget mærke. Det er ofte meget billigere og lige så godt.','Køb grønt, der er i sæson, og brug frost-grønt – det er billigt og holder længe.','Lav dobbelt portion, og frys resten. Så slipper I for takeaway en travl dag.','Hav 1–2 dage om ugen uden kød – bønner, linser og æg er billige.','Brug resterne: én "tøm køleskabet"-dag om ugen.','Tag madpakke og termokop med. Små køb på farten løber op.','Handl ikke, når I er sultne.'];
+function foodSheet(){const list=inMonth(cur),madTx=list.filter(t=>t.cat==='mad'&&t.amt<0),madS=madTx.reduce((a,t)=>a-t.amt,0),madB=S.bud.mad||0;
+ const dim=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate(),isNow=mkey(cur)===mkey(today),day=isNow?today.getDate():dim,left=isNow?dim-day+1:0;
+ const fc=isNow&&day>3?madS/day*dim:madS,trips=new Set(madTx.map(t=>t.date)).size,avg=trips?madS/trips:0;
+ const shops={};madTx.forEach(t=>{const k=(t.note||'Andet').trim();shops[k]=(shops[k]||0)-t.amt});const topShop=Object.entries(shops).sort((a,b)=>b[1]-a[1])[0];
+ const take=list.filter(t=>t.amt<0&&TAKE.some(w=>(' '+(t.note||'').toLowerCase()).includes(w))),takeS=take.reduce((a,t)=>a-t.amt,0);
+ const mine=[];
+ if(!madB)mine.push('I har ikke sat et madbudget. Tryk "Sæt madbudget" herunder – appen kan foreslå et beløb ud fra, hvor mange I er.');
+ else if(madS>madB)mine.push(`I er ${kr(madS-madB)} kr over madbudgettet. Prøv at bruge det, I har i køleskab og fryser, resten af måneden.`);
+ else if(fc>madB*1.05)mine.push(`Med jeres tempo ender I ca. ${kr(fc-madB)} kr over. Hold jer under ca. ${kr(Math.max(0,(madB-madS)/Math.max(left,1)))} kr om dagen resten af måneden.`);
+ else if(madB)mine.push(`I ligger fint. I kan bruge ca. ${kr(Math.max(0,(madB-madS)/Math.max(left,1)))} kr om dagen resten af måneden.`);
+ if(trips>=day*0.6&&trips>=6)mine.push(`I har handlet mad ${trips} dage denne måned. Prøv at samle indkøbene til 1–2 gange om ugen.`);
+ if(takeS>200)mine.push(`Takeaway, café og kiosk har kostet ${kr(takeS)} kr denne måned. Det svarer til ${Math.round(takeS/60)} hjemmelavede måltider.`);
+ if(topShop&&madTx.length>3)mine.push(`I handler mest i ${topShop[0]} (${kr(topShop[1])} kr). Tjek om en discountbutik i nærheden er billigere på de varer, I køber tit.`);
+ const parentNav=(()=>{try{return window.parent!==window&&typeof window.parent.gaaTil==='function'}catch(e){return false}})();
+ $('panel').innerHTML=`<div class="grip"></div><h1 style="font-size:24px;margin-bottom:8px">Madbudgettet</h1>
+ <div class="pills" style="margin:0 0 10px"><div class="pill"><small>Budget</small><b>${kr(madB)} kr</b></div><div class="pill"><small>Brugt</small><b style="color:var(--red)">${kr(madS)} kr</b></div><div class="pill"><small>${madB-madS<0?'Over':'Tilbage'}</small><b style="color:${madB-madS<0?'var(--red)':'var(--good)'}">${kr(Math.abs(madB-madS))} kr</b></div></div>
+ ${trips?`<p style="color:var(--mute);margin:0 0 12px;font-size:15px">${trips} ${trips===1?'indkøbsdag':'indkøbsdage'} · ca. ${kr(avg)} kr pr. gang</p>`:''}
+ <h2 style="margin:6px 0 8px;color:var(--ink)">Ud fra jeres indkøb</h2><ul class="tipl">${mine.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+ <h2 style="margin:14px 0 8px;color:var(--ink)">Gode råd til madbudgettet</h2><ul class="tipl">${MADRAAD.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+ ${parentNav?'<button class="save" id="fmp" style="margin-top:14px">Åbn Madplan</button>':''}
+ <div class="btns" style="margin-top:10px"><button class="sm" style="flex:1" id="fall">Se alle madkøb</button><button class="sm" style="flex:1" id="fset">${madB?'Ret madbudget':'Sæt madbudget'}</button></div>
+ <button class="save ghost" id="fclose">Luk</button>`;
+ $('sheet').classList.add('open');$('fclose').onclick=close;
+ $('fall').onclick=()=>{close();view='tx';q='mad';render();scrollTo(0,0)};
+ $('fset').onclick=()=>{close();view='bud';render();setTimeout(()=>houseSheet(),30)};
+ if(parentNav)$('fmp').onclick=()=>{close();try{window.parent.gaaTil('madplan')}catch(e){}}}
+
+/* ---------- faste udgifter trin for trin ---------- */
+const WZ=[['Betaler I husleje eller boliglån?','Husleje / boligafgift','bolig',1,'home'],['Betaler I for el?','El','bolig',1,'bulb'],['Betaler I for varme (fjernvarme eller gas)?','Varme (fjernvarme / gas)','bolig',1,'home'],['Betaler I for vand?','Vand og afledning','bolig',3,'home'],
+ ['Har I internet?','Internet','abon',1,'loop'],['Har I mobilabonnement?','Mobil','abon',1,'loop'],['Har I TV eller streaming (fx Netflix)?','Streaming (Netflix m.fl.)','abon',1,'loop'],
+ ['Har I indboforsikring?','Indboforsikring','fors',3,'shield'],['Har I andre forsikringer (fx ulykke, hus)?','Andre forsikringer','fors',3,'shield'],
+ ['Betaler I af på en bil (lån eller leasing)?','Bil: lån eller leasing','transport',1,'car'],['Har I bilforsikring?','Bilforsikring','fors',3,'car'],['Betaler I for benzin eller opladning?','Brændstof / opladning','transport',1,'car'],['Har I pendlerkort eller Rejsekort?','Pendlerkort / Rejsekort','transport',1,'car'],
+ ['Har I børn i institution eller SFO?','Institution / SFO','born',1,'kid'],['Betaler I til fagforening eller a-kasse?','Fagforening og a-kasse','laan',1,'bank'],['Køber I medicin fast?','Medicin','sundhed',1,'heart'],
+ ['Betaler I til fitness eller sport?','Fitness / sport','fritid',1,'star'],['Har I lån (fx forbrugslån)?','Forbrugslån','laan',1,'bank']];
+function fixWizard(){let i=0,val='',fq=1,fresh=false;const from=iso(new Date(today.getFullYear(),today.getMonth(),1,12));
+ const find=n=>S.fix.find(x=>!x.g&&!x.med&&x.n===n);
+ const put=(w,a,f)=>{const ex=find(w[1]);if(ex)Object.assign(ex,{a,freq:f});else S.fix.push({id:uid(),n:w[1],a,cat:w[2],day:1,freq:f,from});const per=S.fix.filter(x=>x.cat===w[2]).reduce((t,x)=>t+x.a/(x.freq||1),0);if((S.bud[w[2]]||0)<per)S.bud[w[2]]=Math.ceil(per/50)*50;save()};
+ const head=()=>`<div class="grip"></div><div class="wprog"><button class="sm wb" id="wback" ${i===0?'style="visibility:hidden"':''}>‹ Tilbage</button><span>${Math.min(i+1,WZ.length)} af ${WZ.length}</span><button class="sm" id="wstop">Færdig</button></div><div class="wbar"><i style="width:${i/WZ.length*100}%"></i></div>`;
+ const ask=()=>{if(i>=WZ.length)return done();const w=WZ[i],ex=find(w[1]),C=CATS[w[2]];
+  $('panel').innerHTML=head()+`<div class="wq"><div class="wi" style="background:${C.c}">${ic(w[4])}</div><h1>${esc(w[0])}</h1>${ex?`<p>I betaler nu <b style="color:var(--ink)">${kr(ex.a)} kr ${FQ[ex.freq||1].toLowerCase()}</b></p>`:''}</div>
+  <div class="yn">${ex?`<button class="yes" id="wkeep">Det passer</button><button id="wedit">Ret beløbet</button><button id="wno" style="grid-column:1/-1;color:var(--red)">Det betaler vi ikke mere</button>`:`<button class="yes" id="wyes">Ja</button><button id="wno">Nej</button>`}</div>`;
+  wire();
+  if(ex){$('wkeep').onclick=()=>{i++;ask()};$('wedit').onclick=()=>{val=String(ex.a).replace('.',',');fresh=true;fq=ex.freq||1;amount()};$('wno').onclick=()=>{S.fix=S.fix.filter(x=>x!==ex);save();i++;ask()}}
+  else{$('wyes').onclick=()=>{val='';fq=w[3];amount()};$('wno').onclick=()=>{i++;ask()}}};
+ const amount=()=>{const w=WZ[i];
+  $('panel').innerHTML=head()+`<div class="wq"><h1>Hvor meget?</h1><p>${esc(w[1])}</p></div>
+  <div class="disp out" id="wdisp">${val||'0'}<span> kr</span></div>
+  <div class="fq">${[[1,'Hver måned'],[3,'Hvert kvartal'],[6,'Hvert halve år'],[12,'En gang om året']].map(([f,t])=>`<button data-wf="${f}" class="${fq===f?'on':''}">${t}</button>`).join('')}</div>
+  <div class="keys">${['1','2','3','4','5','6','7','8','9',',','0','⌫'].map(k=>`<button data-wk="${k}">${k}</button>`).join('')}</div>
+  <div class="hint" id="werr" style="text-align:center">${fresh?'Tast det nye beløb':''}</div><button class="save" id="wnext">Gem og videre</button>`;
+  wire();
+  $('panel').querySelectorAll('[data-wf]').forEach(b=>b.onclick=()=>{fq=+b.dataset.wf;$('panel').querySelectorAll('[data-wf]').forEach(x=>x.classList.toggle('on',x===b))});
+  $('panel').querySelectorAll('[data-wk]').forEach(b=>b.onclick=()=>{const k=b.dataset.wk;$('werr').textContent='';if(fresh){fresh=false;if(k!=='⌫')val=''}if(k==='⌫')val=val.slice(0,-1);else if(k===','){if(!val.includes(','))val=(val||'0')+','}else if(!(val.includes(',')&&val.split(',')[1].length>=2)&&val.length<8)val=(val==='0'?'':val)+k;$('wdisp').innerHTML=(val||'0')+'<span> kr</span>'});
+  $('wnext').onclick=()=>{const a=num(val);if(!a){$('werr').textContent='Tast beløbet først';return}put(WZ[i],a,fq);i++;ask()}};
+ const done=()=>{const n=S.fix.length,m=fixMonthly();render();
+  $('panel').innerHTML=`<div class="grip"></div><div class="wq"><div class="wi" style="background:var(--good)">${ic('star')}</div><h1>Færdig!</h1><p>I har ${n} ${n===1?'fast udgift':'faste udgifter'} på ca. <b style="color:var(--ink)">${kr(m)} kr om måneden</b>. De bliver trukket af sig selv.</p></div>
+  <button class="save" id="wadd">＋ Noget andet, vi betaler fast</button><button class="save ghost" id="wfin">Færdig</button>`;
+  $('wfin').onclick=()=>{close();view='bud';render();setTimeout(()=>{const t=$('s-fast');t&&t.scrollIntoView({block:'start'})},50)};$('wadd').onclick=()=>{close();PRE='';$('nf')?$('nf').click():(view='bud',render(),setTimeout(()=>$('nf').click(),50))}};
+ const wire=()=>{const bk=$('wback');if(bk)bk.onclick=()=>{if(i>0){i--;ask()}};$('wstop').onclick=()=>{done()}};
+ $('sheet').classList.add('open');ask()}
+
+/* ---------- penge ind / penge ud: den nemme vej ---------- */
+const QIN=[['Løn','lon','coin',1],['SU','lon','coin',1],['Børnepenge','lon','baby',3],['Pension / folkepension','lon','bank',1],['Dagpenge','lon','coin',1],['Kontanthjælp','lon','coin',1],['Boligstøtte','lon','home',1],['Feriepenge','lon','star',0],['Penge tilbage i skat','lon','bank',0],['Solgt noget (fx DBA)','lon','tag',0],['Gave','lon','gift',0],['Andet','lon','dots',0]];
+const QUD=[['Mad','mad','cart'],['Bolig','bolig','home'],['Bil og transport','transport','car'],['Forsikring','fors','shield'],['Sundhed og medicin','sundhed','heart'],['Abonnement','abon','loop'],['Fritid','fritid','star'],['Tøj og sko','toj','shirt'],['Børn','born','kid'],['Kæledyr','dyr','paw'],['Lån','laan','bank'],['Opsparing','opsp','star'],['Fagforening og a-kasse','laan2','user'],['Leje og leasing','leje','car'],['Andet','andet','dots']];
+const QSUB=(()=>{const m={},add=(c,n,f,l)=>{(m[c]=m[c]||[]);if(!m[c].some(x=>x[0]===n))m[c].push([n,f??1,l||null])};
+ HOUSE.forEach(g=>g[2].forEach(it=>add(it[2]&&it[2]!=='fors'?it[2]:(it[2]==='fors'?'fors':g[1]),it[0],it[1],it[3])));
+ [['mad','Dagligvarer'],['mad','Takeaway'],['mad','Restaurant og café'],['mad','Kantine og frokost'],['mad','Slik, snacks og sodavand'],['mad','Bager']].forEach(x=>add(x[0],x[1],0));
+ OWN.bil[3].forEach(it=>add(it[2]==='fors'?'fors':'transport',it[0]==='Bilforsikring'?'Bilforsikring':it[0]+(it[0].includes('Bil')||it[0].includes('Opladning')?'':' (bil)'),it[1],it[3]));
+ OWN.mc[3].forEach(it=>add(it[2]==='fors'?'fors':'transport',(it[2]==='fors'?'Motorcykel-forsikring':it[0]+' (motorcykel)'),it[1],it[3]));
+ [['Bus, tog og metro',0],['Taxa',0],['Benzin',0]].forEach(x=>add('transport',x[0],x[1]));
+ OWN.pers[3].forEach(it=>add(it[2]||'andet',it[0],it[1],it[3]));
+ OWN.hund[3].forEach(it=>add(it[2]==='fors'?'fors':'dyr',(it[2]==='fors'?'Hund: ':'Hund: ')+it[0].toLowerCase(),it[1],it[3]));
+ OWN.kat[3].forEach(it=>add(it[2]==='fors'?'fors':'dyr','Kat: '+it[0].toLowerCase(),it[1],it[3]));
+ [['fritid','Ferie og rejser',0],['fritid','Biograf, koncert og teater',0],['fritid','Udflugter',0],['fritid','Bøger og blade',0],['fritid','Spil',0],['toj','Tøj',0],['toj','Sko',0],['toj','Børnetøj',0],['toj','Sportstøj',0],['born','Bleer og baby-ting',1],['born','Legetøj',0],['born','Skoleting',0],['born','Børnefødselsdag',0],['andet','Gave',0],['andet','Reparation',0],['andet','Møbler og ting til hjemmet',0],['andet','Elektronik',0]].forEach(x=>add(x[0],x[1],x[2]));
+ m.laan=[];[['Boliglån (realkredit)',1],['Banklån til bolig',1],['Billån / leasing',1],['Motorcykel-lån',1],['Forbrugslån',1],['Lån i banken',1],['Kreditkort',1],['Kassekredit',1],['Studielån (SU-lån)',1],['Afbetaling (fx mobil, tv, møbler)',1],['Delbetaling (Klarna, ViaBill m.fl.)',1],['Kviklån',1],['Lån hos familie eller venner',1],['Restskat',1],['Gæld til det offentlige',1],['Privat pension',1],['Andet lån',1]].forEach(x=>add('laan',x[0],x[1]));
+ m.leje=LEJE.map(it=>[it[0],it[1],null]);
+ m.laan2=[];add('laan2','Fagforening',3,UNIONS);add('laan2','A-kasse',1,AKASSER);add('laan2','Sygeforsikring "danmark"',3,['Basis','Gruppe 5','Gruppe 1','Gruppe 2']);add('laan2','Lønsikring',1,INS);
+ m.opsp=SAVE.map(n=>[n,1,null]);
+ return m})();
+function quickPick(){$('panel').innerHTML=`<div class="grip"></div><div class="wq"><h1>Hvad vil du skrive ind?</h1></div>
+ <div class="acts3" style="margin-top:6px"><button class="big3 ind" id="qp1">${ic('plus')}<span>Penge ind</span></button><button class="big3 ud" id="qp2">${ic('minus')}<span>Penge ud</span></button><button class="big3 cam" id="qp3">${ic('cam')}<span>Bon</span></button></div>
+ <button class="save ghost" id="qpx">Luk</button>`;$('sheet').classList.add('open');
+ $('qp1').onclick=()=>quickFlow('ind');$('qp2').onclick=()=>quickFlow('ud');$('qp3').onclick=()=>{close();$('bonf').click()};$('qpx').onclick=close}
+function qSub(cat){S.qx=S.qx||{};return [...(S.qx[cat]||[]).map(n=>[n,0,null,1]),...(QSUB[cat]||[])]}
+function quickFlow(kind){const L=kind==='ind'?QIN:QUD;let pick=null,item=null,val='',rep=0,who='',sel='',q='';
+ const head=(t,sub)=>`<div class="grip"></div><div class="wq"><div class="wi" style="background:${kind==='ind'?'var(--good)':'var(--red)'};color:${kind==='ind'?'#06291a':'#fff'}">${ic(kind==='ind'?'plus':'minus')}</div><h1>${t}</h1><p>${sub}</p></div>`;
+ const tiles=()=>{$('panel').innerHTML=head(kind==='ind'?'Hvad har du fået?':'Hvad har du brugt penge på?','Tryk på det, der passer bedst.')+`
+  <div class="tiles">${L.map((t,i)=>`<button class="tile qtile" data-qt="${i}"><i style="background:${(CATS[t[1]]||CATS.andet).c}">${ic(t[2])}</i>${t[0]}</button>`).join('')}</div><button class="save ghost" id="qx">Luk</button>`;
+  $('sheet').classList.add('open');$('qx').onclick=close;
+  $('panel').querySelectorAll('[data-qt]').forEach(b=>b.onclick=()=>{pick=L[+b.dataset.qt];if(kind==='ind'){item=[pick[0],pick[3],null];rep=pick[3]?1:0;amount()}else{q='';items()}})};
+ const items=()=>{const all=qSub(pick[1]),f=q?all.filter(x=>fz(q,x[0])):all;
+  $('panel').innerHTML=`<div class="grip"></div><div class="wprog"><button class="sm wb" id="qb">‹ Tilbage</button><span>${esc(pick[0])}</span><span style="width:70px"></span></div>
+  <h1 style="font-size:22px;margin:6px 0 4px">Hvad var det?</h1><p class="hint" style="margin:0 0 10px">Tryk på tingen. Står den ikke her, så skriv den selv.</p>
+  <input id="qq" class="inp" placeholder="Søg eller skriv en ny ting" value="${esc(q)}" autocomplete="off" style="width:100%;font-size:18px;padding:14px;border-radius:14px;margin-bottom:10px">
+  ${q&&!all.some(x=>x[0].toLowerCase()===q.trim().toLowerCase())?`<button class="save" id="qnew" style="margin:0 0 10px">+ Tilføj «${esc(q.trim())}» under ${esc(pick[0])}</button>`:''}
+  <div class="qlist">${f.map((x,i)=>`<button class="qrow" data-qi="${all.indexOf(x)}"><span>${esc(x[0])}</span>${x[3]?'<small>din egen</small>':''}<b>›</b></button>`).join('')||'<p class="hint">Ingen ting passer. Tryk på den grønne knap for at tilføje den.</p>'}
+  <button class="qrow add" id="qadd"><span>+ Tilføj en ny ting</span><b>›</b></button></div>`;
+  $('qb').onclick=tiles;const inp=$('qq');inp.oninput=()=>{q=inp.value;items();const n=$('qq');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
+  const mk=n=>{n=n.trim();if(!n)return;S.qx=S.qx||{};S.qx[pick[1]]=S.qx[pick[1]]||[];if(!S.qx[pick[1]].includes(n))S.qx[pick[1]].unshift(n);save();item=[n,0,null];rep=0;amount()};
+  if($('qnew'))$('qnew').onclick=()=>mk(q);
+  $('qadd').onclick=()=>{if(q.trim())return mk(q);const n=$('qq');n.placeholder='Skriv navnet på den nye ting her';n.focus();n.scrollIntoView({block:'center'})};
+  $('panel').querySelectorAll('[data-qi]').forEach(b=>b.onclick=()=>{item=all[+b.dataset.qi];rep=item[1]>=1?1:0;sel='';amount()})};
+ const amount=()=>{const nm=NAMES(),lst=item&&item[2];
+  $('panel').innerHTML=`<div class="grip"></div><div class="wprog"><button class="sm wb" id="qb">‹ Tilbage</button><span>${esc(item[0])}</span><span style="width:70px"></span></div>
+  <div class="disp ${kind==='ind'?'in':'out'}" id="qd">${val||'0'}<span> kr</span></div>
+  <div class="oneoff"><button data-rep="0" class="${rep?'':'on'}">Kun denne gang</button><button data-rep="1" class="${rep?'on':''}">Hver måned</button></div>
+  <div class="keys">${['1','2','3','4','5','6','7','8','9',',','0','⌫'].map(k=>`<button data-qk="${k}">${k}</button>`).join('')}</div>
+  ${lst?`<div class="qwho"><b>Hvilket selskab? <small>(kan springes over)</small></b><div class="chips">${lst.map(x=>`<button class="chip ${sel===x?'on':''}" data-qs="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`:''}
+  <div class="qwho"><b>${kind==='ind'?'Hvem får pengene?':'Hvem er det til?'} <small>(kan springes over)</small></b><div class="chips">${nm.map(x=>`<button class="chip ${who===x?'on':''}" data-qw="${esc(x)}">${esc(x)}</button>`).join('')}<button class="chip" id="qwn">+ Skriv navn</button></div><div id="qwbox" hidden style="display:flex;gap:8px;margin-top:8px"><input id="qwi" class="inp" placeholder="fx Anna" style="flex:1;font-size:18px;padding:12px;border-radius:12px"><button class="chip on" id="qwok">OK</button></div></div>
+  <div class="hint" id="qe" style="text-align:center"></div><button class="save" id="qs">Gem</button>`;
+  $('qb').onclick=kind==='ind'?tiles:items;
+  $('panel').querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>{rep=+b.dataset.rep;$('panel').querySelectorAll('[data-rep]').forEach(x=>x.classList.toggle('on',x===b))});
+  $('panel').querySelectorAll('[data-qw]').forEach(b=>b.onclick=()=>{who=who===b.dataset.qw?'':b.dataset.qw;$('panel').querySelectorAll('[data-qw]').forEach(x=>x.classList.toggle('on',x.dataset.qw===who))});
+  $('panel').querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{sel=sel===b.dataset.qs?'':b.dataset.qs;$('panel').querySelectorAll('[data-qs]').forEach(x=>x.classList.toggle('on',x.dataset.qs===sel))});
+  $('qwn').onclick=()=>{const bx=$('qwbox');bx.hidden=false;bx.style.display='flex';$('qwi').focus()};$('qwok').onclick=()=>{const v=$('qwi').value.trim();if(v){S.own=S.own||[];if(!S.own.some(o=>o.t==='pers'&&o.name===v))S.own.push({id:uid(),t:'pers',name:v});save();who=v}amount()};
+  $('panel').querySelectorAll('[data-qk]').forEach(b=>b.onclick=()=>{const k=b.dataset.qk;$('qe').textContent='';if(k==='⌫')val=val.slice(0,-1);else if(k===','){if(!val.includes(','))val=(val||'0')+','}else if(!(val.includes(',')&&val.split(',')[1].length>=2)&&val.length<8)val=(val==='0'?'':val)+k;$('qd').innerHTML=(val||'0')+'<span> kr</span>'});
+  $('qs').onclick=()=>{const a=num(val);if(!a){$('qe').textContent='Tast beløbet først';return}
+   const n=item[0]+(sel?' – '+sel:''),cat=kind==='ind'?'lon':pick[1]==='laan2'?'laan':pick[1]==='leje'?((LEJE.find(x=>x[0]===item[0])||[0,0,'andet'])[2]):pick[1];
+   if(kind==='ud'&&cat==='opsp'){let g=S.goals.find(x=>x.n.toLowerCase()===item[0].toLowerCase()&&(x.who||'')===who);if(!g){g={id:uid(),n:item[0],t:0,s:0,m:0,d:'',who,from:iso(new Date(today.getFullYear(),today.getMonth(),1,12))};S.goals.push(g)}
+    if(rep){g.m=a;g.from=iso(new Date(today.getFullYear(),today.getMonth(),1,12))}else{g.s+=a;S.tx.push({id:uid(),amt:-a,cat:'opsp',note:'Opsparing: '+g.n,who,date:iso(today)})}
+    save();close();cur=new Date(today.getFullYear(),today.getMonth(),1);view='home';render();scrollTo(0,0);toast(rep?`${g.n}: ${kr(a)} kr spares nu op hver måned`:`${kr(a)} kr sat ind på ${g.n}`,null);return}
+   const from=iso(new Date(today.getFullYear(),today.getMonth(),1,12)),day=today.getDate();
+   if(rep&&kind==='ind'){S.inc.push({id:uid(),who,n,a,day,from})}
+   else if(rep){S.fix.push({id:uid(),n,a,cat,day,freq:1,from,who});const per=S.fix.filter(x=>x.cat===cat).reduce((t,x)=>t+x.a/(x.freq||1),0);if((S.bud[cat]||0)<per)S.bud[cat]=Math.ceil(per/50)*50}
+   else S.tx.push({id:uid(),amt:kind==='ind'?a:-a,cat,note:item[0]==='Andet'?'':n,who,date:iso(today)});
+   save();close();cur=new Date(today.getFullYear(),today.getMonth(),1);view='home';render();scrollTo(0,0);
+   const cn=(CATS[cat]||CATS.andet).n,bw=kind==='ud'&&S.bud[cat]?(spentBy(inMonth(cur))[cat]||0)/S.bud[cat]:0;
+   toast(rep?`${n}: ${kr(a)} kr ${kind==='ind'?'kommer':'trækkes'} nu hver måned`:bw>1?`Gemt – men ${cn} er nu over budget`:`Gemt: ${kind==='ind'?'+':'−'}${kr(a,a%1?2:0)} kr`,null)}};
+ tiles()}
+
+/* ---------- spoken tour ---------- */
+const TOUR=[
+ ['home','.hero','Velkommen til Råderum. Det store tal i midten viser, hvor mange penge du kan bruge i dag uden at gå over budgettet. Ringen rundt om viser, hvor meget af månedens budget der er brugt.'],
+ ['home','.pct','Under tallet står procenten. Den er grøn, når du følger med måneden, og rød, hvis du bruger pengene for hurtigt.'],
+ ['home','.pills','Her kan du se månedens indtægter i grønt, udgifterne i rødt, og hvad der er til overs.'],
+ ['home','.tip','Appen holder øje for dig. Er du på vej over budgettet, får du et tip om, hvor meget du kan bruge om dagen for at nå det.'],
+ ['home','#add','Tryk på den lyserøde plus-knap for at tilføje en udgift. Skriv hvor du har handlet, så gætter appen selv kategorien. Rema 1000 bliver for eksempel til mad.'],
+ ['tx','#view .card','Under Poster ser du alt, hvad der er gået ind og ud, dag for dag. Du kan søge, og trykke på en post for at rette eller slette den. Kommer du til at slette noget, trykker du bare Fortryd.'],
+ ['tx','#bankbtn2','Du kan også hente et kontoudtog i netbanken som en CSV-fil og indlæse alle posterne på én gang. Appen finder selv dem, der allerede er der, og gemmer ikke kontonumre.'],
+ ['bud','card:0','Under Budget lægger du jeres faste indtægter ind, med navn på hvem der får dem. De kommer selv ind hver måned.'],
+ ['bud','card:1','Det samme gælder de faste udgifter, som husleje, el og abonnementer. Dem skal du heller ikke taste hver måned.'],
+ ['bud','card:2','Og her sætter du budgettet for hver kategori. Tryk på et beløb for at ændre det.'],
+ ['goal','#view','Under Mål laver du så mange opsparinger, du vil. Sæt penge ind, så regner appen ud, hvor meget du skal spare op hver måned for at nå målet.'],
+ ['home','.data','Til sidst: dine data gemmes i skyen, så du har de samme tal på både PC og telefon. Og du kan altid hente en sikkerhedskopi. God fornøjelse med Råderum.']];
+let TS=null;
+async function tour(){if(TS)return;const t=window.claude&&claude.use?await claude.use('tts').catch(()=>null):null;
+ TS={i:-1,t,stop:false,skip:null};$('tour').classList.add('on');next()}
+function endTour(){if(!TS)return;const t=TS.t;TS.stop=true;if(TS.skip)TS.skip();TS=null;$('tour').classList.remove('on');document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));t&&t.stop().catch(()=>{});view='home';render();scrollTo(0,0)}
+async function next(){if(!TS)return;const me=TS;me.i++;if(me.i>=TOUR.length)return endTour();
+ const [v,sel,text]=TOUR[me.i];if(view!==v){view=v;render()}
+ document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+ const el=sel.startsWith('card:')?document.querySelectorAll('#view .card')[+sel.slice(5)]:document.querySelector(sel);if(el){el.classList.add('hl');el.scrollIntoView({behavior:'smooth',block:sel==='#view'?'start':'center'})}
+ $('tstep').textContent=`Rundvisning ${me.i+1} af ${TOUR.length}`;$('ttext').textContent=text;$('tnext').textContent=me.i===TOUR.length-1?'Afslut':'Næste';
+ const step=me.i;let spoke=false;
+ const wait=new Promise(res=>{me.skip=res;setTimeout(res,me.t?600000:Math.max(4500,text.length*70))});
+ if(me.t){$('wave').style.display='';me.t.speak(text,{language:'da'}).then(()=>{spoke=true;me.skip&&me.skip()}).catch(e=>{if(e&&e.code==='stopped'&&e.reason!=='replaced'){if(TS===me&&me.i===step)endTour()}else if(e&&e.code!=='stopped'){me.t=null;$('wave').style.display='none';setTimeout(()=>{if(TS===me&&me.i===step)me.skip&&me.skip()},Math.max(4500,text.length*70))}})}
+ else $('wave').style.display='none';
+ await wait;if(TS!==me||me.i!==step)return;if(spoke)await new Promise(r=>setTimeout(r,500));if(TS===me&&me.i===step)next()}
+$('tnext').onclick=()=>{if(!TS)return;const me=TS;me.i===TOUR.length-1?endTour():(me.skip=null,next())};
+$('tstop').onclick=endTour;
+
+const setHH=()=>document.documentElement.style.setProperty('--hh',(document.querySelector('.top').offsetHeight*(parseFloat(document.body.style.zoom)||1)+8)+'px');
+new ResizeObserver(setHH).observe(document.querySelector('.top'));
+try{history.scrollRestoration='manual'}catch(e){}snapPrev();render();setHH();shareUI();scrollTo(0,0);
+}
+</script>
+<script>
+// ===== Stavekontrol overalt, hvor man kan skrive (ejeren 4.12.2026) =====
+// Bruger telefonens egen danske stavekontrol: røde streger under forkerte ord og forslag til rettelser.
+(function () {
+  function saet(el) {
+    if (!el || el.dataset.stav) return;
+    var t = (el.getAttribute('type') || 'text').toLowerCase();
+    if (el.tagName === 'INPUT' && !/^(text|search|)$/.test(t)) return;
+    if (el.getAttribute('inputmode') === 'numeric' || el.getAttribute('inputmode') === 'decimal' || el.getAttribute('spellcheck') === 'false') return;
+    if (/kode|pin|password|email/i.test((el.id || '') + ' ' + (el.name || '') + ' ' + (el.autocomplete || ''))) return;
+    el.dataset.stav = '1';
+    el.setAttribute('spellcheck', 'true'); el.setAttribute('lang', 'da');
+    el.setAttribute('autocorrect', 'on'); if (!el.getAttribute('autocapitalize')) el.setAttribute('autocapitalize', 'sentences');
+  }
+  function alle(rod) { (rod || document).querySelectorAll('input, textarea, [contenteditable="true"]').forEach(saet) }
+  alle();
+  new MutationObserver(function (ml) { ml.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (/^(INPUT|TEXTAREA)$/.test(n.tagName)) saet(n); else alle(n) } }) }) }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+</body>
+</html>

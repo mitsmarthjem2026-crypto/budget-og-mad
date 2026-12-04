@@ -110,14 +110,14 @@ function moMotionFane(){
   <div class="card"><b style="font-size:18px">✍️ Skriv hvad du har lavet</b><p class="muted" style="margin:2px 0 10px">Tryk på det, du har lavet i dag.</p>
     <div class="motyper">${MO_TYPER.map(t=>`<button onclick="moLogDlg('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('')}</div>
     <div class="row" style="margin-top:12px"><label style="margin:0">👣 Skridt i dag</label><input id="moskridt" inputmode="numeric" style="flex:1;min-width:110px" placeholder="Fx 6500" value="${sk||''}"><button class="b" onclick="moGemSkridt()">Gem</button></div>
-    <p class="muted" style="font-size:13px;margin:6px 0 0">Skridt kan du se i telefonens egen sundheds-app.</p></div>
+    <p class="muted" style="font-size:15px;margin:6px 0 0">Skridt kan du se i telefonens egen sundheds-app.</p></div>
 
   <div class="card"><div class="row" style="justify-content:space-between"><b style="font-size:18px">📊 Din uge</b><span class="muted">${ugeSum} min i alt</span></div>
     <div class="mouge">${uge.map(u=>`<div><small>${u.min||''}</small><i style="height:${Math.max(3,Math.round(u.min/maxU*100))}%;${u.min>=mal?'':'opacity:.45'}"></i><span${u.k===d?' style="font-weight:700"':''}>${u.n}</span></div>`).join('')}</div>
     <div class="row" style="margin-top:10px"><span class="muted">Mål pr. dag:</span>${[15,30,45,60].map(n=>`<button class="${n===mal?'b':'l'}" style="padding:6px 12px" onclick="moSaetMaal(${n})">${n} min</button>`).join('')}</div>
-    <p class="muted" style="font-size:13px;margin:8px 0 0">Sundhedsstyrelsen anbefaler voksne mindst 150 min. om ugen, hvor du får pulsen op. For børn og unge op til 17 år er det 60 min. om dagen.</p></div>
+    <p class="muted" style="font-size:15px;margin:8px 0 0">Sundhedsstyrelsen anbefaler voksne mindst 150 min. om ugen, hvor du får pulsen op. For børn og unge op til 17 år er det 60 min. om dagen.</p></div>
 
-  ${seneste.length?`<div class="card"><b>🕒 Det har du lavet</b><ul class="list">${seneste.map(x=>`<li><span style="flex:1">${moLogTekst(x)}</span><span class="muted" style="font-size:13px">${new Date(x.dato+'T12:00:00').toLocaleDateString('da-DK',{day:'numeric',month:'short'})}</span><button class="l" style="padding:4px 10px" title="Slet" onclick="moSletLog('${x.id}')">✕</button></li>`).join('')}</ul></div>`:''}`;
+  ${seneste.length?`<div class="card"><b>🕒 Det har du lavet</b><ul class="list">${seneste.map(x=>`<li><span style="flex:1">${moLogTekst(x)}</span><span class="muted" style="font-size:15px">${new Date(x.dato+'T12:00:00').toLocaleDateString('da-DK',{day:'numeric',month:'short'})}</span><button class="l" style="padding:4px 10px" title="Slet" onclick="moSletLog('${x.id}')">✕</button></li>`).join('')}</ul></div>`:''}`;
 }
 function moLogTekst(x){if(x.type==='skridt')return '👣 '+(x.skridt||0).toLocaleString('da-DK')+' skridt';if(x.type==='hjul')return '🎡 '+esc(x.navn||'Lykkehjul');if(x.type==='traening')return esc(x.navn||'Træning')+' · '+x.min+' min';const t=MO_TYPER.find(t=>t[0]===x.type)||['','✨','Aktivitet'];return t[1]+' '+t[2]+' · '+x.min+' min'}
 
@@ -208,7 +208,7 @@ function moVaegtFane(){
   const maalLav=maal&&hoejde&&bmi(maal)<18.5;
   return `<div class="card"><b style="font-size:18px">⚖️ Skriv din vægt</b>
     <div class="row" style="margin-top:8px"><input id="movkg" inputmode="decimal" style="flex:1;min-width:100px" placeholder="Fx 72,5"><span>kg</span><input type="date" id="movdato" value="${moIdag()}" style="flex:1;min-width:130px"><button class="b mobtn" onclick="moGemVaegt()">Gem</button></div>
-    <p class="muted" style="font-size:13px;margin:6px 0 0">Tip: Vej dig fx én gang om ugen, om morgenen, før du spiser.</p></div>
+    <p class="muted" style="font-size:15px;margin:6px 0 0">Tip: Vej dig fx én gang om ugen, om morgenen, før du spiser.</p></div>
   ${v.length?`<div class="card"><b>📉 Din kurve</b><div class="mostat3 mostatv"><div><small>Start</small><b>${moKg(start.kg)}</b></div><div><small>Nu</small><b>${moKg(nu.kg)}</b></div><div><small>Ændring</small><b style="color:${nu.kg<start.kg?'#059669':'inherit'}">${nu.kg-start.kg>0?'+':''}${moKg(nu.kg-start.kg)}</b></div></div>${moGraf(v,maal)}${maalTxt?`<p style="margin:8px 0 0">${maalTxt}</p>`:''}</div>`:`<div class="card empty" style="text-align:center"><div style="font-size:40px">⚖️</div>Skriv din første vægt – så tegner jeg din kurve.</div>`}
   ${besked}
   <div class="card"><b>🎯 Dit mål</b><p class="muted" style="margin:2px 0 8px">Højde er valgfri. Den bruges kun til at tjekke, at målet er sundt.</p>
@@ -276,26 +276,26 @@ function moMaerkerFane(){const l=moMaerker(),har=l.filter(x=>x[3]).length;
 .mostat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;text-align:center}
 .mostat3>div{background:#fff;border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;align-items:center}
 .mostatv>div{background:var(--felt,#f4f8f6)}
-.mostat3 span{font-size:22px}.mostat3 b{font-size:18px;white-space:nowrap}.mostat3 small{color:var(--muted);font-size:12px}
+.mostat3 span{font-size:22px}.mostat3 b{font-size:18px;white-space:nowrap}.mostat3 small{color:var(--muted);font-size:15px}
 .mobar{height:10px;background:rgba(0,0,0,.08);border-radius:99px;overflow:hidden;margin-top:10px}
 .mobar i{display:block;height:100%;background:linear-gradient(90deg,#f97316,#ec4899);border-radius:99px;transition:width .4s}
 .mobtn{background:linear-gradient(135deg,#f97316,#ec4899)!important;font-weight:700}
 .mohero{background:linear-gradient(135deg,#f97316 0%,#ec4899 55%,#8b5cf6 100%);color:#fff;border-radius:18px;padding:18px 18px 14px;margin-bottom:12px}
-.moh1{font-size:24px;font-weight:800}.moh2{font-size:17px;margin-top:4px;font-weight:600}.moh3{font-size:13px;opacity:.9;margin-top:6px}
+.moh1{font-size:24px;font-weight:800}.moh2{font-size:17px;margin-top:4px;font-weight:600}.moh3{font-size:15px;opacity:.9;margin-top:6px}
 .mobar2{background:rgba(255,255,255,.3)}.mobar2 i{background:#fff}
 .mofaner{display:flex;gap:6px;margin-bottom:12px}.mofaner button{flex:1;font:inherit;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 4px;cursor:pointer}
 .mofaner button.on{background:#1f2937;color:#fff;border-color:#1f2937}
 .moudf{border:2px dashed #f97316}.moudf.ok{border:2px solid #10b981;background:#ecfdf5}
 .motraen{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .motraen button{font:inherit;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;transition:transform .15s}
-.motraen button:hover{transform:translateY(-2px);border-color:#f97316}.motraen .moe{font-size:30px}.motraen small{color:var(--muted);font-size:13px}
+.motraen button:hover{transform:translateY(-2px);border-color:#f97316}.motraen .moe{font-size:30px}.motraen small{color:var(--muted);font-size:15px}
 .motyper{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
-.motyper button{font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.motyper button{font:inherit;font-size:16px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
 .motyper button span{font-size:24px;font-weight:700}
 .mouge{display:flex;gap:6px;align-items:flex-end;height:150px;margin-top:10px}
 .mouge>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
 .mouge i{display:block;width:100%;max-width:44px;background:linear-gradient(180deg,#ec4899,#f97316);border-radius:8px 8px 3px 3px}
-.mouge small{font-size:12px;color:var(--muted);min-height:16px}.mouge span{font-size:13px;margin-top:4px}
+.mouge small{font-size:15px;color:var(--muted);min-height:16px}.mouge span{font-size:15px;margin-top:4px}
 .mohjulboks{position:relative;width:230px;height:230px;margin:6px auto 4px}
 .mohjulpil{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:2;font-size:26px;color:#1f2937}
 .mohjul{width:230px;height:230px;border-radius:50%;position:relative;transition:transform 3s cubic-bezier(.17,.67,.2,1);border:6px solid #fff;box-shadow:0 6px 20px rgba(0,0,0,.15);
@@ -313,7 +313,7 @@ function moMaerkerFane(){const l=moMaerker(),har=l.filter(x=>x[3]).length;
 .momaerker{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .momaerker>div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.55;filter:grayscale(1)}
 .momaerker>div.har{opacity:1;filter:none;border:2px solid #fbbf24;background:linear-gradient(180deg,#fffbeb,#fff)}
-.momaerker span{font-size:36px}.momaerker small{font-size:12px;color:var(--muted)}
+.momaerker span{font-size:36px}.momaerker small{font-size:15px;color:var(--muted)}
 .mofest{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
 .mofest span{position:absolute;top:-40px;animation:mofald 2.2s ease-in forwards}
 @keyframes mofald{to{transform:translateY(110vh) rotate(540deg);opacity:.9}}

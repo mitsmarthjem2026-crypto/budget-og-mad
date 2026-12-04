@@ -143,7 +143,7 @@ const SKNAVN={aftale:'📅 Aftale',kontakt:'👤 Kontakt',todo:'✅ To do',maal:
 const skTekst=x=>x.hvad==='aftale'?esc(x.data.titel)+' <span class="muted">· '+kPaen(x.data.dato)+'</span>':x.hvad==='kontakt'?esc(x.data.navn):x.hvad==='note'?esc(String(x.data.tekst).slice(0,80))+' <span class="muted">· '+kPaen(x.dato)+'</span>':esc(x.data.t);
 window.visSkrald=()=>{const l=KS();
   dlgin.innerHTML=`<h2>🗑️ Skraldespand</h2><p class="muted" style="margin-top:-6px">Her ligger det, du har slettet i kalenderen. Tryk »↩️ Hent igen« for at få det tilbage.</p>
-  <ul class="list">${l.length?l.map(x=>`<li><span class="n"><span class="muted" style="font-size:13px">${SKNAVN[x.hvad]||''} · slettet ${new Date(x.slettet).toLocaleDateString('da-DK',{day:'numeric',month:'short'})}</span><br>${skTekst(x)}</span><button class="l" onclick="skHent('${x.id}')">↩️ Hent igen</button></li>`).join(''):'<li class="empty" style="justify-content:center">Skraldespanden er tom 🎉</li>'}</ul>
+  <ul class="list">${l.length?l.map(x=>`<li><span class="n"><span class="muted" style="font-size:15px">${SKNAVN[x.hvad]||''} · slettet ${new Date(x.slettet).toLocaleDateString('da-DK',{day:'numeric',month:'short'})}</span><br>${skTekst(x)}</span><button class="l" onclick="skHent('${x.id}')">↩️ Hent igen</button></li>`).join(''):'<li class="empty" style="justify-content:center">Skraldespanden er tom 🎉</li>'}</ul>
   <div class="row" style="margin-top:12px">${l.length?'<button class="l" onclick="skToem()">Tøm skraldespanden</button>':''}<button class="b" style="flex:1" onclick="dlg.close()">Luk</button></div>`;kDlg()};
 window.skHent=sid=>{const x=KS().find(y=>y.id===sid);if(!x)return;const s=snap();
   if(x.hvad==='aftale'){if(!KA().some(y=>y.id===x.data.id))KA().push(x.data)}
@@ -194,7 +194,7 @@ const st=document.createElement('style');st.textContent=`
 @keyframes kindh{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 @keyframes kindv{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
 .kfest .kdag i{display:flex;gap:2px;justify-content:center;flex-wrap:wrap;letter-spacing:0}
-.kfest .kdag i em{font-style:normal;min-width:16px;height:16px;border-radius:8px;background:var(--kf);display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1;padding:0 1px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.kfest .kdag i em{font-style:normal;min-width:16px;height:16px;border-radius:8px;background:var(--kf);display:inline-flex;align-items:center;justify-content:center;font-size:14px;line-height:1;padding:0 1px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .kfest .kdag.kharaft{background:linear-gradient(180deg,var(--felt),#fff)}
 .kfest .kdag.khelig{background:linear-gradient(180deg,#fee2e2,#fff1f2)}.kfest .kdag.khelig b{color:#dc2626}
 .kfest .kdag.kmaerke{background:linear-gradient(180deg,#fef9c3,#fffbeb)}
@@ -206,7 +206,7 @@ const st=document.createElement('style');st.textContent=`
 @keyframes kpuls{0%,100%{box-shadow:0 0 0 3px var(--acc)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 35%,transparent)}}
 .kidag{position:absolute;top:-7px;left:50%;transform:translateX(-50%);background:var(--acc);color:#fff;font-size:8.5px;font-weight:800;padding:1px 5px;border-radius:6px;white-space:nowrap;letter-spacing:.3px}
 .kfest .kdag.valgt{background:var(--grad)!important;color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.2)}.kfest .kdag.valgt b{color:#fff}
-.kstryg{text-align:center;font-size:13px;margin-top:8px}
+.kstryg{text-align:center;font-size:15px;margin-top:8px}
 @media (hover:hover){.kstryg{display:none}}
 .kdagkort .kstordag{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:18px;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));margin-bottom:8px;animation:kpop .35s both}
 .kstordag b{font-size:46px;line-height:1;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.2)}.kstordag span{font-size:17px;font-weight:700;line-height:1.3}
@@ -218,7 +218,7 @@ const st=document.createElement('style');st.textContent=`
 @keyframes kind{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .ktom{font-size:18px;padding:18px 4px!important}
 .kfarver{display:flex;flex-wrap:wrap;gap:6px}
-.kfv{font:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;border:2px solid transparent;border-radius:20px;padding:6px 10px;background:var(--felt);color:var(--txt);cursor:pointer}
+.kfv{font:inherit;font-size:16px;font-weight:600;display:flex;align-items:center;gap:6px;border:2px solid transparent;border-radius:20px;padding:6px 10px;background:var(--felt);color:var(--txt);cursor:pointer}
 .kfv i{width:16px;height:16px;border-radius:50%;background:var(--kf)}
 .kfv.on{border-color:var(--kf);background:color-mix(in srgb,var(--kf) 18%,transparent)}
 .kvaerk{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:0 0 10px;flex-wrap:wrap}
@@ -233,22 +233,22 @@ const st=document.createElement('style');st.textContent=`
 .kfest.klinjer .kdag.valgt{border-radius:0}
 .kfest.klinjer .kuge{gap:0}.kfest.klinjer .kuge span{border-radius:0;background:none;border-bottom:2px solid var(--acc)}
 .kfest .kmdbanner .kdagtitel{position:relative;display:block;text-align:center;cursor:pointer;line-height:1.15;text-transform:none;font-size:20px;margin:0}
-.kdagtitel small{display:block;white-space:normal;font-size:12px;font-weight:600;opacity:.9;text-shadow:none}
+.kdagtitel small{display:block;white-space:normal;font-size:15px;font-weight:600;opacity:.9;text-shadow:none}
 .kdagtitel input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .kdagvis{animation:kpop .3s both}.kdagvis.kind-h{animation:kindh .3s both}.kdagvis.kind-v{animation:kindv .3s both}
 .khele,.ktime{display:flex;gap:8px;align-items:stretch}
 .khele{background:var(--felt);border-radius:14px;padding:8px;margin:6px 0 10px}
-.kkl{flex:0 0 52px;font-size:13px;font-weight:800;color:var(--acc);padding-top:6px}
+.kkl{flex:0 0 52px;font-size:15px;font-weight:800;color:var(--acc);padding-top:6px}
 .kplads{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;position:relative;min-height:44px;padding:3px 0;cursor:pointer}
 .ktimer .ktime .kplads{border-radius:10px;background:color-mix(in srgb,var(--felt) 55%,transparent);margin:2px 0}
 .kfest.klinjer .ktimer .ktime{border-top:1px solid var(--line)}.kfest.klinjer .ktimer .ktime .kplads{background:none;border-radius:0;margin:0}
 .kfest.klinjer .ktimer{border-bottom:1px solid var(--line)}
 .kblok{font:inherit;text-align:left;border:0;border-left:6px solid var(--kf);border-radius:10px;padding:8px 10px;background:color-mix(in srgb,var(--kf) 16%,var(--card,#fff));color:var(--txt);cursor:pointer;animation:kind .3s both;box-shadow:0 2px 6px rgba(0,0,0,.08)}
-.kblok b{color:var(--kf)}.kblok small{display:block;opacity:.75;font-size:13px;white-space:pre-wrap}
+.kblok b{color:var(--kf)}.kblok small{display:block;opacity:.75;font-size:15px;white-space:pre-wrap}
 .kfodblok{--kf:#ec4899}
 .ktime.knu .kkl{color:#ef4444}
 .knulinje{position:absolute;left:0;right:0;height:2px;background:#ef4444;pointer-events:none}.knulinje::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:#ef4444}
-.kvaerk2{display:flex;gap:6px;margin:-2px 0 10px}.kvaerk2 .l{flex:1;font-weight:700;font-size:14px;padding:9px 6px;white-space:nowrap}
+.kvaerk2{display:flex;gap:6px;margin:-2px 0 10px}.kvaerk2 .l{flex:1;font-weight:700;font-size:16px;padding:9px 6px;white-space:nowrap}
 .kseg button{flex:1}
 .kugeplan{display:grid;grid-template-columns:1fr;gap:10px}
 @media (min-width:761px){.kugeplan{grid-template-columns:2fr 1fr;align-items:start}}
@@ -256,16 +256,16 @@ const st=document.createElement('style');st.textContent=`
 .kugeplan.kind-h{animation:kindh .3s both}.kugeplan.kind-v{animation:kindv .3s both}
 .kboks{background:var(--felt);border-radius:16px;padding:10px 12px;animation:kind .3s both}
 .kbokstitel{display:flex;align-items:center;gap:6px;font-weight:800;font-size:16px;margin-bottom:4px;flex-wrap:wrap}
-.kseddag{margin-left:auto;font:inherit;font-size:13px;font-weight:700;border:0;border-radius:10px;padding:6px 9px;background:var(--card,#fff);color:var(--acc);cursor:pointer}
+.kseddag{margin-left:auto;font:inherit;font-size:15px;font-weight:700;border:0;border-radius:10px;padding:6px 9px;background:var(--card,#fff);color:var(--acc);cursor:pointer}
 .kbokstitel .kplus{width:36px;height:36px;flex:0 0 36px;font-size:16px;background:var(--card,#fff)}
-.kbokstitel small{font-weight:600;color:#dc2626;font-size:13px}
+.kbokstitel small{font-weight:600;color:#dc2626;font-size:15px}
 .kdagnavn{font:inherit;font-weight:800;font-size:16px;border:0;background:none;color:var(--txt);cursor:pointer;padding:0}
 .kdagnavn span{color:var(--acc);font-weight:700}
-.kidagmærke{background:var(--acc);color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:8px}
+.kidagmærke{background:var(--acc);color:#fff;font-size:14px;font-weight:800;padding:2px 7px;border-radius:8px}
 .kidagboks{box-shadow:0 0 0 3px var(--acc) inset}
 .khelboks{background:linear-gradient(180deg,#fee2e2,var(--felt) 60%)}
 .kchips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
-.kchip{font:inherit;font-size:14px;border:0;border-left:5px solid var(--kf);border-radius:9px;padding:5px 9px;background:color-mix(in srgb,var(--kf) 16%,var(--card,#fff));color:var(--txt);cursor:pointer;text-align:left}
+.kchip{font:inherit;font-size:16px;border:0;border-left:5px solid var(--kf);border-radius:9px;padding:5px 9px;background:color-mix(in srgb,var(--kf) 16%,var(--card,#fff));color:var(--txt);cursor:pointer;text-align:left}
 .kchip b{color:var(--kf)}
 .kskriv{width:100%;border:0!important;background:color-mix(in srgb,var(--card,#fff) 70%,transparent)!important;border-radius:10px!important;padding:8px 10px!important;font:inherit;font-size:16px;resize:none;min-height:44px;line-height:1.4;color:var(--txt)}
 .kskriv:focus{outline:2px solid var(--acc);background:var(--card,#fff)!important}
@@ -274,7 +274,7 @@ const st=document.createElement('style');st.textContent=`
 .kmadDag{flex:0 0 38px;font-weight:800;color:var(--acc);text-transform:capitalize}.kmadRet{flex:1}
 .kpunkter{list-style:none;margin:0;padding:0}.kpunkter li{display:flex;align-items:center;gap:6px;padding:3px 0}
 .kpunkter li span{flex:1}.kpunkter li.ok span{text-decoration:line-through;opacity:.55}
-.kflueben,.kfjern{border:0;background:none;font-size:20px;cursor:pointer;padding:2px}.kfjern{font-size:13px;opacity:.6}
+.kflueben,.kfjern{border:0;background:none;font-size:20px;cursor:pointer;padding:2px}.kfjern{font-size:15px;opacity:.6}
 .kskrivrk{display:flex;gap:6px;margin-top:6px}.kskrivrk input{flex:1;min-width:0;background:color-mix(in srgb,var(--card,#fff) 70%,transparent)!important;border:0!important}
 .kfest.klinjer .kboks{background:var(--card,#fff);border:1.5px solid var(--txt,#333);border-radius:4px}
 .kfest.klinjer .kskriv,.kfest.klinjer .kskrivrk input{background:repeating-linear-gradient(transparent 0 26px,var(--line) 26px 27px)!important;border-radius:0!important;line-height:27px;padding:0 4px!important}

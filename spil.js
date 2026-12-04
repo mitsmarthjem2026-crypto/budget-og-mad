@@ -40,7 +40,7 @@ function spilSide(){const s=SP(),idag=iso(new Date()),dag=s.dag[idag];
     </div>
     <button class="b spstor" onclick="spNyt(false)">▶️ Spil</button>
     <button class="b spstor sp2" onclick="spNyt(true)">📅 Dagens udfordring</button>
-    <p class="muted" style="font-size:14px;margin:6px 2px 0">Dagens udfordring er ens hele dagen. Prøv igen og slå din egen score.</p>
+    <p class="muted" style="font-size:16px;margin:6px 2px 0">Dagens udfordring er ens hele dagen. Prøv igen og slå din egen score.</p>
     <div class="sptal"><div><b>${s.best.toLocaleString('da-DK')}</b><span>Rekord</span></div><div><b>${dag?dag.toLocaleString('da-DK'):'–'}</b><span>I dag</span></div><div><b>${s.retter.toLocaleString('da-DK')}</b><span>Retter i alt</span></div></div>
     <label class="splyd"><input type="checkbox" ${s.lyd?'checked':''} onchange="SP().lyd=this.checked;save()"> 🔊 Lyd</label>
   </div>
@@ -63,7 +63,7 @@ function spilSide(){const s=SP(),idag=iso(new Date()),dag=s.dag[idag];
 .sp2{filter:saturate(.85) brightness(.95)}
 .sptal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 6px;text-align:center}
 .sptal div{background:var(--felt,rgba(0,0,0,.04));border-radius:14px;padding:10px 4px}
-.sptal b{display:block;font-size:22px}.sptal span{font-size:13px;opacity:.75}
+.sptal b{display:block;font-size:22px}.sptal span{font-size:15px;opacity:.75}
 .splyd{display:flex;gap:8px;align-items:center;font-size:16px;margin-top:10px}
 .spbane{position:relative;margin:10px 0;border-radius:22px;overflow:hidden;box-shadow:var(--skygge);touch-action:none;user-select:none;-webkit-user-select:none}
 #spcv{display:block;width:100%;touch-action:none}
