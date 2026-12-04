@@ -350,7 +350,7 @@ body{padding-top:env(safe-area-inset-top)}
 const KEY='madapp-v1';const ENHED=(()=>{const C='madappenhed',K='madapp-v1-enhed';let e=null;try{e=localStorage.getItem(K)}catch(x){}
   if(!e){const c=(document.cookie.match(new RegExp('(?:^|; )'+C+'=([A-Za-z0-9-]{8,60})'))||[])[1];e=c||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(K,e)}catch(x){}}
   try{document.cookie=C+'='+e+'; max-age=31536000; path='+location.pathname.replace(/[^/]*$/,'')+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch(x){}
-  return e})();const APP_VERSION=219, EJER='Søren';
+  return e})();const APP_VERSION=220, EJER='Søren';
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null;try{localStorage.setItem(KEY+'-skadet-'+Date.now(),localStorage.getItem(KEY))}catch(x){}}
 if(!D||typeof D!=='object')D={};
 ['opskrifter','indkob','stdSlettet','gemteLister'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
@@ -1883,28 +1883,44 @@ function tegnKoder(){
    `<div onclick="visBrugSamlet()" style="cursor:pointer;background:var(--acc2);border-radius:16px;padding:12px 14px;margin:0 0 12px"><b style="font-size:18px">📊 Det bruger de appen mest til</b>${B.top.length?brugListe(B.top,4)+`<div style="font-size:16px;font-weight:700;margin-top:4px">Tryk for alt og hver person ›</div>`:'<p style="margin:6px 0 0;font-size:16px">Ingen tal endnu. De kommer, når folk bruger appen.</p>'}</div>`;
   dlgin.innerHTML=top+brugKort+(tal?`<div style="font-size:17px;margin:4px 0 2px;line-height:1.6">Du har givet <b>${tal}</b> ${tal===1?'kode':'koder'}:<br>🟢 <b>${brugt}</b> har åbnet appen<br>🟠 <b>${venter}</b> venter (har ikke åbnet den endnu)${slukket?`<br>🔴 <b>${slukket}</b> er slukket`:''}</div>`+kort:'<p style="font-size:17px">Du har ikke sendt appen til nogen endnu. Tryk på den store knap ovenover.</p>')+migKort+bund;
 }
+// Version 220: egne spørge-bokse i stedet for telefonens (de kunne hænge på iPhone, når appen ligger på hjemmeskærmen)
+function appBoks(tekst,medFelt,start){return new Promise(res=>{
+  const d=document.createElement('dialog');d.style.cssText='border:0;border-radius:20px;padding:18px;max-width:440px;width:90vw;z-index:2147483600';
+  const linjer=String(tekst).split('\n').map(x=>esc(x)).join('<br>');
+  d.innerHTML=`<div style="font-size:18px;line-height:1.45;margin-bottom:12px">${linjer}</div>${medFelt?`<input style="width:100%;font-size:19px;padding:10px;margin-bottom:12px" maxlength="60">`:''}<div style="display:flex;gap:8px"><button class="l" style="flex:1;font-size:18px;padding:12px">Annuller</button><button class="b" style="flex:1;font-size:18px;padding:12px">OK</button></div>`;
+  const inp=d.querySelector('input');if(inp)inp.value=start||'';
+  const [nej,ja]=d.querySelectorAll('button');
+  const slut=v=>{try{d.close()}catch(x){}d.remove();res(v)};
+  nej.onclick=()=>slut(medFelt?null:false);ja.onclick=()=>slut(medFelt?inp.value:true);
+  d.addEventListener('cancel',ev=>{ev.preventDefault();slut(medFelt?null:false)});
+  if(inp)inp.onkeydown=ev=>{if(ev.key==='Enter')slut(inp.value)};
+  document.body.appendChild(d);try{d.showModal()}catch(x){d.setAttribute('open','')}
+  if(inp)setTimeout(()=>{inp.focus();inp.select()},80);
+})}
+function appSpoerg(t){return appBoks(t,false)}
+function appSkriv(t,v){return appBoks(t,true,v)}
 async function frigivKode(kode){
   const x=(ejerListe||[]).find(y=>y.kode===kode);if(!x)return;
-  if(!confirm('Frigiv koden for '+(x.navn||kode)+'?\n\nSå kan koden bruges på en ny telefon eller PC. Brug det, hvis personen har fået ny telefon.'))return;
+  if(!await appSpoerg('Frigiv koden for '+(x.navn||kode)+'?\n\nSå kan koden bruges på en ny telefon eller PC. Brug det, hvis personen har fået ny telefon.'))return;
   try{await rpc('ejer_frigiv',{k:ejerKode(),hvilken:kode});x.enheder=0;x.hvilke=null;x.afvist=0;tegnAndreBrugere();toast('Koden er frigivet ✔')}
   catch(e){alert('Det virkede ikke. Tjek at du har internet, og prøv igen.')}
 }
 async function aabnKodeIgen(kode){
   const x=(ejerListe||[]).find(y=>y.kode===kode);if(!x||x.ejer)return;
-  if(!confirm('Åbn koden for '+(x.navn||kode)+' igen?\n\nSå kan personen logge ind på sin telefon igen.'))return;
+  if(!await appSpoerg('Åbn koden for '+(x.navn||kode)+' igen?\n\nSå kan personen logge ind på sin telefon igen.'))return;
   try{await rpc('ejer_ret_kode',{k:ejerKode(),hvilken:kode,nyt_navn:x.navn||'',er_aktiv:true});await rpc('ejer_frigiv',{k:ejerKode(),hvilken:kode});
     x.aktiv=true;x.enheder=0;x.hvilke=null;x.afvist=0;tegnAndreBrugere();toast('Koden er åben igen ✔')}
   catch(e){alert('Det virkede ikke. Tjek at du har internet, og prøv igen.')}
 }
 async function navnKode(kode){
   const x=(ejerListe||[]).find(y=>y.kode===kode);if(!x)return;
-  const n=prompt('Navn til koden '+kode+':',x.navn||'');if(n===null)return;
+  const n=await appSkriv('Navn til koden '+kode+':',x.navn||'');if(n===null)return;
   try{await rpc('ejer_ret_kode',{k:ejerKode(),hvilken:kode,nyt_navn:n,er_aktiv:x.aktiv});x.navn=n.trim()||null;tegnAndreBrugere();toast('Navnet er gemt ✔')}
   catch(e){alert('Det virkede ikke. Tjek at du har internet, og prøv igen.')}
 }
 async function slaaKode(kode,taend){
   const x=(ejerListe||[]).find(y=>y.kode===kode);if(!x||x.ejer)return;
-  if(!taend&&!confirm('Vil du slukke koden for '+(x.navn||kode)+'?\n\nPersonen kan så ikke åbne appen mere. Du kan tænde den igen senere.'))return;
+  if(!taend&&!await appSpoerg('Vil du slukke koden for '+(x.navn||kode)+'?\n\nPersonen kan så ikke åbne appen mere. Du kan tænde den igen senere.'))return;
   try{await rpc('ejer_ret_kode',{k:ejerKode(),hvilken:kode,nyt_navn:x.navn||'',er_aktiv:taend});x.aktiv=taend;tegnAndreBrugere();toast(taend?'Koden er tændt ✔':'Koden er slukket')}
   catch(e){alert('Det virkede ikke. Tjek at du har internet, og prøv igen.')}
 }
