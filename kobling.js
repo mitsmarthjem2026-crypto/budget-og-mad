@@ -2348,14 +2348,26 @@ function boefKort() {
   function ok() { try { return typeof juraStatistikOK === 'function' && juraStatistikOK() && loginGemt() && loginGemt().kode && !erEjer() } catch (e) { return false } }
   function dag() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
   function hent(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') } catch (e) { return {} } }
-  var sidst = '';
-  window.stedTael = function (sted) {
-    if (!sted || !ok()) return;
-    if (sted === sidst) return; sidst = sted;
-    var b = hent(K), d = dag(); b[d] = b[d] || {}; b[d][sted] = (b[d][sted] || 0) + 1;
+  var sidst = '', start = 0;
+  function laeg(noegle, n) {
+    var b = hent(K), d = dag(); b[d] = b[d] || {}; b[d][noegle] = (b[d][noegle] || 0) + n;
     Object.keys(b).sort().slice(0, -14).forEach(function (x) { delete b[x] });
     try { localStorage.setItem(K, JSON.stringify(b)) } catch (e) {}
+  }
+  // Version 218: tid pr. sted (sekunder, højst 30 min ad gangen, så en glemt app ikke tæller)
+  function lukTid() {
+    if (sidst && start && ok()) { var sek = Math.min(1800, Math.round((Date.now() - start) / 1000)); if (sek >= 2) laeg('t:' + sidst, sek) }
+    start = 0;
+  }
+  window.stedTael = function (sted) {
+    if (!sted || !ok()) return;
+    if (sted === sidst) { if (!start) start = Date.now(); return }
+    lukTid(); sidst = sted; start = Date.now();
+    laeg(sted, 1);
   };
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') lukTid(); else if (sidst) start = Date.now() });
+  window.addEventListener('pagehide', lukTid);
+  setInterval(function () { if (document.visibilityState === 'visible' && sidst && start) { lukTid(); start = Date.now() } }, 55000);
   async function send() {
     if (!ok() || navigator.onLine === false) return;
     var b = hent(K), s = hent(SK);
