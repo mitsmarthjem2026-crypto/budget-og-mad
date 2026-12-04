@@ -350,7 +350,7 @@ body{padding-top:env(safe-area-inset-top)}
 const KEY='madapp-v1';const ENHED=(()=>{const C='madappenhed',K='madapp-v1-enhed';let e=null;try{e=localStorage.getItem(K)}catch(x){}
   if(!e){const c=(document.cookie.match(new RegExp('(?:^|; )'+C+'=([A-Za-z0-9-]{8,60})'))||[])[1];e=c||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(K,e)}catch(x){}}
   try{document.cookie=C+'='+e+'; max-age=31536000; path='+location.pathname.replace(/[^/]*$/,'')+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch(x){}
-  return e})();const APP_VERSION=206, EJER='Søren';
+  return e})();const APP_VERSION=207, EJER='Søren';
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null;try{localStorage.setItem(KEY+'-skadet-'+Date.now(),localStorage.getItem(KEY))}catch(x){}}
 if(!D||typeof D!=='object')D={};
 ['opskrifter','indkob','stdSlettet','gemteLister'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
@@ -791,8 +791,8 @@ SIDER.forside=function(){
   info.kalender=kalInfo();if(typeof motionInfo==='function')info.motion=motionInfo();if(typeof spilInfo==='function')info.spil=spilInfo();const h=nu.getHours(),hilsen=h<10?'Godmorgen':h<17?'Hej':'Godaften';
   return `<div class="fhero" style="background-image:url('${valgtFoto()}')"><div><div class="fh1">Budget og Mad</div></div></div>
   ${typeof styringForside==='function'?styringForside():''}
+  ${erEjer()&&!(typeof proevSom!=='undefined'&&proevSom)?'<button class="b" style="width:100%;font-size:19px;padding:16px;margin:0 0 6px" onclick="sendTilNy()">📲 Send appen til en ny person</button><button class="l" style="width:100%;font-size:17px;padding:10px;margin:0 0 10px" onclick="visAndreBrugere()">👥 Mine app-brugere</button>':''}
   <div class="tiles">${Object.entries(FOTO).filter(([k])=>KUN_DELE.includes(k)&&(typeof styringMaa!=='function'||styringMaa(k))).map(([k,f])=>`<button class="tile t-${k}" onclick="gaaTil('${k}')" style="background-image:url(${knapFoto(k)})"><span class="te">${f[1]}</span><span class="tskift" role="button" title="Skift billede" onclick="event.stopPropagation();vaelgKnapFoto('${k}')">🖼️</span><span class="tn">${f[2]}</span><span class="ti">${esc(info[k])}</span></button>`).join('')}</div>
-  ${erEjer()&&!(typeof proevSom!=='undefined'&&proevSom)?'<button class="b" style="width:100%;font-size:19px;padding:16px;margin:14px 0 4px" onclick="visAndreBrugere()">👥 Til andre app-brugere</button>':''}
 `;
 };
 
@@ -1743,6 +1743,30 @@ async function slaaBeskedTil(){
 setTimeout(tjekAktiveringer,5000);
 setInterval(tjekAktiveringer,3*60*1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(tjekAktiveringer,1500)});
+// Version 207: én enkel knap til ejeren – skriv navnet, tryk Send. Resten klarer appen.
+function sendTilNy(trin){
+  if(!erEjer())return;
+  if(trin&&trin.kode){
+    dlgin.innerHTML=`<h2>📲 Klar til at sende</h2>
+     <p style="font-size:18px">Koden til <b>${esc(trin.navn)}</b> er lavet.</p>
+     <p style="font-size:18px">Tryk på den store knap. Vælg <b>Beskeder</b> (sms) og <b>${esc(trin.navn)}</b>, og tryk send.</p>
+     <button class="b" style="width:100%;font-size:21px;padding:18px;margin-top:6px" onclick="sendKode('${esc(trin.kode)}')">📤 Send nu</button>
+     <p class="muted" style="font-size:16px;margin-top:12px">Med i beskeden: din hilsen, linket, koden og en vejledning på dansk og engelsk. Du får en grøn besked, når ${esc(trin.navn)} har åbnet appen.</p>
+     <button class="l" style="width:100%;margin-top:8px" onclick="dlg.close()">Færdig</button>`;
+    if(!dlg.open)dlg.showModal();return}
+  dlgin.innerHTML=`<h2>📲 Send appen til en ny person</h2>
+   <p style="font-size:18px">Skriv personens navn, og tryk <b>Næste</b>.</p>
+   <input id="nynavn2" placeholder="Fx Anna" maxlength="60" style="width:100%;font-size:20px;padding:12px">
+   <button class="b" id="nyknap2" style="width:100%;font-size:21px;padding:18px;margin-top:10px">Næste ➜</button>
+   <button class="l" style="width:100%;margin-top:8px" onclick="dlg.close()">Fortryd</button>`;
+  if(!dlg.open)dlg.showModal();
+  const inp=document.getElementById('nynavn2'),kn=document.getElementById('nyknap2');setTimeout(()=>inp.focus(),100);
+  const go=async()=>{const navn=(inp.value||'').trim();if(!navn){alert('Skriv personens navn først');inp.focus();return}
+    kn.disabled=true;kn.textContent='⏳ Laver koden …';
+    try{const k=await rpc('ejer_ny_kode',{k:ejerKode(),nyt_navn:navn});if(!k)throw 0;ejerNy={kode:k,navn};try{ejerListe=await rpc('ejer_koder',{k:ejerKode()})||[]}catch(e){}sendTilNy({kode:k,navn})}
+    catch(e){kn.disabled=false;kn.textContent='Næste ➜';alert('Det virkede ikke. Tjek at du har internet, og prøv igen.')}};
+  kn.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};
+}
 async function frigivKode(kode){
   const x=(ejerListe||[]).find(y=>y.kode===kode);if(!x)return;
   if(!confirm('Frigiv koden for '+(x.navn||kode)+'?\n\nSå kan koden bruges på en ny telefon eller PC. Brug det, hvis personen har fået ny telefon.'))return;
