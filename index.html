@@ -350,7 +350,7 @@ body{padding-top:env(safe-area-inset-top)}
 const KEY='madapp-v1';const ENHED=(()=>{const C='madappenhed',K='madapp-v1-enhed';let e=null;try{e=localStorage.getItem(K)}catch(x){}
   if(!e){const c=(document.cookie.match(new RegExp('(?:^|; )'+C+'=([A-Za-z0-9-]{8,60})'))||[])[1];e=c||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(K,e)}catch(x){}}
   try{document.cookie=C+'='+e+'; max-age=31536000; path='+location.pathname.replace(/[^/]*$/,'')+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch(x){}
-  return e})();const APP_VERSION=214, EJER='Søren';
+  return e})();const APP_VERSION=215, EJER='Søren';
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null;try{localStorage.setItem(KEY+'-skadet-'+Date.now(),localStorage.getItem(KEY))}catch(x){}}
 if(!D||typeof D!=='object')D={};
 ['opskrifter','indkob','stdSlettet','gemteLister'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
@@ -1712,8 +1712,9 @@ async function sendKode(kode){
   if(document.getElementById('fasthilsen'))gemHilsen();
   const x=(ejerListe||[]).find(y=>y.kode===kode)||ejerNy||{};
   const tekst=lavBesked(x.navn,kode);
-  if(navigator.share){try{await navigator.share({title:'Budget og Mad',text:tekst});return}catch(e){if(e.name==='AbortError')return}}
-  try{await navigator.clipboard.writeText(tekst);toast('Beskeden er kopieret – sæt den ind i en sms')}catch(e){prompt('Kopiér beskeden og send den:',tekst)}
+  const ok=()=>{huskSendt(kode);if(enkelKoder&&dlg.open&&document.querySelector('#dlgin h2')&&/Koder og app-brugere/.test(document.querySelector('#dlgin h2').textContent))tegnKoder()};
+  if(navigator.share){try{await navigator.share({title:'Budget og Mad',text:tekst});ok();toast('Sendt ✔ – dato og tid er gemt under 🔑 Koder');return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(tekst);ok();toast('Beskeden er kopieret – sæt den ind i en sms')}catch(e){prompt('Kopiér beskeden og send den:',tekst);ok()}
 }
 // Version 206: ejeren får besked, når en ny person har åbnet appen med sin kode
 async function tjekAktiveringer(){
@@ -1772,6 +1773,7 @@ function sendTilNy(trin){
 // Version 213: dato, årstal og klokkeslæt på koderne
 function kodeTider(){try{return JSON.parse(localStorage.getItem(KEY+'-kodetider')||'{}')||{}}catch(e){return {}}}
 function huskKodeTid(kode,hvad,t){const a=kodeTider();a[kode]=a[kode]||{};if(!a[kode][hvad])a[kode][hvad]=t||new Date().toISOString();try{localStorage.setItem(KEY+'-kodetider',JSON.stringify(a))}catch(e){}}
+function huskSendt(kode){const a=kodeTider();a[kode]=a[kode]||{};a[kode].sendt=new Date().toISOString();a[kode].gange=(a[kode].gange||0)+1;try{localStorage.setItem(KEY+'-kodetider',JSON.stringify(a))}catch(e){}}
 function tidTekst(t){if(!t)return '';const d=new Date(t);if(isNaN(d))return '';return d.toLocaleDateString('da-DK',{day:'numeric',month:'long',year:'numeric'})+' kl. '+d.toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'})}
 // Version 208: enkel side til ejeren – kun personerne, der har fået appen, og deres koder
 let enkelKoder=false;
@@ -1797,7 +1799,7 @@ function tegnKoder(){
     return `<div style="background:var(--felt);border-radius:16px;padding:14px;margin:10px 0;${x.aktiv?'':'opacity:.7'}">
      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:20px">${esc(x.navn||'Uden navn')}</b><span style="background:${status[1]};color:#fff;border-radius:20px;padding:3px 12px;font-weight:700;font-size:15px">${status[0]}</span></div>
      <div style="font-size:16px;margin-top:6px">Kode: <b style="font-size:24px;letter-spacing:3px">${k}</b></div>
-     ${(()=>{const lt=kodeTider()[x.kode]||{},givet=x.oprettet||x.created_at||x.lavet||lt.givet,aabnet=x.foerst_brugt||x.forst_brugt||lt.aabnet;return `<div style="font-size:16px;margin-top:6px;line-height:1.5">📅 Fik koden: <b>${givet?tidTekst(givet):'ukendt (lavet før version 213)'}</b><br>${x.sidst_brugt?`✅ Åbnede appen: <b>${aabnet?tidTekst(aabnet):'ja'}</b><br>🕒 Sidst brugt: <b>${tidTekst(x.sidst_brugt)}</b>`:'⏳ Har ikke åbnet appen endnu'}${x.afvist&&x.afvist_sidst?`<br>⚠️ Sidst prøvet på en anden telefon: <b>${tidTekst(x.afvist_sidst)}</b>`:''}</div>`})()}
+     ${(()=>{const lt=kodeTider()[x.kode]||{},givet=x.oprettet||x.created_at||x.lavet||lt.givet,aabnet=x.foerst_brugt||x.forst_brugt||lt.aabnet;return `<div style="font-size:16px;margin-top:6px;line-height:1.5">📅 Kode lavet: <b>${givet?tidTekst(givet):'ukendt (lavet før version 213)'}</b><br>📤 Sendt: <b>${lt.sendt?tidTekst(lt.sendt)+(lt.gange>1?' ('+lt.gange+' gange)':''):'ikke sendt fra appen endnu'}</b><br>${x.sidst_brugt?`✅ Åbnede appen: <b>${aabnet?tidTekst(aabnet):'ja'}</b><br>🕒 Sidst brugt: <b>${tidTekst(x.sidst_brugt)}</b>`:'⏳ Har ikke åbnet appen endnu'}${x.afvist&&x.afvist_sidst?`<br>⚠️ Sidst prøvet på en anden telefon: <b>${tidTekst(x.afvist_sidst)}</b>`:''}</div>`})()}
      ${x.hvilke?`<div style="font-size:16px;margin-top:2px">📱 Låst til: ${esc(x.hvilke)}</div>`:''}
      ${x.afvist?`<div style="font-size:16px;margin-top:4px;color:#c0392b;font-weight:700">⚠️ Nogen har prøvet koden på en anden telefon ${x.afvist} ${x.afvist===1?'gang':'gange'}</div>`:''}
      ${!x.aktiv||x.enheder>=2?`<button class="b" style="width:100%;margin-top:8px" onclick="aabnKodeIgen('${k}')">🔓 Åbn koden igen</button>`:''}
