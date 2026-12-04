@@ -350,7 +350,7 @@ body{padding-top:env(safe-area-inset-top)}
 const KEY='madapp-v1';const ENHED=(()=>{const C='madappenhed',K='madapp-v1-enhed';let e=null;try{e=localStorage.getItem(K)}catch(x){}
   if(!e){const c=(document.cookie.match(new RegExp('(?:^|; )'+C+'=([A-Za-z0-9-]{8,60})'))||[])[1];e=c||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(K,e)}catch(x){}}
   try{document.cookie=C+'='+e+'; max-age=31536000; path='+location.pathname.replace(/[^/]*$/,'')+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch(x){}
-  return e})();const APP_VERSION=203, EJER='Søren';
+  return e})();const APP_VERSION=204, EJER='Søren';
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null;try{localStorage.setItem(KEY+'-skadet-'+Date.now(),localStorage.getItem(KEY))}catch(x){}}
 if(!D||typeof D!=='object')D={};
 ['opskrifter','indkob','stdSlettet','gemteLister'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
@@ -1658,7 +1658,7 @@ async function nyKode(){
   catch(e){alert('Det virkede ikke. Tjek at du har internet, og prøv igen.')}
 }
 // Version 203: fast hilsen fra ejeren + vejledning på dansk og engelsk. Kun link og personens egen kode – intet fra ejerens telefon.
-const STD_HILSEN='Hej [navn]! 😊\nHer er appen Budget og Mad fra mig. Den hjælper med budget, opskrifter, madplan og indkøb.\nGod fornøjelse!\nKærlig hilsen '+EJER;
+const STD_HILSEN='Hej [navn]! 😊\n\nJeg vil gerne give dig min app Budget og Mad. Den gør hverdagen lidt nemmere: du kan holde styr på dit budget, finde tusindvis af opskrifter, lave madplan for ugen og skrive indkøbslister.\n\nAlt det, du skriver i den, bliver kun på din egen telefon.\n\nSkriv endelig til mig, hvis der er noget, du er i tvivl om.\n\nKærlig hilsen\n'+EJER;
 function hentHilsen(){return localStorage.getItem(KEY+'-hilsen')||STD_HILSEN}
 function gemHilsen(){const t=(document.getElementById('fasthilsen')||{}).value;if(t==null)return;const v=String(t).trim();if(v)localStorage.setItem(KEY+'-hilsen',v);else localStorage.removeItem(KEY+'-hilsen');toast('Hilsenen er gemt ✔')}
 function lavBesked(navn,kode){
