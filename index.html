@@ -350,7 +350,7 @@ body{padding-top:env(safe-area-inset-top)}
 const KEY='madapp-v1';const ENHED=(()=>{const C='madappenhed',K='madapp-v1-enhed';let e=null;try{e=localStorage.getItem(K)}catch(x){}
   if(!e){const c=(document.cookie.match(new RegExp('(?:^|; )'+C+'=([A-Za-z0-9-]{8,60})'))||[])[1];e=c||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(K,e)}catch(x){}}
   try{document.cookie=C+'='+e+'; max-age=31536000; path='+location.pathname.replace(/[^/]*$/,'')+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch(x){}
-  return e})();const APP_VERSION=215, EJER='Søren';
+  return e})();const APP_VERSION=216, EJER='Søren';
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null;try{localStorage.setItem(KEY+'-skadet-'+Date.now(),localStorage.getItem(KEY))}catch(x){}}
 if(!D||typeof D!=='object')D={};
 ['opskrifter','indkob','stdSlettet','gemteLister'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
@@ -1775,6 +1775,29 @@ function kodeTider(){try{return JSON.parse(localStorage.getItem(KEY+'-kodetider'
 function huskKodeTid(kode,hvad,t){const a=kodeTider();a[kode]=a[kode]||{};if(!a[kode][hvad])a[kode][hvad]=t||new Date().toISOString();try{localStorage.setItem(KEY+'-kodetider',JSON.stringify(a))}catch(e){}}
 function huskSendt(kode){const a=kodeTider();a[kode]=a[kode]||{};a[kode].sendt=new Date().toISOString();a[kode].gange=(a[kode].gange||0)+1;try{localStorage.setItem(KEY+'-kodetider',JSON.stringify(a))}catch(e){}}
 function tidTekst(t){if(!t)return '';const d=new Date(t);if(isNaN(d))return '';return d.toLocaleDateString('da-DK',{day:'numeric',month:'long',year:'numeric'})+' kl. '+d.toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'})}
+// Version 216: lav flere koder på én gang – ét navn pr. linje
+function flereKoder(){
+  if(!erEjer())return;
+  dlgin.innerHTML=`<h2>➕ Lav flere koder</h2>
+   <p style="font-size:18px">Skriv ét navn på hver linje. Hver person får sin egen kode.</p>
+   <textarea id="flerenavne" rows="7" style="width:100%;font-size:19px;padding:10px" placeholder="Anna&#10;Peter&#10;Mor"></textarea>
+   <button class="b" id="flereknap" style="width:100%;font-size:20px;padding:16px;margin-top:10px">Lav koderne</button>
+   <div id="flerestatus" style="font-size:17px;margin-top:8px"></div>
+   <button class="l" style="width:100%;margin-top:8px" onclick="visKoder()">‹ Tilbage til Koder</button>`;
+  if(!dlg.open)dlg.showModal();
+  document.getElementById('flereknap').onclick=async()=>{
+    const navne=[...new Set(String(document.getElementById('flerenavne').value||'').split(/\n|,/).map(x=>x.trim()).filter(Boolean))].slice(0,30);
+    const st=document.getElementById('flerestatus'),kn=document.getElementById('flereknap');
+    if(!navne.length){alert('Skriv mindst ét navn');return}
+    kn.disabled=true;let ok=0;const fejl=[];
+    for(const navn of navne){st.textContent='⏳ Laver kode til '+navn+' … ('+(ok+fejl.length+1)+' af '+navne.length+')';
+      try{const k=await rpc('ejer_ny_kode',{k:ejerKode(),nyt_navn:navn});if(!k)throw 0;huskKodeTid(k,'givet');try{await rpc('ejer_ret_kode',{k:ejerKode(),hvilken:k,nyt_navn:navn,er_aktiv:true})}catch(e){}ok++}
+      catch(e){fejl.push(navn)}}
+    toast(ok+' '+(ok===1?'kode':'koder')+' lavet ✔');
+    if(fejl.length)alert('Det lykkedes ikke for: '+fejl.join(', ')+'.\nTjek at du har internet, og prøv igen for dem.');
+    await visKoder();
+  };
+}
 // Version 208: enkel side til ejeren – kun personerne, der har fået appen, og deres koder
 let enkelKoder=false;
 async function visKoder(){
@@ -1788,7 +1811,8 @@ async function visKoder(){
 function tegnKoder(){
   const dato=t=>t?new Date(t).toLocaleDateString('da-DK',{day:'numeric',month:'short',year:'numeric'}):'';
   const top=`<h2>🔑 Koder og app-brugere</h2><p class="muted" style="margin-top:-6px">Kun du kan se denne side.</p>
-   <button class="b" style="width:100%;font-size:19px;padding:16px;margin:4px 0 10px" onclick="sendTilNy()">📲 Send appen til en ny person</button>`;
+   <button class="b" style="width:100%;font-size:19px;padding:16px;margin:4px 0 6px" onclick="sendTilNy()">📲 Send appen til en ny person</button>
+   <button class="l" style="width:100%;font-size:17px;padding:12px;margin:0 0 10px" onclick="flereKoder()">➕ Lav flere koder på én gang</button>`;
   const bund=`<button class="l" style="width:100%;margin-top:10px" onclick="visAndreBrugere()">✉️ Ret din hilsen og flere indstillinger</button>
    <button class="l" style="width:100%;margin-top:8px" onclick="dlg.close()">Luk</button>`;
   if(ejerListe===null){dlgin.innerHTML=top+`<p style="color:#c0392b;font-weight:700">Kan ikke hente listen lige nu. Tjek at du har internet, og prøv igen.</p><button class="b" style="width:100%" onclick="visKoder()">Prøv igen</button>`+bund;return}
@@ -1803,7 +1827,7 @@ function tegnKoder(){
      ${x.hvilke?`<div style="font-size:16px;margin-top:2px">📱 Låst til: ${esc(x.hvilke)}</div>`:''}
      ${x.afvist?`<div style="font-size:16px;margin-top:4px;color:#c0392b;font-weight:700">⚠️ Nogen har prøvet koden på en anden telefon ${x.afvist} ${x.afvist===1?'gang':'gange'}</div>`:''}
      ${!x.aktiv||x.enheder>=2?`<button class="b" style="width:100%;margin-top:8px" onclick="aabnKodeIgen('${k}')">🔓 Åbn koden igen</button>`:''}
-     <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:6px"><button class="b" style="flex:1" onclick="sendKode('${k}')">📤 Send igen</button><button class="l" style="flex:1" onclick="navnKode('${k}')">✏️ Navn</button><button class="l" style="flex:1" onclick="slaaKode('${k}',${!x.aktiv})">${x.aktiv?'⛔ Sluk':'✅ Tænd'}</button></div></div>`}).join('');
+     <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:6px"><button class="b" style="flex:1" onclick="sendKode('${k}')">📤 ${(kodeTider()[x.kode]||{}).sendt?'Send igen':'Send'}</button><button class="l" style="flex:1" onclick="navnKode('${k}')">✏️ Navn</button><button class="l" style="flex:1" onclick="slaaKode('${k}',${!x.aktiv})">${x.aktiv?'⛔ Sluk':'✅ Tænd'}</button></div></div>`}).join('');
   const mig=(ejerListe||[]).find(x=>x.ejer);const migKort=mig?`<div style="background:var(--acc2);border-radius:16px;padding:12px 14px;margin:14px 0 4px"><b style="font-size:18px">🔑 Din egen kode</b> <span class="muted" style="font-size:15px">(hold den for dig selv)</span><div style="font-size:24px;letter-spacing:3px;font-weight:800;margin-top:4px">${esc(mig.kode)}</div></div>`:'';
   dlgin.innerHTML=top+(tal?`<div style="font-size:17px;margin:4px 0 2px;line-height:1.6">Du har givet <b>${tal}</b> ${tal===1?'kode':'koder'}:<br>🟢 <b>${brugt}</b> har åbnet appen<br>🟠 <b>${venter}</b> venter (har ikke åbnet den endnu)${slukket?`<br>🔴 <b>${slukket}</b> er slukket`:''}</div>`+kort:'<p style="font-size:17px">Du har ikke sendt appen til nogen endnu. Tryk på den store knap ovenover.</p>')+migKort+bund;
 }
