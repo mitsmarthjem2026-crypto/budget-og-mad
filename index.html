@@ -350,7 +350,7 @@ body{padding-top:env(safe-area-inset-top)}
 const KEY='madapp-v1';const ENHED=(()=>{const C='madappenhed',K='madapp-v1-enhed';let e=null;try{e=localStorage.getItem(K)}catch(x){}
   if(!e){const c=(document.cookie.match(new RegExp('(?:^|; )'+C+'=([A-Za-z0-9-]{8,60})'))||[])[1];e=c||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(K,e)}catch(x){}}
   try{document.cookie=C+'='+e+'; max-age=31536000; path='+location.pathname.replace(/[^/]*$/,'')+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch(x){}
-  return e})();const APP_VERSION=220, EJER='Søren';
+  return e})();const APP_VERSION=221, EJER='Søren';
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null;try{localStorage.setItem(KEY+'-skadet-'+Date.now(),localStorage.getItem(KEY))}catch(x){}}
 if(!D||typeof D!=='object')D={};
 ['opskrifter','indkob','stdSlettet','gemteLister'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
@@ -1812,8 +1812,18 @@ function brugSamle(l,koder){
   return {mine,top,pers,ialt:top.reduce((a,x)=>a+x.tid,0)};
 }
 function brugListe(rk,maks){const nv=k=>typeof stedNavn==='function'?stedNavn(k):k;const mx=Math.max(1,...rk.map(x=>x.tid||x.gange));
-  return rk.slice(0,maks||99).map(x=>`<div style="margin:9px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:17px"><span>${esc(nv(x.sted))}</span><b style="white-space:nowrap">${tidFmt(x.tid)}</b></div><div style="height:12px;background:rgba(0,0,0,.07);border-radius:6px;overflow:hidden"><div style="height:100%;width:${Math.max(3,Math.round((x.tid||x.gange)*100/mx))}%;background:var(--acc,#2f7d4f);border-radius:6px"></div></div><div class="muted" style="font-size:15px">Åbnet ${x.gange} ${x.gange===1?'gang':'gange'}</div></div>`).join('')}
-async function hentBrug(){let l=null,koder=ejerListe||[];try{l=await rpc('ejer_brug_steder',{k:ejerKode()})}catch(e){l=null}if(!koder.length){try{koder=await rpc('ejer_koder',{k:ejerKode()})||[]}catch(e){}}return Array.isArray(l)?brugSamle(l,koder):null}
+  return rk.slice(0,maks||99).map(x=>`<div style="margin:9px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:17px"><span>${esc(nv(x.sted))}</span><b style="white-space:nowrap">${tidFmt(x.tid)}</b></div><div style="height:12px;background:rgba(0,0,0,.07);border-radius:6px;overflow:hidden"><div style="height:100%;width:${Math.max(3,Math.round((x.tid||x.gange)*100/mx))}%;background:var(--acc,#2f7d4f);border-radius:6px"></div></div>${x.gange!=null?`<div class="muted" style="font-size:15px">Åbnet ${x.gange} ${x.gange===1?'gang':'gange'}</div>`:''}</div>`).join('')}
+// Version 221: brug først de brugstal, appen allerede samler (ejer_brug – tid i hver del). Så skal der ikke sættes noget op i Supabase.
+async function hentBrug(){
+  let koder=ejerListe||[];if(!koder.length){try{koder=await rpc('ejer_koder',{k:ejerKode()})||[]}catch(e){}}
+  let r=null;try{r=await rpc('ejer_brug',{k:ejerKode()})}catch(e){r=null}
+  if(r&&typeof r==='object'&&!Array.isArray(r)){
+    const top=Object.entries(r.dele||{}).map(([k,m])=>({sted:k,tid:(+m||0)*60,gange:null})).filter(x=>x.tid>0&&x.sted!=='forside').sort((a,b)=>b.tid-a.tid);
+    const pers=(koder||[]).filter(x=>!x.ejer&&r.koder&&r.koder[x.kode]).map(x=>{const u=r.koder[x.kode];return {navn:x.navn||'Uden navn',tid:(+u.min7||0)*60,dage7:+u.dage7||0,st:u.top?[{sted:u.top,tid:0,gange:null}]:[]}}).sort((a,b)=>b.tid-a.tid);
+    return {kilde:'brug',mine:pers,top,pers,ialt:top.reduce((a,x)=>a+x.tid,0),idag:+r.idag||0,uge:+r.uge||0,maaned:+r.maaned||0};
+  }
+  let l=null;try{l=await rpc('ejer_brug_steder',{k:ejerKode()})}catch(e){l=null}
+  return Array.isArray(l)?brugSamle(l,koder):null}
 async function visBrugSamlet(){
   if(!erEjer())return;
   dlgin.innerHTML='<h2>📊 Det bruger folk appen til</h2><p class="muted">Henter tal…</p>';
@@ -1832,8 +1842,16 @@ async function visBrugSamlet(){
       <li>Kom tilbage hertil, og tryk <b>Prøv igen</b>.</li></ol>
      <button class="b" style="width:100%;font-size:18px;padding:14px" onclick="kopierBrugSql()">📋 Kopiér og åbn Supabase</button>
      <button class="l" style="width:100%;margin-top:8px" onclick="visBrugSamlet()">🔄 Prøv igen</button></div>`+tilbage;return}
-  if(!B.mine.length||!B.top.length){dlgin.innerHTML='<h2>📊 Det bruger folk appen til</h2>'+intro+'<p style="font-size:17px">Ingen tal endnu. De kommer, når folk bruger appen og har sagt ja til brugsstatistik.</p>'+tilbage;return}
+  if(!B.top.length){dlgin.innerHTML='<h2>📊 Det bruger folk appen til</h2>'+intro+'<p style="font-size:17px">Ingen tal endnu. De kommer, når folk bruger appen og har sagt ja til brugsstatistik.</p>'+tilbage;return}
   const nv=k=>typeof stedNavn==='function'?stedNavn(k):k;
+  if(B.kilde==='brug'){
+    const fl=(t,v)=>`<div style="flex:1;background:var(--card);border-radius:12px;padding:8px;text-align:center"><div style="font-size:24px;font-weight:800">${v}</div><div class="muted" style="font-size:14px">${t}</div></div>`;
+    dlgin.innerHTML='<h2>📊 Det bruger folk appen til</h2>'+intro+
+     `<div style="display:flex;gap:8px;margin:8px 0">${fl('brugere i dag',B.idag)}${fl('sidste 7 dage',B.uge)}${fl('sidste 30 dage',B.maaned)}</div>
+      <div style="background:var(--acc2);border-radius:14px;padding:12px 14px;margin:8px 0"><b style="font-size:18px">Tid i hver del · ${tidFmt(B.ialt)} i alt</b>${brugListe(B.top)}</div>
+      <h3 style="margin:16px 0 4px">Hver person (sidste 7 dage)</h3>`+
+     (B.pers.length?B.pers.map(p=>`<div style="background:var(--felt);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:17px"><b>${esc(p.navn)}</b><div style="font-size:16px;margin-top:2px">Brugt ${p.dage7} af 7 dage · ${tidFmt(p.tid)}${p.st.length?' · mest '+esc(nv(p.st[0].sted)):''}</div></div>`).join(''):'<p class="muted">Ingen tal for de sidste 7 dage.</p>')+tilbage;
+    return}
   dlgin.innerHTML='<h2>📊 Det bruger folk appen til</h2>'+intro+
     `<div style="background:var(--acc2);border-radius:14px;padding:12px 14px;margin:8px 0"><b style="font-size:18px">Alle sammen · ${B.mine.length} ${B.mine.length===1?'person':'personer'} · ${tidFmt(B.ialt)} i alt</b>${brugListe(B.top)}</div>
      <h3 style="margin:16px 0 4px">Hver person</h3>`+
