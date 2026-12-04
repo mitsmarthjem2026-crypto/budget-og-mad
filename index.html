@@ -350,7 +350,7 @@ body{padding-top:env(safe-area-inset-top)}
 const KEY='madapp-v1';const ENHED=(()=>{const C='madappenhed',K='madapp-v1-enhed';let e=null;try{e=localStorage.getItem(K)}catch(x){}
   if(!e){const c=(document.cookie.match(new RegExp('(?:^|; )'+C+'=([A-Za-z0-9-]{8,60})'))||[])[1];e=c||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(K,e)}catch(x){}}
   try{document.cookie=C+'='+e+'; max-age=31536000; path='+location.pathname.replace(/[^/]*$/,'')+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch(x){}
-  return e})();const APP_VERSION=207, EJER='Søren';
+  return e})();const APP_VERSION=208, EJER='Søren';
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null;try{localStorage.setItem(KEY+'-skadet-'+Date.now(),localStorage.getItem(KEY))}catch(x){}}
 if(!D||typeof D!=='object')D={};
 ['opskrifter','indkob','stdSlettet','gemteLister'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
@@ -791,7 +791,7 @@ SIDER.forside=function(){
   info.kalender=kalInfo();if(typeof motionInfo==='function')info.motion=motionInfo();if(typeof spilInfo==='function')info.spil=spilInfo();const h=nu.getHours(),hilsen=h<10?'Godmorgen':h<17?'Hej':'Godaften';
   return `<div class="fhero" style="background-image:url('${valgtFoto()}')"><div><div class="fh1">Budget og Mad</div></div></div>
   ${typeof styringForside==='function'?styringForside():''}
-  ${erEjer()&&!(typeof proevSom!=='undefined'&&proevSom)?'<button class="b" style="width:100%;font-size:19px;padding:16px;margin:0 0 6px" onclick="sendTilNy()">📲 Send appen til en ny person</button><button class="l" style="width:100%;font-size:17px;padding:10px;margin:0 0 10px" onclick="visAndreBrugere()">👥 Mine app-brugere</button>':''}
+  ${erEjer()&&!(typeof proevSom!=='undefined'&&proevSom)?'<button class="b" style="width:100%;font-size:19px;padding:16px;margin:0 0 6px" onclick="sendTilNy()">📲 Send appen til en ny person</button><button class="l" style="width:100%;font-size:17px;padding:10px;margin:0 0 10px" onclick="visKoder()">🔑 Koder og app-brugere</button>':''}
   <div class="tiles">${Object.entries(FOTO).filter(([k])=>KUN_DELE.includes(k)&&(typeof styringMaa!=='function'||styringMaa(k))).map(([k,f])=>`<button class="tile t-${k}" onclick="gaaTil('${k}')" style="background-image:url(${knapFoto(k)})"><span class="te">${f[1]}</span><span class="tskift" role="button" title="Skift billede" onclick="event.stopPropagation();vaelgKnapFoto('${k}')">🖼️</span><span class="tn">${f[2]}</span><span class="ti">${esc(info[k])}</span></button>`).join('')}</div>
 `;
 };
@@ -1599,6 +1599,7 @@ let ejerListe=[],ejerNy=null;
 function ejerKode(){const g=loginGemt();return g&&g.kode}
 async function visAndreBrugere(){
   if(!erEjer())return;
+  enkelKoder=false;
   dlgin.innerHTML=`<h2>👥 Til andre app-brugere</h2><p class="muted" style="margin-top:-6px">Kun du kan se denne side.</p><p class="muted">Henter listen…</p>`;
   if(!dlg.open)dlg.showModal();
   try{ejerListe=await rpc('ejer_koder',{k:ejerKode()})||[]}catch(e){ejerListe=null}
@@ -1606,6 +1607,7 @@ async function visAndreBrugere(){
   tegnAndreBrugere();
 }
 function tegnAndreBrugere(){
+  if(enkelKoder)return tegnKoder();
   const dato=t=>t?new Date(t).toLocaleDateString('da-DK',{day:'numeric',month:'short',year:'numeric'}):'';
   const liste=ejerListe===null?`<p style="color:#c0392b;font-weight:700">Kan ikke hente listen lige nu. Tjek at du har internet, og prøv igen.</p><button class="l" style="width:100%" onclick="visAndreBrugere()">Prøv igen</button>`:
    ejerListe.map(x=>`<div style="background:var(--felt);border-radius:14px;padding:12px;margin:8px 0;${x.aktiv?'':'opacity:.6'}">
@@ -1766,6 +1768,37 @@ function sendTilNy(trin){
     try{const k=await rpc('ejer_ny_kode',{k:ejerKode(),nyt_navn:navn});if(!k)throw 0;ejerNy={kode:k,navn};try{ejerListe=await rpc('ejer_koder',{k:ejerKode()})||[]}catch(e){}sendTilNy({kode:k,navn})}
     catch(e){kn.disabled=false;kn.textContent='Næste ➜';alert('Det virkede ikke. Tjek at du har internet, og prøv igen.')}};
   kn.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};
+}
+// Version 208: enkel side til ejeren – kun personerne, der har fået appen, og deres koder
+let enkelKoder=false;
+async function visKoder(){
+  if(!erEjer())return;
+  enkelKoder=true;
+  dlgin.innerHTML='<h2>🔑 Koder og app-brugere</h2><p class="muted">Henter listen…</p>';
+  if(!dlg.open)dlg.showModal();
+  try{ejerListe=await rpc('ejer_koder',{k:ejerKode()})||[]}catch(e){ejerListe=null}
+  tegnKoder();
+}
+function tegnKoder(){
+  const dato=t=>t?new Date(t).toLocaleDateString('da-DK',{day:'numeric',month:'short',year:'numeric'}):'';
+  const top=`<h2>🔑 Koder og app-brugere</h2><p class="muted" style="margin-top:-6px">Kun du kan se denne side.</p>
+   <button class="b" style="width:100%;font-size:19px;padding:16px;margin:4px 0 10px" onclick="sendTilNy()">📲 Send appen til en ny person</button>`;
+  const bund=`<button class="l" style="width:100%;margin-top:10px" onclick="visAndreBrugere()">✉️ Ret din hilsen og flere indstillinger</button>
+   <button class="l" style="width:100%;margin-top:8px" onclick="dlg.close()">Luk</button>`;
+  if(ejerListe===null){dlgin.innerHTML=top+`<p style="color:#c0392b;font-weight:700">Kan ikke hente listen lige nu. Tjek at du har internet, og prøv igen.</p><button class="b" style="width:100%" onclick="visKoder()">Prøv igen</button>`+bund;return}
+  const l=(ejerListe||[]).filter(x=>!x.ejer);
+  const tal=l.length,brugt=l.filter(x=>x.sidst_brugt).length;
+  const kort=l.map(x=>{const k=esc(x.kode);
+    const status=!x.aktiv?['Slukket','#c0392b']:x.sidst_brugt?['I gang','#1e8e4e']:['Venter','#b45309'];
+    return `<div style="background:var(--felt);border-radius:16px;padding:14px;margin:10px 0;${x.aktiv?'':'opacity:.7'}">
+     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:20px">${esc(x.navn||'Uden navn')}</b><span style="background:${status[1]};color:#fff;border-radius:20px;padding:3px 12px;font-weight:700;font-size:15px">${status[0]}</span></div>
+     <div style="font-size:16px;margin-top:6px">Kode: <b style="font-size:24px;letter-spacing:3px">${k}</b></div>
+     <div style="font-size:16px;margin-top:4px">${x.sidst_brugt?'✅ Har åbnet appen · sidst brugt '+dato(x.sidst_brugt):'⏳ Har ikke åbnet appen endnu'}</div>
+     ${x.hvilke?`<div style="font-size:16px;margin-top:2px">📱 Låst til: ${esc(x.hvilke)}</div>`:''}
+     ${x.afvist?`<div style="font-size:16px;margin-top:4px;color:#c0392b;font-weight:700">⚠️ Nogen har prøvet koden på en anden telefon ${x.afvist} ${x.afvist===1?'gang':'gange'}</div>`:''}
+     ${!x.aktiv||x.enheder>=2?`<button class="b" style="width:100%;margin-top:8px" onclick="aabnKodeIgen('${k}')">🔓 Åbn koden igen</button>`:''}
+     <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:6px"><button class="b" style="flex:1" onclick="sendKode('${k}')">📤 Send igen</button><button class="l" style="flex:1" onclick="navnKode('${k}')">✏️ Navn</button><button class="l" style="flex:1" onclick="slaaKode('${k}',${!x.aktiv})">${x.aktiv?'⛔ Sluk':'✅ Tænd'}</button></div></div>`}).join('');
+  dlgin.innerHTML=top+(tal?`<p style="font-size:17px;margin:4px 0"><b>${tal}</b> ${tal===1?'person har':'personer har'} fået appen · <b>${brugt}</b> er i gang</p>`+kort:'<p style="font-size:17px">Du har ikke sendt appen til nogen endnu. Tryk på den store knap ovenover.</p>')+bund;
 }
 async function frigivKode(kode){
   const x=(ejerListe||[]).find(y=>y.kode===kode);if(!x)return;
