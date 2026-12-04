@@ -350,7 +350,7 @@ body{padding-top:env(safe-area-inset-top)}
 const KEY='madapp-v1';const ENHED=(()=>{const C='madappenhed',K='madapp-v1-enhed';let e=null;try{e=localStorage.getItem(K)}catch(x){}
   if(!e){const c=(document.cookie.match(new RegExp('(?:^|; )'+C+'=([A-Za-z0-9-]{8,60})'))||[])[1];e=c||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(K,e)}catch(x){}}
   try{document.cookie=C+'='+e+'; max-age=31536000; path='+location.pathname.replace(/[^/]*$/,'')+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch(x){}
-  return e})();const APP_VERSION=205, EJER='Søren';
+  return e})();const APP_VERSION=206, EJER='Søren';
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null;try{localStorage.setItem(KEY+'-skadet-'+Date.now(),localStorage.getItem(KEY))}catch(x){}}
 if(!D||typeof D!=='object')D={};
 ['opskrifter','indkob','stdSlettet','gemteLister'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
@@ -1622,6 +1622,9 @@ function tegnAndreBrugere(){
    <input id="nynavn" placeholder="Personens navn" maxlength="60" style="width:100%;margin-top:8px">
    <button class="b" style="width:100%;margin-top:8px;font-size:17px;padding:12px" onclick="nyKode()">Lav kode</button>
    ${ejerNy?`<div style="margin-top:10px;background:var(--card);border-radius:12px;padding:10px;text-align:center"><div class="muted">Ny kode til ${esc(ejerNy.navn||'ny person')}</div><div style="font-size:26px;letter-spacing:4px;font-weight:800">${esc(ejerNy.kode)}</div><button class="b" style="width:100%;margin-top:6px" onclick="sendKode('${esc(ejerNy.kode)}')">📤 Send link og kode</button></div>`:''}</div>
+  <div style="background:var(--felt);border-radius:14px;padding:12px;margin:10px 0"><b>🔔 Besked, når en ny person åbner appen</b>
+   <p class="muted" style="margin:4px 0 6px;font-size:16px">Når en person har skrevet sin kode, får du en grøn besked øverst i appen.${'Notification' in window&&Notification.permission==='granted'?' Beskeder på telefonen er slået til ✔':''}</p>
+   ${'Notification' in window&&Notification.permission!=='granted'?'<button class="l" style="width:100%" onclick="slaaBeskedTil()">🔔 Få også besked på telefonen</button>':''}</div>
   <div style="background:var(--felt);border-radius:14px;padding:12px;margin:10px 0"><b>✉️ Din faste hilsen</b>
    <p class="muted" style="margin:4px 0 6px;font-size:16px">Den kommer øverst i beskeden til hver ny person. Skriv <b>[navn]</b>, så bliver personens navn sat ind. Link, kode og en vejledning på dansk og engelsk kommer med af sig selv.</p>
    <textarea id="fasthilsen" rows="4" maxlength="600" style="width:100%;font-size:17px">${esc(hentHilsen())}</textarea>
@@ -1711,6 +1714,35 @@ async function sendKode(kode){
   if(navigator.share){try{await navigator.share({title:'Budget og Mad',text:tekst});return}catch(e){if(e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(tekst);toast('Beskeden er kopieret – sæt den ind i en sms')}catch(e){prompt('Kopiér beskeden og send den:',tekst)}
 }
+// Version 206: ejeren får besked, når en ny person har åbnet appen med sin kode
+async function tjekAktiveringer(){
+  if(!erEjer()||navigator.onLine===false||(typeof proevSom!=='undefined'&&proevSom))return;
+  let l;try{l=await rpc('ejer_koder',{k:ejerKode()})}catch(e){return}
+  if(!Array.isArray(l))return;
+  const nk=KEY+'-aktiveret';let set=null;try{set=JSON.parse(localStorage.getItem(nk)||'null')}catch(e){}
+  const brugt=l.filter(x=>!x.ejer&&x.sidst_brugt).map(x=>x.kode);
+  if(!Array.isArray(set)){localStorage.setItem(nk,JSON.stringify(brugt));return} // første gang: husk hvem der allerede er i gang
+  const nye=l.filter(x=>!x.ejer&&x.sidst_brugt&&!set.includes(x.kode));
+  if(!nye.length)return;
+  localStorage.setItem(nk,JSON.stringify([...new Set(set.concat(brugt))]));
+  const navne=nye.map(x=>x.navn||'En ny person');
+  const tekst=navne.length===1?navne[0]+' har åbnet appen 🎉':navne.slice(0,-1).join(', ')+' og '+navne[navne.length-1]+' har åbnet appen 🎉';
+  try{if('Notification' in window&&Notification.permission==='granted'&&document.visibilityState!=='visible'){const r=window._swReg||(navigator.serviceWorker&&await navigator.serviceWorker.getRegistration());if(r&&r.showNotification)r.showNotification('Budget og Mad',{body:tekst,icon:'ikoner/ikon-192.png',tag:'aktiveret'});else new Notification('Budget og Mad',{body:tekst,icon:'ikoner/ikon-192.png'})}}catch(e){}
+  let b=document.getElementById('aktivbesked');if(b)b.remove();
+  b=document.createElement('div');b.id='aktivbesked';
+  b.style.cssText='position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:9999;background:#1e8e4e;color:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:18px';
+  b.innerHTML='<b>✅ '+esc(tekst)+'</b><div style="font-size:16px;margin-top:4px">Koden virker nu hos '+(navne.length===1?esc(navne[0]):'dem')+'.</div><div style="display:flex;gap:8px;margin-top:10px"><button style="flex:1;border:0;border-radius:12px;padding:10px;font-size:16px;font-weight:700;background:#fff;color:#1e8e4e">👥 Se listen</button><button style="flex:1;border:0;border-radius:12px;padding:10px;font-size:16px;background:rgba(255,255,255,.2);color:#fff">OK</button></div>';
+  const [se,ok]=b.querySelectorAll('button');se.onclick=()=>{b.remove();visAndreBrugere()};ok.onclick=()=>b.remove();
+  document.body.appendChild(b);
+}
+async function slaaBeskedTil(){
+  if(!('Notification' in window)){alert('Din telefon kan ikke vise beskeder fra appen. Du får stadig en grøn besked, når du åbner appen.');return}
+  try{const p=await Notification.requestPermission();toast(p==='granted'?'Beskeder er slået til 🔔':'Beskeder er ikke slået til')}catch(e){}
+  if(typeof tegnAndreBrugere==='function'&&dlg.open)tegnAndreBrugere();
+}
+setTimeout(tjekAktiveringer,5000);
+setInterval(tjekAktiveringer,3*60*1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(tjekAktiveringer,1500)});
 async function frigivKode(kode){
   const x=(ejerListe||[]).find(y=>y.kode===kode);if(!x)return;
   if(!confirm('Frigiv koden for '+(x.navn||kode)+'?\n\nSå kan koden bruges på en ny telefon eller PC. Brug det, hvis personen har fået ny telefon.'))return;
