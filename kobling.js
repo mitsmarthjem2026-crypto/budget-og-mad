@@ -1797,9 +1797,16 @@ TK_EGNE['fotos/termometer/grill-ledning.jpg'] = ['Corvair Owner', 'CC BY-SA 2.0'
     var tiles = [].slice.call(t.children).filter(function (x) { return x.offsetParent !== null });
     var raekker = Math.ceil(tiles.length / 2) || 1, gap = parseFloat(getComputedStyle(t).rowGap) || 12;
     var top = t.getBoundingClientRect().top + (window.scrollY || 0) - (window.scrollY || 0);
-    var plads = navTop - t.getBoundingClientRect().top - 10;
+    // Version 205: plads til knapper under felterne (fx »Til andre app-brugere« for ejeren), så de ikke gemmer sig
+    var efter = 0, el = t.nextElementSibling; while (el) { if (el.offsetParent !== null) { var cs = getComputedStyle(el); efter += el.offsetHeight + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0) } el = el.nextElementSibling }
+    var plads = navTop - t.getBoundingClientRect().top - 10 - efter;
     var hoejde = Math.max(84, Math.floor((plads - gap * (raekker - 1)) / raekker));
     tiles.forEach(function (x) { x.style.height = hoejde + 'px'; x.style.minHeight = '0' });
+    // Kan det hele stadig ikke være der, må man gerne rulle
+    var sidst = t; el = t.nextElementSibling; while (el) { if (el.offsetParent !== null) sidst = el; el = el.nextElementSibling }
+    var over = sidst.getBoundingClientRect().bottom - navTop + 2;
+    if (over > 0) { var h2 = Math.max(84, hoejde - Math.ceil(over / raekker)); tiles.forEach(function (x) { x.style.height = h2 + 'px' }) }
+    if (sidst.getBoundingClientRect().bottom > navTop + 2) document.documentElement.classList.remove('forside-fast');
     window.scrollTo(0, 0);
   }
   var st = document.createElement('style');
