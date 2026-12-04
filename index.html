@@ -350,7 +350,7 @@ body{padding-top:env(safe-area-inset-top)}
 const KEY='madapp-v1';const ENHED=(()=>{const C='madappenhed',K='madapp-v1-enhed';let e=null;try{e=localStorage.getItem(K)}catch(x){}
   if(!e){const c=(document.cookie.match(new RegExp('(?:^|; )'+C+'=([A-Za-z0-9-]{8,60})'))||[])[1];e=c||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(K,e)}catch(x){}}
   try{document.cookie=C+'='+e+'; max-age=31536000; path='+location.pathname.replace(/[^/]*$/,'')+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch(x){}
-  return e})();const APP_VERSION=225, EJER='Søren';
+  return e})();const APP_VERSION=226, EJER='Søren';
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null;try{localStorage.setItem(KEY+'-skadet-'+Date.now(),localStorage.getItem(KEY))}catch(x){}}
 if(!D||typeof D!=='object')D={};
 ['opskrifter','indkob','stdSlettet','gemteLister'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
@@ -1828,7 +1828,7 @@ async function visBrugSamlet(){
   if(!erEjer())return;
   dlgin.innerHTML='<h2>📊 Det bruger folk appen til</h2><p class="muted">Henter tal…</p>';
   if(!dlg.open)dlg.showModal();
-  fetch('supabase-brug-steder.sql',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{window._brugSql=t}).catch(()=>{});
+  hentSql();
   const B=await hentBrug();
   const tilbage='<button class="l" style="width:100%;margin-top:12px" onclick="visKoder()">‹ Tilbage til Koder</button>';
   const intro='<p class="muted" style="margin-top:-4px;font-size:16px">Kun du kan se dette: hvilke dele af appen folk bruger, og hvor lang tid – aldrig hvad de skriver, deres tal eller billeder. Kun folk, der har sagt ja til brugsstatistik. Sidste 30 dage.</p>';
@@ -1863,7 +1863,7 @@ async function visPerson(kode){
   const x=(ejerListe||[]).find(y=>y.kode===kode)||{},navn=x.navn||'Uden navn';
   const tilbage='<button class="l" style="width:100%;margin-top:12px" onclick="visBrugSamlet()">‹ Tilbage til oversigten</button>';
   dlgin.innerHTML=`<h2>👤 ${esc(navn)}</h2><p class="muted">Henter dagene…</p>`;if(!dlg.open)dlg.showModal();
-  fetch('supabase-brug-steder.sql',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{window._brugSql=t}).catch(()=>{});
+  hentSql();
   let l=null;try{l=await rpc('ejer_brug_dage',{k:ejerKode()})}catch(e){l=null}
   const nv=k=>typeof stedNavn==='function'?stedNavn(k):k;
   const top=`<h2>👤 ${esc(navn)}</h2><p class="muted" style="margin-top:-6px;font-size:16px">Kode ${esc(kode)} · kun hvilke dele og hvor længe – aldrig hvad personen skriver. Sidste 30 dage.</p>`;
@@ -1887,13 +1887,17 @@ async function visPerson(kode){
       <div style="font-size:16px;margin:2px 0 6px">${d.aabn?'Åbnet '+d.aabn+' '+(d.aabn===1?'gang':'gange')+' · ':''}${tidFmt(d.tid)}</div>
       ${d.dele.map(x=>`<div style="display:flex;justify-content:space-between;font-size:16px;margin:3px 0"><span>${esc(nv(x.sted))}</span><b>${x.tid?tidFmt(x.tid):''}${x.gange?` <span class="muted" style="font-weight:400">(${x.gange}×)</span>`:''}</b></div>`).join('')}</div>`).join('')+tilbage;
 }
+// Version 226: én samlet opsætning (beskeder + dag for dag). Hentes på forhånd, så kopieringen virker på iPhone.
+window._sqlTekst='';function hentSql(){if(window._sqlTekst)return;fetch('supabase-opsaetning.sql',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{window._sqlTekst=t}).catch(()=>{})}
 function kopierBrugSql(){
-  const t=window._brugSql;const url=LOGIN.url.replace('https://','https://supabase.com/dashboard/project/').replace('.supabase.co','')+'/sql/new';
-  if(!t){alert('Opsætningen er ikke hentet endnu. Vent et øjeblik, og tryk igen.');return}
+  const t=window._sqlTekst;const url=LOGIN.url.replace('https://','https://supabase.com/dashboard/project/').replace('.supabase.co','')+'/sql/new';
+  if(!t){hentSql();alert('Opsætningen er ikke hentet endnu. Vent et øjeblik, og tryk igen.');return}
   const aabn=()=>window.open(url,'_blank');
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>{toast('Opsætningen er kopieret 📋');aabn()}).catch(()=>{prompt('Kopiér teksten, og sæt den ind i Supabase:',t);aabn()});
   else{prompt('Kopiér teksten, og sæt den ind i Supabase:',t);aabn()}
 }
+setTimeout(()=>{try{if(erEjer())hentSql()}catch(e){}},4000);
+window.kopierBeskedSql=kopierBrugSql;window.kopierStederSql=kopierBrugSql;
 // Version 222: »Mine steder og logins« – kun for ejeren, kun på denne telefon.
 // Adgangskoder krypteres (AES-GCM, nøgle fra ejerens egen lås-kode via PBKDF2). Lås-koden gemmes aldrig – kun et krypteret »ok« til at tjekke den.
 const MS_KEY=KEY+'-minesteder';let msNoegle=null;
@@ -1978,17 +1982,15 @@ async function msGlemt(){
   const m=msHent();m.liste.forEach(x=>delete x.kode);delete m.salt;delete m.tjek;msNoegle=null;msGem(m);toast('Adgangskoderne er slettet. Vælg en ny lås-kode næste gang.');visMineSteder()}
 // Version 225: »Det mangler vi« – ejerens huskeliste over, hvad der virker, og hvad der mangler (skrevet 4.12.2026)
 const MANGLER=[
- {id:'besked-ind',t:'📥 Beskeder fra brugerne virker ikke',f:'Siden, hvor brugerne kan skrive til dig, er ikke slået til. Opsætningen til Supabase har aldrig ligget i appen, så den orange knap kan ikke kopiere noget. Den skal laves først og så sættes ind i Supabase én gang. OBS: Det er ikke det samme som den grønne besked, når en ny person åbner appen – den virker.'},
- {id:'dag-for-dag',t:'📅 »Dag for dag« for hver bruger skal slås til',f:'Opsætningen findes i appen. Den skal sættes ind i Supabase én gang fra computeren. Indtil da ser du kun 7-dages-tal.'},
+ {id:'supabase-run',t:'🖥️ Kør opsætningen i Supabase (én gang, fra computeren)',f:'Det slår to ting til på én gang: 📥 Beskeder fra brugerne og 📅 »Dag for dag« for hver bruger. Tryk på den orange knap under Koder → Beskeder, sæt ind i Supabase, og tryk Run. Indtil da kan brugerne ikke skrive til dig, og du ser kun 7-dages-tal. (Den grønne besked, når en ny person åbner appen, virker allerede.)'},
  {id:'lager',t:'🥫 Lager mangler i hovedappen',f:'Version 200 lovede Lager (foto af køleskab, stregkode, kvittering), men filen kom aldrig med.'},
  {id:'forside-tekst',t:'🔠 Tekst klippes af på forsiden',f:'Den øverste linje på »Motion og vægttab« og »Hvad skal vi have i dag?« bliver skåret af på telefonen.'},
- {id:'madfotos',t:'🍲 22 madfotos uden opskrift',f:'Fra pakken 441–480, fx svampetacos, vagtel, schwarzwälderkage og spinatvafler. Der skal skrives opskrifter, før billederne kan komme med.'},
  {id:'app4',t:'📱 Budget og Mad 4 mangler det nye',f:'Alt det nye under Koder fra 4. december ligger kun i hovedappen.'},
  {id:'soeg',t:'🔎 Søg og ryd op i koder',f:'Søgefelt, og slukkede koder samlet nederst.'},
  {id:'venter',t:'⏳ Liste over dem, der venter for længe',f:'Dem, der ikke har åbnet appen efter 3 dage, med en knap til at sende igen.'},
  {id:'note',t:'📝 Note på hver person',f:'Fx »min nabo«, så du husker, hvem det er.'},
  {id:'slet',t:'🗑️ Koder kan kun slukkes, ikke slettes',f:'Slukkede koder bliver på listen.'}];
-const VIRKER=['📲 Send appen til en ny person – med din hilsen, link, kode og vejledning på dansk og engelsk','✅ Grøn besked til dig, når en ny person åbner appen','🔑 Alle koder ét sted med navn, datoer, klokkeslæt og adgang','➕ Lav flere koder på én gang','📊 Hvad folk bruger appen til de sidste 7 dage','🗂️ Dine egne logins, låst med din lås-kode','💛 Venlig påmindelse til brugere om brugsstatistik'];
+const VIRKER=['📲 Send appen til en ny person – med din hilsen, link, kode og vejledning på dansk og engelsk','✅ Grøn besked til dig, når en ny person åbner appen','🔑 Alle koder ét sted med navn, datoer, klokkeslæt og adgang','➕ Lav flere koder på én gang','📊 Hvad folk bruger appen til de sidste 7 dage','🗂️ Dine egne logins, låst med din lås-kode','💛 Venlig påmindelse til brugere om brugsstatistik','🍲 22 nye opskrifter med egne fotos (fx svampetacos, vagtel og schwarzwälderkage)','📥 Alle beskeder ét sted under Koder, med knap til at give dem til Claude (når Supabase er sat op)'];
 function manglerData(){try{return JSON.parse(localStorage.getItem(KEY+'-mangler')||'{}')||{}}catch(e){return {}}}
 function manglerGem(m){try{localStorage.setItem(KEY+'-mangler',JSON.stringify(m))}catch(e){}}
 function manglerSaet(id,v){const m=manglerData();m.klar=m.klar||{};if(v)m.klar[id]=new Date().toISOString();else delete m.klar[id];manglerGem(m);visMangler()}
@@ -2011,6 +2013,43 @@ function visMangler(){
    <details style="background:var(--acc2);border-radius:14px;padding:12px;margin:14px 0 0"><summary style="font-weight:800;font-size:17px;cursor:pointer">✅ Det virker allerede</summary><ul style="margin:8px 0 0;padding-left:20px;font-size:16px;line-height:1.5">${VIRKER.map(v=>`<li>${esc(v)}</li>`).join('')}</ul></details>
    <button class="l" style="width:100%;margin-top:12px" onclick="visKoder()">‹ Tilbage til Koder</button>`;
   if(!dlg.open)dlg.showModal()}
+// Version 226: alle beskeder fra brugerne ét sted under Koder – og en knap til at give dem til Claude
+let bskListe=null;
+async function hentBeskeder(){try{const l=await rpc('ejer_beskeder',{k:ejerKode()});bskListe=Array.isArray(l)?l:null}catch(e){bskListe=null}return bskListe}
+function bskNavn(kode){const x=(ejerListe||[]).find(y=>y.kode===kode);return x?(x.navn||'Uden navn'):'Ukendt ('+kode+')'}
+function bskTid(d){const t=new Date(d);return t.toLocaleDateString('da-DK',{day:'numeric',month:'long',year:'numeric'})+' kl. '+t.toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'})}
+async function visBeskederSamlet(aaben){
+  if(!erEjer())return;hentSql();
+  dlgin.innerHTML='<h2>📥 Beskeder fra brugerne</h2><p class="muted">Henter …</p>';if(!dlg.open)dlg.showModal();
+  if(!(ejerListe&&ejerListe.length)){try{ejerListe=await rpc('ejer_koder',{k:ejerKode()})||[]}catch(e){}}
+  const l=await hentBeskeder();
+  const top='<h2>📥 Beskeder fra brugerne</h2><p class="muted" style="margin-top:-6px;font-size:16px">Kun du kan se dette. Hver bruger kan kun se sine egne beskeder.</p>';
+  const tilbage='<button class="l" style="width:100%;margin-top:12px" onclick="visKoder()">‹ Tilbage til Koder</button>';
+  if(!l){dlgin.innerHTML=top+`<div style="background:#fff7ed;border-radius:14px;padding:14px;font-size:17px;line-height:1.5"><b>Beskeder skal slås til én gang.</b>
+     <p style="margin:6px 0">Gør det fra din computer, når du er logget ind på Supabase. Det slår også »dag for dag« til.</p>
+     <ol style="padding-left:22px;margin:8px 0"><li>Tryk på den orange knap.</li><li>Hold fingeren (eller højreklik) i det tomme felt, og vælg <b>Indsæt</b>.</li><li>Tryk <b>Run</b>. Der står <b>Success</b>.</li></ol>
+     <button class="b" style="width:100%;font-size:18px;padding:14px" onclick="kopierBrugSql()">📋 Kopiér og åbn Supabase</button>
+     <button class="l" style="width:100%;margin-top:8px" onclick="visBeskederSamlet()">🔄 Prøv igen</button></div>`+tilbage;return}
+  const tr={};l.forEach(b=>{(tr[b.kode]=tr[b.kode]||[]).push(b)});
+  const koder=Object.keys(tr).sort((a,b)=>new Date(tr[b][tr[b].length-1].dato)-new Date(tr[a][tr[a].length-1].dato));
+  const nyeI=l.filter(b=>!b.fra_ejer&&!b.laest).length;
+  dlgin.innerHTML=top+(koder.length?`<button class="b" style="width:100%;font-size:18px;padding:14px;margin:4px 0 6px" onclick="kopierTilClaude()">📋 Kopiér beskederne til Claude</button>
+    <p class="muted" style="font-size:15px;margin:0 0 10px">Kopierer de sidste 30 dages beskeder fra brugerne med navn og dato. Sæt dem ind i en besked til Claude.</p>
+    <p style="font-size:17px;margin:4px 0">${nyeI?`<b>${nyeI}</b> ${nyeI===1?'ny besked':'nye beskeder'}`:'Ingen nye beskeder'}</p>`+
+    koder.map(k=>{const t=tr[k],nye=t.filter(b=>!b.fra_ejer&&!b.laest).length,sidste=t[t.length-1];
+      return `<details style="background:var(--felt);border-radius:14px;padding:10px 12px;margin:8px 0" ${aaben===k?'open':''} ontoggle="if(this.open&&${nye})rpc('ejer_laest',{k:ejerKode(),til:'${esc(k)}'}).catch(()=>{})"><summary style="cursor:pointer;font-size:17px"><b>👤 ${esc(bskNavn(k))}</b> ${nye?`<span style="background:#e8364f;color:#fff;border-radius:12px;padding:1px 9px;font-size:14px;font-weight:700">${nye} ny${nye>1?'e':''}</span>`:''}<div class="muted" style="font-size:15px">${esc(bskTid(sidste.dato))} · ${esc((sidste.tekst||'📷 billede').slice(0,50))}</div></summary>
+        <div class="bsktraad">${t.map(b=>`<div class="bsk ${b.fra_ejer?'egen':''}"><div>${esc(b.tekst||'').replace(/\n/g,'<br>')}</div>${(b.billeder||[]).map(x=>/^data:image\/jpeg;base64,/.test(x)?`<img src="${x}" alt="" onclick="window.open(this.src)">`:'').join('')}<span>${b.fra_ejer?'Dig':esc(bskNavn(k))} · ${esc(bskTid(b.dato))}</span></div>`).join('')}</div>
+        <textarea id="bsv_${esc(k)}" placeholder="Skriv et svar til ${esc(bskNavn(k))} …" spellcheck="true" lang="da" style="min-height:70px;width:100%;margin-top:8px"></textarea>
+        <button class="b" style="width:100%;margin-top:6px" onclick="bskSvar('${esc(k)}')">📤 Send svar</button></details>`}).join(''):'<p style="font-size:17px">Ingen har skrevet endnu. Brugerne skriver til dig under ⚙️ Indstillinger i deres app.</p>')+tilbage;
+}
+async function bskSvar(k){const el=document.getElementById('bsv_'+k),t=(el&&el.value||'').trim();if(!t)return;
+  try{if((await rpc('ejer_svar',{k:ejerKode(),til:k,tekst:t}))===true){toast('Svar sendt ✔');visBeskederSamlet(k)}else await appSpoerg('Svaret blev ikke sendt.')}catch(e){await appSpoerg('Svaret blev ikke sendt. Er du på nettet?')}}
+function kopierTilClaude(){
+  const l=(bskListe||[]).filter(b=>!b.fra_ejer&&new Date(b.dato)>Date.now()-30*864e5).sort((a,b)=>new Date(a.dato)-new Date(b.dato));
+  if(!l.length){appSpoerg('Der er ingen beskeder fra de sidste 30 dage.');return}
+  const tekst='Beskeder fra brugerne af Budget og Mad (de sidste 30 dage):\n\n'+l.map(b=>`— ${bskNavn(b.kode)}, ${bskTid(b.dato)}${(b.billeder||[]).length?' ('+b.billeder.length+' billede'+(b.billeder.length>1?'r':'')+')':''}:\n${(b.tekst||'').trim()}`).join('\n\n')+'\n\nHvad skal vi rette eller lave ud fra dem?';
+  const ok=()=>toast('Kopieret 📋 – sæt det ind i en besked til Claude');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tekst).then(ok).catch(()=>prompt('Kopiér teksten, og sæt den ind hos Claude:',tekst));else prompt('Kopiér teksten, og sæt den ind hos Claude:',tekst)}
 // Version 208: enkel side til ejeren – kun personerne, der har fået appen, og deres koder
 let enkelKoder=false;
 async function visKoder(){
@@ -2021,6 +2060,7 @@ async function visKoder(){
   try{ejerListe=await rpc('ejer_koder',{k:ejerKode()})||[]}catch(e){ejerListe=null}
   tegnKoder();
   try{window._brugKort=await hentBrug()}catch(e){window._brugKort=null}
+  await hentBeskeder();
   if(enkelKoder&&dlg.open&&/Koder og app-brugere/.test((document.querySelector('#dlgin h2')||{}).textContent||''))tegnKoder();
 }
 function tegnKoder(){
@@ -2048,7 +2088,9 @@ function tegnKoder(){
   const mig=(ejerListe||[]).find(x=>x.ejer);const migKort=mig?`<div style="background:var(--acc2);border-radius:16px;padding:12px 14px;margin:14px 0 4px"><b style="font-size:18px">🔑 Din egen kode</b> <span class="muted" style="font-size:15px">(hold den for dig selv)</span><div style="font-size:24px;letter-spacing:3px;font-weight:800;margin-top:4px">${esc(mig.kode)}</div></div>`:'';
   const B=window._brugKort;const brugKort=B===undefined?'':!B?`<button class="l" style="width:100%;font-size:17px;padding:12px;margin:0 0 10px" onclick="visBrugSamlet()">📊 Se hvad folk bruger appen til (skal slås til én gang)</button>`:
    `<div onclick="visBrugSamlet()" style="cursor:pointer;background:var(--acc2);border-radius:16px;padding:12px 14px;margin:0 0 12px"><b style="font-size:18px">📊 Det bruger de appen mest til</b>${B.top.length?brugListe(B.top,4)+`<div style="font-size:16px;font-weight:700;margin-top:4px">Tryk for alt og hver person ›</div>`:'<p style="margin:6px 0 0;font-size:16px">Ingen tal endnu. De kommer, når folk bruger appen.</p>'}</div>`;
-  dlgin.innerHTML=top+brugKort+(tal?`<div style="font-size:17px;margin:4px 0 2px;line-height:1.6">Du har givet <b>${tal}</b> ${tal===1?'kode':'koder'}:<br>🟢 <b>${brugt}</b> har åbnet appen<br>🟠 <b>${venter}</b> venter (har ikke åbnet den endnu)${slukket?`<br>🔴 <b>${slukket}</b> er slukket`:''}</div>`+kort:'<p style="font-size:17px">Du har ikke sendt appen til nogen endnu. Tryk på den store knap ovenover.</p>')+migKort+bund;
+  const nyeB=Array.isArray(bskListe)?bskListe.filter(b=>!b.fra_ejer&&!b.laest).length:0;
+  const bskKnap=`<button class="l" style="width:100%;font-size:17px;padding:12px;margin:0 0 10px;${nyeB?'border:2px solid #e8364f':''}" onclick="visBeskederSamlet()">📥 Beskeder fra brugerne${nyeB?` <b style="color:#e8364f">(${nyeB} nye)</b>`:''}</button>`;
+  dlgin.innerHTML=top+bskKnap+brugKort+(tal?`<div style="font-size:17px;margin:4px 0 2px;line-height:1.6">Du har givet <b>${tal}</b> ${tal===1?'kode':'koder'}:<br>🟢 <b>${brugt}</b> har åbnet appen<br>🟠 <b>${venter}</b> venter (har ikke åbnet den endnu)${slukket?`<br>🔴 <b>${slukket}</b> er slukket`:''}</div>`+kort:'<p style="font-size:17px">Du har ikke sendt appen til nogen endnu. Tryk på den store knap ovenover.</p>')+migKort+bund;
 }
 // Version 220: egne spørge-bokse i stedet for telefonens (de kunne hænge på iPhone, når appen ligger på hjemmeskærmen)
 function appBoks(tekst,medFelt,start,skjult){return new Promise(res=>{
