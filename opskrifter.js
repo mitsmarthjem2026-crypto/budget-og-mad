@@ -5881,3 +5881,40 @@ window.FOTO_TEGNING = window.FOTO_TEGNING || {};
   });
   window._gruppeFoto = n;
 })();
+
+// ===== Madfotos 441–480 fra ejeren (4.12.2026): eget foto til retter, der før havde tegning eller et foto delt med mange =====
+(function () {
+  if (typeof STD_OPSKRIFTER !== 'object') return;
+  var FT = (typeof FOTO_TEGNING === 'object') ? FOTO_TEGNING : {};
+  var M = [
+    [/^Tærte med kylling,/, 'kyllingetaerte-butterdej'],
+    [/^Saltet oksebryst/, 'oksebryst-loegsovs'],
+    [/^Havregrød med (revet )?æble/, 'havregroed-aeble'],
+    [/^Placki/, 'roestikartofler-spejlaeg'],
+    [/^Bønnechili/, 'boennechili-soed-kartoffel'],
+    [/^Stegt rødspætte med persille/, 'citrontunge-persillekartofler'],
+    [/^Pasta med laks.* i flødesovs/, 'pasta-roeget-laks'],
+    [/^Banankage af overmodne bananer/, 'bananbroed-valnoedder'],
+    [/^Bagte ananas/, 'karamelliseret-ananas'],
+    [/^Kylling i mangokarry/, 'kylling-madras'],
+    [/^Empanadas/, 'okseempanadas'],
+    [/^Crostini med ricotta og honning/, 'ricottatoast-brombaer'],
+    [/^Fyldte søde kartofler/, 'soed-kartoffel-linser'],
+    [/^Fiskeboller i karry/, 'fiskeboller-karry'],
+    [/^Ovnlaks med broccoli/, 'appelsinglaseret-laks'],
+    [/^Hindbærtrifli/, 'hindbaertrifli'],
+    [/^(Klæbris med mango|Mango med klæbris)/, 'kokosrisbudding-mango'],
+    [/^Småkager med citron/, 'citronsmaakager']
+  ];
+  var antal = {};
+  STD_OPSKRIFTER.forEach(function (o) { if (o.foto) antal[o.foto] = (antal[o.foto] || 0) + 1 });
+  var n = 0;
+  STD_OPSKRIFTER.forEach(function (o) {
+    var navn = String(o.navn);
+    if (!(FT[o.id] || !o.foto || antal[o.foto] > 3)) return;
+    for (var i = 0; i < M.length; i++) if (M[i][0].test(navn)) {
+      o.foto = 'fotos/grupper/' + M[i][1] + '.jpg'; delete FT[o.id]; o.gruppefoto = 1; n++; break;
+    }
+  });
+  window._madfotos441 = n;
+})();
