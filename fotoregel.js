@@ -10,7 +10,7 @@
   const antal = {}; STD_OPSKRIFTER.forEach(o => { if (erFil(o.foto)) antal[o.foto] = (antal[o.foto] || 0) + 1 });
   const LG = typeof FOTO_LIGNENDE === 'object' ? FOTO_LIGNENDE : {};
   // Et delt billede får lov at blive på ÉN ret: den, billedet faktisk er af (filnavnet passer til retten). Alle andre har lånt det.
-  const norm = x => String(x || '').toLowerCase().replace(/æ|ae/g, 'a').replace(/ø|oe/g, 'o').replace(/å|aa/g, 'a').replace(/[^a-z0-9]+/g, ' ').replace(/(i|med|og|en|et|pa|paa|til)/g, ' ').replace(/ /g, '');
+  const norm = x => String(x || '').toLowerCase().replace(/æ|ae/g, 'a').replace(/ø|oe/g, 'o').replace(/å|aa/g, 'a').replace(/[^a-z0-9]+/g, ' ').replace(/\b(i|med|og|en|et|pa|paa|til)\b/g, ' ').replace(/ /g, '');
   const PRE = /^(std|k|b|f|s|w|d|bg|p|so|sm|u|n24|s55)-/;
   const base = f => f.split('/').pop().replace(/\.[a-z]+$/i, '').replace(PRE, '');
   const EJER_AF = {};
