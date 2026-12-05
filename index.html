@@ -350,7 +350,7 @@ body{padding-top:env(safe-area-inset-top)}
 const KEY='madapp-v1';const ENHED=(()=>{const C='madappenhed',K='madapp-v1-enhed';let e=null;try{e=localStorage.getItem(K)}catch(x){}
   if(!e){const c=(document.cookie.match(new RegExp('(?:^|; )'+C+'=([A-Za-z0-9-]{8,60})'))||[])[1];e=c||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(K,e)}catch(x){}}
   try{document.cookie=C+'='+e+'; max-age=31536000; path='+location.pathname.replace(/[^/]*$/,'')+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch(x){}
-  return e})();const APP_VERSION=237, EJER='Søren';
+  return e})();const APP_VERSION=238, EJER='Søren';
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null;try{localStorage.setItem(KEY+'-skadet-'+Date.now(),localStorage.getItem(KEY))}catch(x){}}
 if(!D||typeof D!=='object')D={};
 ['opskrifter','indkob','stdSlettet','gemteLister'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
@@ -1546,7 +1546,25 @@ function loginFejl(e){const m=String(e&&e.message||'');
   return navigator.onLine===false?'Du har ikke internet. Prøv igen, når du har net.':'Kan ikke tjekke koden lige nu. Prøv igen om lidt.'}
 function erEjer(){try{const g=LOGIN_TIL&&loginGemt();return !!(g&&g.ejer===true)}catch(e){return false}}
 async function opdaterEjer(){const g=loginGemt();if(!g||!g.kode)return;let e=false;try{e=(await rpc('ejer_tjek',{k:g.kode}))===true}catch(x){return}
-  if(e!==(g.ejer===true)){g.ejer=e;localStorage.setItem(KEY+'-login',JSON.stringify(g));if(side==='forside')vis()}}
+  // version 238: Mit Køkken er kun til ejeren. En kode, der én gang er godkendt som ejer, bliver aldrig nedgraderet eller spærret her.
+  if(e&&g.ejer!==true){g.ejer=true;localStorage.setItem(KEY+'-login',JSON.stringify(g));try{localStorage.setItem(KEY+'-ejer-reserve',JSON.stringify(g))}catch(x){}if(side==='forside')vis();return}
+  if(!e&&g.ejer===true){visLogin('Har du lavet en ny ejerkode? Skriv den nye kode her.');return}
+  if(!e)visSpaerret()}
+// Version 238: andre end ejeren får en venlig besked og hjælp til at flytte deres ting til Mad 4. Intet slettes.
+function visSpaerret(){
+  LAAST=true;if(dlg.open)dlg.close();
+  let d=document.getElementById('spaerret');
+  if(!d){d=document.createElement('dialog');d.id='spaerret';d.addEventListener('cancel',e=>e.preventDefault());document.body.appendChild(d)}
+  const harData=!!(D&&((D.opskrifter||[]).some(o=>!erStd(o.id))||(D.indkob||[]).length||Object.keys(D.madplan||{}).length||(D.budget&&((D.budget.udgifter||[]).length||(D.budget.ind||[]).length||D.budget.raaderum))||(D.kalender||[]).length||(D.kontakter||[]).length||(D.lager||[]).length));
+  d.innerHTML=`<div class="in" style="text-align:center;max-width:420px">
+   <div style="font-size:54px">👋</div><h2 style="margin:6px 0">Din app hedder Mad 4</h2>
+   <p style="font-size:17px;line-height:1.5">Du har fået et forkert link – undskyld. Denne app er ${esc(EJER)}s egen. Din app er <b>Mad 4</b>, og din kode virker dér.</p>
+   ${harData?`<div style="text-align:left;background:var(--felt);border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.5;margin:10px 0"><b>Tag dine ting med:</b><ol style="padding-left:22px;margin:6px 0"><li>Tryk <b>💾 Gem kopi</b> herunder.</li><li>Tryk <b>➡️ Åbn Mad 4</b>, og skriv din kode.</li><li>I Mad 4: gå til ⚙️ Indstillinger, og tryk <b>Hent kopi</b>. Vælg filen.</li></ol></div>
+   <button class="b" style="width:100%;font-size:18px;padding:14px;margin-bottom:8px" onclick="eksport()">💾 Gem kopi af mine ting</button>`:''}
+   <a class="b" href="${APP_LINK}" style="display:block;width:100%;box-sizing:border-box;font-size:18px;font-weight:800;padding:14px;text-decoration:none;color:#fff;text-align:center;background:linear-gradient(135deg,#16a34a,#0d9488);border-radius:14px">➡️ Åbn Mad 4</a>
+   <p class="muted" style="font-size:13px;margin-top:10px">Dine ting her bliver ikke slettet. Spørg ${esc(EJER)}, hvis du har brug for hjælp.</p></div>`;
+  if(!d.open)d.showModal();
+}
 function visLogin(besked){
   LAAST=true;
   let d=document.getElementById('logind');
@@ -1583,10 +1601,11 @@ async function logInd(){
   }catch(e){b.textContent=loginFejl(e)}
   knap.disabled=false;knap.textContent='Åbn appen';
 }
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if(LOGIN_TIL){
   const g=loginGemt();
   if(!g||!g.kode)visLogin();
-  else if(navigator.onLine!==false)tjekKode(g.kode).then(ok=>{if(ok)opdaterEjer();if(!ok){localStorage.removeItem(KEY+'-login');if(dlg.open)dlg.close();visLogin('Din kode er lukket. Kontakt '+EJER+', hvis du skal bruge appen igen. Er du '+EJER+'? Så skriv din egen ejerkode.')}}).catch(e=>{if(String(e&&e.message).includes('anden telefon')){localStorage.removeItem(KEY+'-login');if(dlg.open)dlg.close();visLogin(loginFejl(e))}});
+  else if(navigator.onLine!==false)tjekKode(g.kode).then(ok=>{if(ok)opdaterEjer();if(!ok&&g.ejer===true){if(dlg.open)dlg.close();visLogin('Har du lavet en ny ejerkode? Skriv den nye kode her.');return}if(!ok){localStorage.removeItem(KEY+'-login');if(dlg.open)dlg.close();visLogin('Din kode er lukket. Kontakt '+EJER+', hvis du skal bruge appen igen. Er du '+EJER+'? Så skriv din egen ejerkode.')}}).catch(e=>{if(String(e&&e.message).includes('anden telefon')){localStorage.removeItem(KEY+'-login');if(dlg.open)dlg.close();visLogin(loginFejl(e))}});
 }
 
 
