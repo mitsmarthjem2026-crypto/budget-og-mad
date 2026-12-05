@@ -1,8 +1,8 @@
 {
- "version": 244,
- "nyt": "🛡️ Sikkerhedsrettelse: beskeder med flere linjer fra ukendte afsendere bliver nu altid spærret.",
+ "version": 245,
+ "nyt": "🔕 Appen forstyrrer ikke om natten (kl. 18–08), og du bestemmer selv, om du vil have besked om opdateringer. 🖼️ Opskrifter viser kun billeder af præcis den ret – lånte billeder er fjernet.",
  "tjek": {
-  "index.html": "c445e6febf4cfbd02af4059db60dca778b3440f12ef84e15a5451c1bf6d2533f",
+  "index.html": "50cb0b30d686ad981cf101ea95fee4211888cc0bd901f45f3a4bea0dd0f9aeea",
   "rejse-app.html": "88634f86e5f5d7d81a16884ac4baeeb4f672a3dec133e2e6aff2bb75bf343327",
   "qr-kode.js": "85cb4fb60ad49d03ce6090eb39497582441c903c003c66c01aad1eb849000be4",
   "opskrifter.js": "1a68422655bd98f7f1590794ad4751d2f6cdcb7123abd8aca446f9d2e2f2f6b7",
@@ -28,6 +28,8 @@
   "sikkerhed.js": "a5ae11e8b13ad4264ca23932beeb10e842a980fc9aed4a4fbe25843bc0d65937",
   "offline.js": "b0ba1732d47cd577755a76881a82c6a4dc5333a950afd10d6182ac7cac60b002",
   "backup.js": "10655484292b388345c400b4f4b8375307071e24d5bdf118868abf2e103f0a17",
+  "stille.js": "8ba2496e1e155afeaa944c11247559ea8beec87d7911b465a9c3b7f2b7552e23",
+  "fotoregel.js": "d13b41f997ac9e289f967836cfc81ed032f42a4b603457359d57567efe143576",
   "bank-tegninger.js": "1f990aff2660de867d9167ccbc32f67a0a7a7f867ed7494cea6ef35f73e190e0",
   "bank-hjaelp.js": "7e774e5322c40204d20db1b9ab58a643e7cfd2f06728b656ed7c29c268a23cad",
   "bank-vejledning.html": "6afcde67d4eb431d52399b2b1b5c9ef5b74f49601c91166453e04d24c1426f37",
