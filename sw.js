@@ -1,7 +1,7 @@
 // Budget og Mad – gemmer appen på telefonen, så den virker uden internet.
 // Sikre opdateringer: en ny version bliver først brugt, når brugeren selv trykker »Opdater«.
 // Har den nye version fejl, bliver den ikke taget i brug, og appen kører videre på den gamle.
-const VERSION = 240;
+const VERSION = 241;
 const CACHE = 'bom-v' + VERSION;
 const META = 'bom-meta';
 // Version 10: kun selve appen hentes ved en opdatering (lille og hurtig). Billeder hentes, når de vises, og gemmes i FOTOCACHE.
@@ -35,8 +35,21 @@ self.addEventListener('install', e => {
       scripts.forEach(s => new Function(s));
       const v = await (await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })).json(); // altid den nyeste (GitHub kan gemme den gamle i op til 10 min)
       if (!(v.version >= VERSION)) throw new Error('version.json passer ikke');
+      // Sikkerhedstjek af opdateringen (SHA-256): hver fil skal passe med listen i version.json, ellers bruges den IKKE.
+      if (!v.tjek || typeof v.tjek !== 'object') throw new Error('Opdateringen mangler sin tjek-liste (SHA-256).');
+      for (const [sti, sum] of Object.entries(v.tjek)) {
+        const r = await c.match('./' + sti); if (!r) throw new Error('Filen ' + sti + ' mangler i opdateringen.');
+        const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', await r.clone().arrayBuffer()))].map(x => x.toString(16).padStart(2, '0')).join('');
+        if (h !== sum) throw new Error('Filen ' + sti + ' passer ikke med tjek-listen.');
+      }
     } catch (fejl) {
       await caches.delete(CACHE);
+      // Sig det til appen – men først hvis fejlen har varet over 20 min (GitHub kan være lidt om at sende alle nye filer ud)
+      try {
+        const m = await caches.open(META), k = 'tjekfejl-' + VERSION, f = await m.match(k); let foerst = f ? +(await f.text()) : 0;
+        if (!foerst) { foerst = Date.now(); await m.put(k, new Response(String(foerst))) }
+        if (Date.now() - foerst > 20 * 60000) (await self.clients.matchAll({includeUncontrolled: true})).forEach(cl => cl.postMessage({type: 'opdatering-spaerret', grund: String(fejl && fejl.message || fejl)}));
+      } catch (x) {}
       throw fejl; // installationen stoppes – den gamle version bliver
     }
     // Første gang (ingen gammel version) må den gerne starte med det samme
