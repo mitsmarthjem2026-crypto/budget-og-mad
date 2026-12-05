@@ -350,7 +350,7 @@ body{padding-top:env(safe-area-inset-top)}
 const KEY='madapp-v1';const ENHED=(()=>{const C='madappenhed',K='madapp-v1-enhed';let e=null;try{e=localStorage.getItem(K)}catch(x){}
   if(!e){const c=(document.cookie.match(new RegExp('(?:^|; )'+C+'=([A-Za-z0-9-]{8,60})'))||[])[1];e=c||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(K,e)}catch(x){}}
   try{document.cookie=C+'='+e+'; max-age=31536000; path='+location.pathname.replace(/[^/]*$/,'')+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch(x){}
-  return e})();const APP_VERSION=235, EJER='Søren';
+  return e})();const APP_VERSION=236, EJER='Søren';
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null;try{localStorage.setItem(KEY+'-skadet-'+Date.now(),localStorage.getItem(KEY))}catch(x){}}
 if(!D||typeof D!=='object')D={};
 ['opskrifter','indkob','stdSlettet','gemteLister'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});

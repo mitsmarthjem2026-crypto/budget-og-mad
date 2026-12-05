@@ -1,4 +1,4 @@
-// Budget og Mad – Kontakter plus (version 235, 5. dec. 2026)
+// Budget og Mad – Kontakter plus (version 235–236, 5. dec. 2026)
 // • Bryllupsdag og andre mærkedage pr. person – vises i kalenderen hvert år med antal år.
 // • Import af egne kontakter: vCard (.vcf, fx fra iPhone) og CSV fra Google Kontakter – med vejledning.
 // • »Mig«-kort øverst i Kontakter (egne mailadresser m.m.) – gemmes for sig ('madapp-v1-mig'), kun på denne enhed.
@@ -179,20 +179,29 @@
   const orgKS = kontaktSide;
   kontaktSide = function () { return migKort() + orgKS.apply(this, arguments).replace(/(<button class="b" onclick="retKontakt\(\)">➕ Ny kontakt<\/button><\/div><\/div>)/, '$1<div class="card"><button class="l" style="width:100%" onclick="kImporter()">📥 Hent dine kontakter ind (iPhone eller Google)</button></div>') };
 
-  // ---------- 🔒 Mine private noter (krypteret) ----------
-  let noter = null, noeg = null, salt = null, laasTimer = null, fejl = 0;
+  // ---------- 🔒 Mine private noter (krypteret) – version 236: også person-kort ----------
+  // Indhold: {noter:[{id,titel,tekst}], personer:[{id,navn,str:{…},oensker,huske:[{t,ok}],dage:[{navn,dato}]}]}
+  // Til kalenderen gemmes kun »navn + dato« ukrypteret ('madapp-v1-boks-dage'), så den kan vise »🔒 Mærkedag – navn«
+  // uden at noterne er låst op. Selve detaljerne (fx »første date«) står kun i det krypterede.
+  let boks = null, noeg = null, salt = null, laasTimer = null, fejl = 0, fane = 'noter', aabenPers = null, fortrydBoks = null;
+  const DAGEKEY = BOKS + '-dage';
   const b64 = a => btoa(String.fromCharCode(...new Uint8Array(a))), ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   async function afled(pin, s) { const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({name: 'PBKDF2', salt: s, iterations: 310000, hash: 'SHA-256'}, km, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']) }
-  async function laasGem() { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, noeg, new TextEncoder().encode(JSON.stringify(noter))); localStorage.setItem(BOKS, JSON.stringify({v: 1, salt: b64(salt), iv: b64(iv), data: b64(ct)})) }
-  function laas() { noter = null; noeg = null; clearTimeout(laasTimer); if (dlg.open && dlgin.querySelector('#boksvis')) { dlg.close() } }
+  async function laasGem() {
+    const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, noeg, new TextEncoder().encode(JSON.stringify(boks)));
+    localStorage.setItem(BOKS, JSON.stringify({v: 2, salt: b64(salt), iv: b64(iv), data: b64(ct)}));
+    localStorage.setItem(DAGEKEY, JSON.stringify(boks.personer.flatMap(p => (p.dage || []).filter(d => /^\d{4}-\d\d-\d\d$/.test(d.dato || '')).map(d => ({navn: p.navn || 'Person', dato: d.dato})))));
+  }
+  function laas() { boks = null; noeg = null; aabenPers = null; clearTimeout(laasTimer); if (dlg.open && dlgin.querySelector('#boksvis')) dlg.close() }
   const aktiv = () => { clearTimeout(laasTimer); laasTimer = setTimeout(() => { laas(); toast('🔒 Dine private noter er låst igen') }, 120000) };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') laas() });
+  const ny = () => ({noter: [{id: id(), titel: 'Koder', tekst: ''}], personer: []});
   window.boksAaben = function () {
     const har = !!localStorage.getItem(BOKS);
     if (!(window.crypto && crypto.subtle)) { alert('Din browser kan ikke låse noter. Åbn appen fra nettet (https).'); return }
     dlgin.innerHTML = `<h2>🔒 Mine private noter</h2>
      ${har ? `<p class="muted" style="margin-top:-6px">Skriv din PIN for at åbne.</p><input id="bpin" type="password" autocomplete="off" style="width:100%;font-size:22px;text-align:center" placeholder="Din PIN" onkeydown="if(event.key==='Enter')boksLaasOp()"><p id="bfejl" style="color:var(--warn);font-weight:700;min-height:20px;margin:6px 0"></p><button class="b" style="width:100%;font-size:18px" onclick="boksLaasOp()">Åbn</button>`
-      : `<p style="margin-top:-6px">Her kan du skrive ting, som kun du må se. Noterne bliver <b>låst med en PIN</b> og gemt <b>krypteret</b> på denne enhed. De sendes aldrig nogen steder hen og kommer ikke med i »Gem kopi«.</p>
+      : `<p style="margin-top:-6px">Her kan du skrive ting, som kun du må se – noter, koder og kort om personer (fx tøjstørrelser og gaveidéer). Det bliver <b>låst med en PIN</b> og gemt <b>krypteret</b> på denne enhed. Det sendes aldrig nogen steder hen og kommer ikke med i »Gem kopi«.</p>
        <div style="background:#fff7ed;border-radius:12px;padding:10px 12px;font-size:15px;margin:8px 0">⚠️ <b>Glemmer du PIN'en, kan noterne ikke hentes igen</b> – heller ikke af os. Rigtige adgangskoder er stadig bedst gemt i Google Adgangskodeadministrator eller iPhones Adgangskoder. Skriv kun det nødvendige om andre mennesker.</div>
        <label>Vælg en PIN (mindst 6 tegn – ikke din app-kode)</label><input id="bpin1" type="password" autocomplete="new-password" style="width:100%;font-size:20px">
        <label>Skriv den igen</label><input id="bpin2" type="password" autocomplete="new-password" style="width:100%;font-size:20px"><p id="bfejl" style="color:var(--warn);font-weight:700;min-height:20px;margin:6px 0"></p>
@@ -204,25 +213,72 @@
   window.boksOpret = async function () {
     const a = document.getElementById('bpin1').value, b = document.getElementById('bpin2').value, f = document.getElementById('bfejl');
     if (a.length < 6) { f.textContent = 'PIN skal være mindst 6 tegn.'; return } if (a !== b) { f.textContent = 'De to PIN-koder er ikke ens.'; return }
-    salt = crypto.getRandomValues(new Uint8Array(16)); noeg = await afled(a, salt); noter = [{id: id(), titel: 'Koder', tekst: ''}]; await laasGem(); aktiv(); boksVis();
+    salt = crypto.getRandomValues(new Uint8Array(16)); noeg = await afled(a, salt); boks = ny(); await laasGem(); aktiv(); boksVis();
   };
   window.boksLaasOp = async function () {
     const f = document.getElementById('bfejl'), pin = document.getElementById('bpin').value; if (!pin) return;
     if (fejl >= 5) { f.textContent = 'For mange forkerte forsøg. Vent et minut.'; return }
     f.textContent = 'Åbner…';
-    try { const o = JSON.parse(localStorage.getItem(BOKS)); salt = ub64(o.salt); const k = await afled(pin, salt); const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: ub64(o.iv)}, k, ub64(o.data)); noeg = k; noter = JSON.parse(new TextDecoder().decode(pt)); fejl = 0; aktiv(); boksVis() }
+    try { const o = JSON.parse(localStorage.getItem(BOKS)); salt = ub64(o.salt); const k = await afled(pin, salt); const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: ub64(o.iv)}, k, ub64(o.data)); noeg = k; let d = JSON.parse(new TextDecoder().decode(pt)); if (Array.isArray(d)) d = {noter: d, personer: []}; d.noter = d.noter || []; d.personer = d.personer || []; boks = d; fejl = 0; aktiv(); boksVis() }
     catch (x) { fejl++; f.textContent = 'Forkert PIN.'; if (fejl >= 5) setTimeout(() => fejl = 0, 60000) }
   };
+  const STR = [['bluse', 'Bluse / top'], ['bukser', 'Bukser'], ['kjole', 'Kjole'], ['bh', 'BH'], ['sko', 'Sko'], ['ring', 'Ring'], ['hue', 'Hue / handsker'], ['andet', 'Andet']];
   function boksVis() {
-    if (!noter) return;
-    dlgin.innerHTML = `<div id="boksvis"><h2>🔓 Mine private noter</h2><p class="muted" style="margin-top:-6px;font-size:13px">Låses af sig selv efter 2 minutter uden brug, og når appen lukkes.</p>
-     ${noter.map((n, i) => `<div style="background:var(--felt);border-radius:14px;padding:10px;margin:8px 0"><div class="row"><input value="${e(n.titel)}" placeholder="Overskrift, fx Koder" style="flex:1;font-weight:800" oninput="boksSaet(${i},'titel',this.value)"><button class="x" title="Slet" onclick="boksSlet(${i})">🗑️</button></div><textarea rows="4" style="width:100%;margin-top:6px" placeholder="Skriv her…" oninput="boksSaet(${i},'tekst',this.value)">${e(n.tekst)}</textarea></div>`).join('')}
-     <button class="l" style="width:100%" onclick="boksNy()">➕ Ny note</button>
-     <div class="row" style="margin-top:10px"><button class="b" style="flex:1" onclick="boksLuk()">🔒 Gem og lås</button></div></div>`;
+    if (!boks) return;
+    const faner = `<div class="chips" style="margin:6px 0 10px"><button class="chip ${fane === 'noter' ? 'on' : ''}" onclick="boksFane('noter')">📝 Noter (${boks.noter.length})</button><button class="chip ${fane === 'pers' ? 'on' : ''}" onclick="boksFane('pers')">👤 Personer (${boks.personer.length})</button></div>`;
+    let ind = '';
+    if (fane === 'noter') ind = `${boks.noter.map((n, i) => `<div style="background:var(--felt);border-radius:14px;padding:10px;margin:8px 0"><div class="row"><input value="${e(n.titel)}" placeholder="Overskrift, fx Koder" style="flex:1;font-weight:800" oninput="boksSaet('noter',${i},'titel',this.value)"><button class="x" title="Slet" onclick="boksSlet('noter',${i})">🗑️</button></div><textarea rows="4" style="width:100%;margin-top:6px" placeholder="Skriv her…" oninput="boksSaet('noter',${i},'tekst',this.value)">${e(n.tekst)}</textarea></div>`).join('')}<button class="l" style="width:100%" onclick="boksNy('noter')">➕ Tilføj note</button>`;
+    else if (aabenPers == null) ind = `${boks.personer.length ? boks.personer.map((p, i) => `<div onclick="boksPers(${i})" style="cursor:pointer;background:var(--felt);border-radius:14px;padding:12px;margin:8px 0;display:flex;align-items:center;gap:10px"><span style="font-size:28px">👤</span><span style="flex:1"><b style="font-size:17px">${e(p.navn || 'Uden navn')}</b><br><span class="muted" style="font-size:13px">${[(p.dage || []).length ? (p.dage.length + ' mærkedage') : '', (p.huske || []).filter(h => !h.ok).length ? (p.huske.filter(h => !h.ok).length + ' at huske') : ''].filter(Boolean).join(' · ') || 'Tryk for at åbne'}</span></span><span>›</span></div>`).join('') : '<p class="muted">Ingen personer endnu. Tilføj den første.</p>'}<button class="l" style="width:100%" onclick="boksNyPers()">➕ Tilføj person</button>`;
+    else {
+      const p = boks.personer[aabenPers], i = aabenPers;
+      ind = `<button class="l" onclick="boksPers(null)">‹ Alle personer</button>
+       <div style="background:var(--felt);border-radius:14px;padding:12px;margin:8px 0"><label>Navn</label><input value="${e(p.navn)}" style="width:100%;font-size:18px;font-weight:800" oninput="boksPSaet(${i},'navn',this.value)">
+        <h3 style="margin:12px 0 4px">👗 Tøjstørrelser</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${STR.map(([k, t]) => `<label style="font-size:14px">${t}<input value="${e((p.str || {})[k] || '')}" style="width:100%" oninput="boksStr(${i},'${k}',this.value)"></label>`).join('')}</div>
+        <h3 style="margin:12px 0 4px">🎁 Ønsker og gaveidéer</h3><textarea rows="3" style="width:100%" oninput="boksPSaet(${i},'oensker',this.value)">${e(p.oensker || '')}</textarea>
+        <h3 style="margin:12px 0 4px">📌 Ting at huske</h3>${(p.huske || []).map((h, j) => `<div class="row" style="margin:4px 0;flex-wrap:nowrap"><input type="checkbox" ${h.ok ? 'checked' : ''} style="width:22px;height:22px;flex:none" onchange="boksHuske(${i},${j},'ok',this.checked)"><input value="${e(h.t)}" style="flex:1;${h.ok ? 'text-decoration:line-through;opacity:.6' : ''}" oninput="boksHuske(${i},${j},'t',this.value)"><button class="x" onclick="boksHuskeSlet(${i},${j})">✕</button></div>`).join('')}<button class="l" style="width:100%;margin-top:4px" onclick="boksHuskeNy(${i})">➕ Tilføj</button>
+        <h3 style="margin:12px 0 4px">📅 Mærkedage</h3><p class="muted" style="font-size:13px;margin:0 0 4px">Vises i kalenderen som »🔒 Mærkedag – ${e(p.navn || 'navn')}«. Hvad dagen er, ses kun her.</p>${(p.dage || []).map((d, j) => `<div class="row" style="margin:4px 0"><input value="${e(d.navn)}" placeholder="Fx Fødselsdag, Første date" style="flex:1;min-width:120px" oninput="boksDag(${i},${j},'navn',this.value)"><input type="date" value="${e(d.dato || '')}" onchange="boksDag(${i},${j},'dato',this.value)"><button class="x" onclick="boksDagSlet(${i},${j})">✕</button></div>`).join('')}<button class="l" style="width:100%;margin-top:4px" onclick="boksDagNy(${i})">➕ Tilføj mærkedag</button></div>
+       <div class="row"><button class="l" style="flex:1" onclick="boksSlet('personer',${i})">🗑️ Slet ${e(p.navn || 'person')}</button></div>`;
+    }
+    dlgin.innerHTML = `<div id="boksvis"><h2>🔓 Mine private noter</h2><p class="muted" style="margin-top:-6px;font-size:13px">Gemmes af sig selv, krypteret. Låses efter 2 minutter uden brug, og når appen lukkes.</p>${faner}${ind}
+     <div class="row" style="margin-top:12px"><button class="b" style="flex:1" onclick="boksLuk()">🔒 Gem og lås</button></div></div>`;
   }
   let gemT = null;
-  window.boksSaet = (i, f, v) => { if (!noter) return; noter[i][f] = v; aktiv(); clearTimeout(gemT); gemT = setTimeout(() => noter && laasGem(), 600) };
-  window.boksNy = async () => { noter.push({id: id(), titel: '', tekst: ''}); await laasGem(); aktiv(); boksVis() };
-  window.boksSlet = async i => { if (!confirm('Slet noten »' + (noter[i].titel || 'uden navn') + '«?')) return; noter.splice(i, 1); await laasGem(); aktiv(); boksVis() };
-  window.boksLuk = async () => { if (noter) await laasGem(); laas(); toast('🔒 Gemt og låst') };
+  const senere = () => { aktiv(); clearTimeout(gemT); gemT = setTimeout(() => boks && laasGem(), 500) };
+  const straks = async () => { aktiv(); await laasGem(); boksVis() };
+  window.boksFane = f => { fane = f; aabenPers = null; aktiv(); boksVis() };
+  window.boksPers = i => { aabenPers = i; aktiv(); boksVis() };
+  window.boksSaet = (l, i, f, v) => { if (!boks) return; boks[l][i][f] = v; senere() };
+  window.boksPSaet = (i, f, v) => { if (!boks) return; boks.personer[i][f] = v; senere() };
+  window.boksStr = (i, k, v) => { if (!boks) return; const p = boks.personer[i]; p.str = p.str || {}; p.str[k] = v; senere() };
+  window.boksHuske = (i, j, f, v) => { if (!boks) return; boks.personer[i].huske[j][f] = v; if (f === 'ok') straks(); else senere() };
+  window.boksHuskeNy = i => { const p = boks.personer[i]; (p.huske = p.huske || []).push({t: '', ok: false}); straks().then(() => { const l = dlgin.querySelectorAll('input[oninput^="boksHuske"]'); if (l.length) l[l.length - 1].focus() }) };
+  window.boksHuskeSlet = (i, j) => { boks.personer[i].huske.splice(j, 1); straks() };
+  window.boksDag = (i, j, f, v) => { if (!boks) return; boks.personer[i].dage[j][f] = v; f === 'dato' ? straks() : senere() };
+  window.boksDagNy = i => { const p = boks.personer[i]; (p.dage = p.dage || []).push({navn: '', dato: ''}); straks() };
+  window.boksDagSlet = (i, j) => { boks.personer[i].dage.splice(j, 1); straks() };
+  window.boksNy = l => { boks[l].push({id: id(), titel: '', tekst: ''}); straks() };
+  window.boksNyPers = () => { boks.personer.push({id: id(), navn: '', str: {}, oensker: '', huske: [], dage: []}); aabenPers = boks.personer.length - 1; straks().then(() => { const i = dlgin.querySelector('input'); if (i) i.focus() }) };
+  window.boksSlet = async (l, i) => {
+    const navn = l === 'personer' ? (boks.personer[i].navn || 'personen') : (boks.noter[i].titel || 'noten');
+    if (!confirm('Slet ' + navn + '?')) return;
+    fortrydBoks = JSON.stringify(boks); boks[l].splice(i, 1); aabenPers = null; await straks();
+    toast(navn + ' er slettet', () => { if (!boks || !fortrydBoks) { toast('Kan ikke fortryde – noterne er låst'); return } boks = JSON.parse(fortrydBoks); fortrydBoks = null; laasGem().then(boksVis) });
+  };
+  window.boksLuk = async () => { if (boks) await laasGem(); laas(); toast('🔒 Gemt og låst') };
+
+  // Mærkedage fra de låste kort i kalenderen – kun »🔒 Mærkedag – navn«
+  const boksDage = () => { try { return JSON.parse(localStorage.getItem(DAGEKEY) || '[]') } catch (x) { return [] } };
+  const orgDT2 = dagensTing;
+  dagensTing = function (ds) { const t = orgDT2(ds); boksDage().forEach(d => { if (d.dato && d.dato.slice(5) === ds.slice(5) && d.dato.slice(0, 4) <= ds.slice(0, 4)) t.push({t: 'a', kmd: 1, x: {id: 'boks-' + d.navn + d.dato, titel: '🔒 Mærkedag – ' + d.navn, boks: 1}}) }); return t };
+  const orgLi2 = kTingLi;
+  kTingLi = function (z, ds) { if (z && z.x && z.x.boks) return `<li class="kting" style="cursor:pointer" onclick="boksAaben()"><span class="ktid" style="font-size:24px">🔒</span><span class="n"><b>${e(z.x.titel.replace(/^🔒 /, ''))}</b><br><span class="muted">Tryk og lås op for at se, hvad dagen er</span></span></li>`; return orgLi2.apply(this, arguments) };
+  // påmindelse 3 dage før (når appen åbnes), kun hvis påmindelser er slået til i kalenderen
+  function boksPaamind() {
+    if (localStorage.getItem('madapp-v1-paamind') !== '1') return;
+    const nu = new Date(); nu.setHours(12, 0, 0, 0); let vist = {}; try { vist = JSON.parse(localStorage.getItem('madapp-v1-boks-vist') || '{}') } catch (x) {}
+    const beskeder = [];
+    boksDage().forEach(d => { for (let i = 0; i <= 3; i++) { const x = new Date(nu); x.setDate(x.getDate() + i); const ds = x.toISOString().slice(0, 10); if (d.dato && d.dato.slice(5) === ds.slice(5)) { const k = ds + d.navn; if (!vist[k]) { vist[k] = 1; beskeder.push(`🔒 Mærkedag – ${d.navn} ${i === 0 ? 'i dag' : i === 1 ? 'i morgen' : 'om ' + i + ' dage'}`) } } } });
+    if (!beskeder.length) return; localStorage.setItem('madapp-v1-boks-vist', JSON.stringify(vist)); toast(beskeder.join(' · '));
+  }
+  setTimeout(boksPaamind, 4000);
 })();
