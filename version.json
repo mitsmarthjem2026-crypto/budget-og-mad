@@ -1,8 +1,8 @@
 {
- "version": 249,
- "nyt": "🗂️ Mit Køkken er nu kun din egen app: alt om andre brugere er flyttet til 🎛️ Kontrolcentret. Ny knap »Mine ting« på forsiden.",
+ "version": 250,
+ "nyt": "🔧 Små rettelser bag kulisserne.",
  "tjek": {
-  "index.html": "cb68c31e7df5094b3d8b973107c6bed4cbc3c3def790ac0e0a59082f37d3eb7e",
+  "index.html": "708c481930d3dd377191263e95124f6836debe77b29171bdf4ff72b3c2c42abc",
   "rejse-app.html": "88634f86e5f5d7d81a16884ac4baeeb4f672a3dec133e2e6aff2bb75bf343327",
   "qr-kode.js": "85cb4fb60ad49d03ce6090eb39497582441c903c003c66c01aad1eb849000be4",
   "opskrifter.js": "1a68422655bd98f7f1590794ad4751d2f6cdcb7123abd8aca446f9d2e2f2f6b7",

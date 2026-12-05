@@ -9,7 +9,6 @@
 !/fotos/
 !/version.json
 !/opskrifter.js
-!/tjek-foer-udsendelse.ps1
 !/motion.js
 !/spil.js
 !/budget2.js
@@ -21,10 +20,6 @@
 !/budget-ny.js
 !/budget.html
 !/kodelaas.js
-!/supabase-opsaetning.sql
-!/supabase-beskeder.sql
-!/supabase-brug-steder.sql
-!/supabase.html
 !/rejse-app.html
 !/qr-kode.js
 !/lager.js
