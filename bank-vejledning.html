@@ -1,0 +1,26 @@
+<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>CSV-fil fra banken – vejledning (A4)</title>
+<style>
+@page{size:A4;margin:13mm 14mm}
+:root{--card:#fff;--felt:#f1f5f9;--line:#cbd5e1;--txt:#111;--muted:#555;color-scheme:light}
+*{box-sizing:border-box}body{margin:0 auto;max-width:190mm;padding:6mm;font:15pt/1.35 system-ui,"Segoe UI",Arial,sans-serif;color:#111;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media print{body{padding:0;max-width:none}.skjul{display:none!important}}
+h1{font-size:24pt;margin:0 0 4mm}h2{font-size:18pt;margin:6mm 0 3mm;break-after:avoid}h3{font-size:15pt;margin:4mm 0 1mm}
+.bvintro{font-size:13pt;margin:0 0 4mm}.bvboks{border:2px solid #e11d48;border-radius:10px;padding:3mm 4mm;margin:3mm 0;font-size:12.5pt;background:#fff1f2}.bvboks.groen{border-color:#16a34a;background:#f0fdf4}
+.bvfig{margin:0 0 5mm;break-inside:avoid;page-break-inside:avoid;border:1.5px solid #cbd5e1;border-radius:12px;padding:3mm}.bvfig svg{display:block;width:100%;max-height:100mm;height:auto}
+.bvfig figcaption{font-size:15pt;margin-top:2mm}.bvfig figcaption b{display:inline-block;background:#e11d48;color:#fff;border-radius:50%;width:9mm;height:9mm;text-align:center;line-height:9mm;margin-right:2mm}
+.bvliste li{margin:2mm 0}.ny{break-before:page;page-break-before:always}.bvlille{font-size:10.5pt;color:#555}
+.skjul{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:5mm}.skjul button,.skjul select{font:inherit;font-size:13pt;padding:8px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#f1f5f9;cursor:pointer}.skjul button.p{background:#16a34a;color:#fff;border:0}
+</style></head><body>
+<div class="skjul"><select id="vaelg" aria-label="Vælg bank"></select><button class="p" id="print">🖨️ Print / gem som PDF</button></div>
+<div id="ud"></div>
+<script src="bank-tegninger.js"></script>
+<script>
+const q=new URLSearchParams(location.search);let bank=q.get('bank');if(!BANK_ALLE.includes(bank))bank='Nykredit';
+const s=document.getElementById('vaelg');s.innerHTML=BANK_ALLE.map(b=>`<option ${b===bank?'selected':''}>${bEsc(b)}</option>`).join('');
+const tegn=()=>{document.getElementById('ud').innerHTML=bankVejledningHTML(bank,true);document.title='CSV fra '+bank+' (A4)'};
+s.onchange=()=>{bank=s.value;history.replaceState(null,'','?bank='+encodeURIComponent(bank));tegn()};
+document.getElementById('print').onclick=()=>print();tegn();
+if(q.get('print')==='1')setTimeout(()=>print(),400);
+</script></body></html>

@@ -714,3 +714,9 @@ fotos/top/skyer.jpg (Skyer): peterducai/free_art, CC0 (offentligt domæne) – h
 fotos/top/himmel.jpg (Aftenhimmel): peterducai/free_art, CC0 (offentligt domæne) – https://github.com/peterducai/free_art
 
 fotos/top/strand-solnedgang.jpg (Bjerg og strand i solnedgang, Rio de Janeiro): Donatas Dabravolskas, CC BY-SA 4.0 – https://commons.wikimedia.org/wiki/File:Sweet_Bread_Mountain.jpg
+
+Version 231 – vejledning »CSV-fil fra banken« (bank-tegninger.js, bank-hjaelp.js, bank-vejledning.html). Trin fra bankernes egne sider, læst 5-12-2026. Ingen af siderne beskriver eksport i appen:
+Nykredit – https://www.nykredit.dk/kundeservice/mitnykredit---netbanken/hvordan-henter-jeg-selv-kontoudskrifter-via-netbanken/
+Coop Bank – https://coopbank.dk/kontakt/kontooplysninger-faq
+Andre banker: trin fra bankernes egne sider, læst 25-11-2026 (se »Fil fra banken« ovenfor). Tegningerne er egne skitser (ingen logoer eller skærmbilleder fra bankerne).
+Version 231 – Lager (lager.js): varenavne fra Open Food Facts (https://world.openfoodfacts.org, ODbL) – kun stregkodens nummer sendes. Billedgenkendelse: TensorFlow.js COCO-SSD (Apache-2.0) og Tesseract.js (Apache-2.0), kører på telefonen.

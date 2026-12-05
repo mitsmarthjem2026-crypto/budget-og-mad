@@ -760,7 +760,13 @@ function pDate(s){let m=s.match(/^(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{2,4})/);if(m
  m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?iso(new Date(+m[1],m[2]-1,+m[3],12)):null}
 function pAmt(s){s=s.replace(/\s|kr\.?|DKK/gi,'').replace('−','-');if(!/^[+-]?[\d.,]+$/.test(s)||!/\d/.test(s))return null;
  if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(!/\.\d{1,2}$/.test(s))s=s.replace(/\./g,'');const v=parseFloat(s);return isNaN(v)?null:v}
-function parseBank(text){const rows=csvRows(text);if(!rows.length)return[];let di=-1,ti=-1,ai=-1,start=0;
+function bankPost(date,amt,note){note=String(note||'').replace(/\d{6,}/g,'').replace(/\s{2,}/g,' ').trim()||'Bankpost';
+  let cat=amt>0?'lon':(guess(note)||'andet');if(amt<0&&cat==='lon')cat='andet';
+  const dup=S.tx.some(t=>Math.abs(t.amt-amt)<.01&&Math.abs(new Date(t.date)-new Date(date))<=3*864e5);
+  return {date,amt,note,cat,dup,on:!dup}}
+// version 231: bank-hjaelp.js kan læse svære filer (ind/ud i hver sin kolonne, selvvalgte kolonner) – ellers som før
+function parseBank(text){const ext=window.bankKolonner?window.bankKolonner(text,csvRows,pDate,pAmt):null;if(ext)return ext.map(x=>bankPost(x.date,x.amt,x.note));
+ const rows=csvRows(text);if(!rows.length)return[];let di=-1,ti=-1,ai=-1,start=0;
  for(let i=0;i<Math.min(6,rows.length);i++){const h=rows[i].map(c=>c.toLowerCase());
   const fd=h.findIndex(c=>/dato|date/.test(c)),fa=h.findIndex(c=>/bel(ø|o)b|amount/.test(c));
   if(fd>=0&&fa>=0){di=fd;ai=fa;ti=h.findIndex(c=>/tekst|beskriv|modtager|navn|text|description/.test(c));start=i+1;break}}
@@ -1360,5 +1366,7 @@ try{history.scrollRestoration='manual'}catch(e){}snapPrev();render();setHH();sha
   new MutationObserver(function (ml) { ml.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (/^(INPUT|TEXTAREA)$/.test(n.tagName)) saet(n); else alle(n) } }) }) }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
+<script src="bank-tegninger.js"></script>
+<script src="bank-hjaelp.js"></script>
 </body>
 </html>
