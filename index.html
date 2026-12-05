@@ -350,7 +350,7 @@ body{padding-top:env(safe-area-inset-top)}
 const KEY='madapp-v1';const ENHED=(()=>{const C='madappenhed',K='madapp-v1-enhed';let e=null;try{e=localStorage.getItem(K)}catch(x){}
   if(!e){const c=(document.cookie.match(new RegExp('(?:^|; )'+C+'=([A-Za-z0-9-]{8,60})'))||[])[1];e=c||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(K,e)}catch(x){}}
   try{document.cookie=C+'='+e+'; max-age=31536000; path='+location.pathname.replace(/[^/]*$/,'')+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch(x){}
-  return e})();const APP_VERSION=236, EJER='Søren';
+  return e})();const APP_VERSION=237, EJER='Søren';
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null;try{localStorage.setItem(KEY+'-skadet-'+Date.now(),localStorage.getItem(KEY))}catch(x){}}
 if(!D||typeof D!=='object')D={};
 ['opskrifter','indkob','stdSlettet','gemteLister'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
@@ -1593,7 +1593,8 @@ if(LOGIN_TIL){
 if(erEjer()&&side==='forside')vis();
 
 // ---------- Til andre app-brugere (version 45) – kun for ejeren ----------
-const APP_LINK=location.origin+location.pathname.replace(/[^/]*$/,'');
+// version 237: brugerne skal have Mad 4 – ikke hoved-appen. Alt, der sendes til nye brugere (kode, link, QR), peger derfor på Mad 4.
+const APP_LINK='https://mitsmarthjem2026-crypto.github.io/budget-og-mad-4/';
 let ejerListe=[],ejerNy=null;
 function ejerKode(){const g=loginGemt();return g&&g.kode}
 async function visAndreBrugere(){
