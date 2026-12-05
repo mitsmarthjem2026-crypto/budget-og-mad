@@ -1793,14 +1793,17 @@ TK_EGNE['fotos/termometer/grill-ledning.jpg'] = ['Corvair Owner', 'CC BY-SA 2.0'
     document.documentElement.classList.toggle('forside-fast', paa);
     if (!paa) return;
     var H = window.innerHeight, nt = nav ? nav.getBoundingClientRect().top : H, navTop = nt > H / 2 ? nt : H;
-    h.style.height = Math.max(90, Math.min(210, Math.round(H * 0.17))) + 'px'; h.style.minHeight = '0';
+    var bred = window.innerWidth >= 900; // PC (5-12-2026): lavere top, så fliserne kommer højere op
+    h.style.height = Math.max(90, Math.min(bred ? 170 : 210, Math.round(H * (bred ? 0.14 : 0.17)))) + 'px'; h.style.minHeight = '0';
     var tiles = [].slice.call(t.children).filter(function (x) { return x.offsetParent !== null });
-    var raekker = Math.ceil(tiles.length / 2) || 1, gap = parseFloat(getComputedStyle(t).rowGap) || 12;
+    var kol = (getComputedStyle(t).gridTemplateColumns || '').split(' ').filter(Boolean).length || 2; // før: altid 2 – på PC er der 3 kolonner
+    var raekker = Math.ceil(tiles.length / kol) || 1, gap = parseFloat(getComputedStyle(t).rowGap) || 12;
     var top = t.getBoundingClientRect().top + (window.scrollY || 0) - (window.scrollY || 0);
     // Version 205: plads til knapper under felterne (fx »Til andre app-brugere« for ejeren), så de ikke gemmer sig
     var efter = 0, el = t.nextElementSibling; while (el) { if (el.offsetParent !== null) { var cs = getComputedStyle(el); efter += el.offsetHeight + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0) } el = el.nextElementSibling }
     var plads = navTop - t.getBoundingClientRect().top - 10 - efter;
     var hoejde = Math.max(84, Math.floor((plads - gap * (raekker - 1)) / raekker));
+    if (bred) hoejde = Math.min(hoejde, Math.round(t.getBoundingClientRect().width / kol * 0.62)); // ikke højere end ca. 16:10
     tiles.forEach(function (x) { x.style.height = hoejde + 'px'; x.style.minHeight = '0' });
     // Kan det hele stadig ikke være der, må man gerne rulle
     var sidst = t; el = t.nextElementSibling; while (el) { if (el.offsetParent !== null) sidst = el; el = el.nextElementSibling }
