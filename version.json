@@ -1,8 +1,8 @@
 {
- "version": 252,
- "nyt": "💰 Budget: Vælg hvor tit hver fast betaling kommer – hver uge, hver 14. dag, måned, kvartal, halvår, år eller kun én gang. Budgettet regner selv om og viser de dyre måneder.",
+ "version": 253,
+ "nyt": "💰 Budget: Vælg selv hvor mange gange om året en betaling kommer – og hvilke måneder. Nyt: 💳 Afbetalinger med »Betalt X af Y gange«, hvad der mangler, og hvornår den sidste betaling er.",
  "tjek": {
-  "index.html": "439252cfb42f3dbdfb17cfd28c2b13e027f2be7eab4866cbce4b73d4bf41e3f8",
+  "index.html": "74cee5a458935704c9bb6d70c2fd438895e70f7efc7d05ae47c7e1f9061e5989",
   "rejse-app.html": "88634f86e5f5d7d81a16884ac4baeeb4f672a3dec133e2e6aff2bb75bf343327",
   "qr-kode.js": "85cb4fb60ad49d03ce6090eb39497582441c903c003c66c01aad1eb849000be4",
   "opskrifter.js": "1a68422655bd98f7f1590794ad4751d2f6cdcb7123abd8aca446f9d2e2f2f6b7",
@@ -19,7 +19,7 @@
   "kobling.js": "7a77860127130c617a52ec5c0470b9e413d3b352a91456b9ca145249ef3f5efb",
   "budget-ny.js": "2a8bc323cbd62ac5c1f82abad8fbb285cd6d7029b63d89694a48392fe9515378",
   "kodelaas.js": "0f710fc59368b373c3fd79fd70e739fb6f230399cc3e88e2387c524254b5510e",
-  "budget.html": "e89d36d072cc5d1c0222ded203943936114820141f5f5bdc7584e9aae0513b29",
+  "budget.html": "a2dc3cae681c4a197d0a964f158fdcf9ac4a2cd1d03d9c0c0d7b5ea818dcbd67",
   "lager.js": "551f299953713e28ef5841db67ccd04dae8c0a2c136cb644a210b4c3d6c7194e",
   "kalender-stil.js": "c2bb387246541ceb4b9c49bdba1c142e4ef224340ff0e9e24a2eb1bbe0bc44cf",
   "kalender-smart.js": "97673de6492503e453b13a5f16e24957e4d21ab3f9775d8025234b2d2cfe8944",

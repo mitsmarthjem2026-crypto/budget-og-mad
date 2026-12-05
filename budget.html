@@ -474,8 +474,8 @@ function budv(){
  <h2 id="s-fast">Faste udgifter <a id="nf">+ Tilføj egen</a></h2>
  <button class="act cam" id="wizbtn" style="width:100%;margin-bottom:10px">${ic('plus')}<span>Skriv faste udgifter ind – trin for trin</span></button>
  <button class="dbtn" id="house" style="width:100%;margin-bottom:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/><path d="M9 14h6M9 17h4"/></svg>Se hele listen (forsikringer, medicin, bil, dyr …)</button>
- <div class="card">${S.fix.length?S.fix.map(x=>{const c=CATS[x.cat]||CATS.andet;return `<button class="row" data-fix="${x.id}"><span class="ico" style="background:${c.c}">${ic(c.i)}</span><span class="grow"><b>${esc(x.n)}</b><small>${c.n} · ${FQ[x.freq||1]||'Hver måned'}${x.who&&!x.med?' · <span style="color:var(--ink)">'+esc(x.who)+'</span>':''}</small><small style="display:block">${fixInfo(x)}</small></span><span class="amt out">−${kr(x.a)} kr</span></button>`}).join('')+`<div class="row" style="border-top:1px solid var(--line);border-radius:0"><span class="grow"><b>I alt pr. måned</b><small>i gennemsnit</small></span><span class="amt out">−${kr(fixMonthly())} kr</span></div>`+fixMdr():'<p class="empty">Ingen faste udgifter endnu. Tilføj husleje, el og abonnementer, så kommer de ind af sig selv hver måned.</p>'}</div>
- <h2 id="s-kat">Budget pr. kategori – tryk på et beløb for at ændre det</h2>
+ <div class="card">${S.fix.some(x=>!x.afb)?S.fix.filter(x=>!x.afb).map(x=>{const c=CATS[x.cat]||CATS.andet;return `<button class="row" data-fix="${x.id}"><span class="ico" style="background:${c.c}">${ic(c.i)}</span><span class="grow"><b>${esc(x.n)}</b><small>${c.n} · ${fqNavn(x)}${x.who&&!x.med?' · <span style="color:var(--ink)">'+esc(x.who)+'</span>':''}</small><small style="display:block">${fixInfo(x)}</small></span><span class="amt out">−${kr(x.a)} kr</span></button>`}).join('')+`<div class="row" style="border-top:1px solid var(--line);border-radius:0"><span class="grow"><b>I alt pr. måned</b><small>i gennemsnit</small></span><span class="amt out">−${kr(fixMonthly(1))} kr</span></div>`+fixMdr():'<p class="empty">Ingen faste udgifter endnu. Tilføj husleje, el og abonnementer, så kommer de ind af sig selv hver måned.</p>'}</div>
+ ${afbHtml()}<h2 id="s-kat">Budget pr. kategori – tryk på et beløb for at ændre det</h2>
  <div class="card">${Object.keys(CATS).filter(k=>k!=='lon').map(k=>{const c=CATS[k],b=S.bud[k]||0,v=sp[k]||0,p=b?v/b:0;
   return `<div class="row"><span class="ico" style="background:${c.c}">${ic(c.i)}</span><span class="grow"><b>${c.n}</b><small><span style="color:${v?'var(--red)':'inherit'}">${kr(v)} kr brugt</span> · ${b?(p>1?`${kr(v-b)} kr over`:`${kr(b-v)} kr tilbage`):'intet budget'}</small><div class="bar"><i style="width:${Math.min(p,1)*100}%;background:${p>1?'var(--warn)':c.c}"></i></div></span><input class="bedit" inputmode="numeric" data-b="${k}" value="${b}" aria-label="Budget for ${c.n}"></div><button class="addcat" data-addcat="${k}">+ Tilføj post under ${c.n}</button>`}).join('')}</div>`;
 }
@@ -495,8 +495,8 @@ const TT={trash:'Papirkurv',bon:'Bon-mappe',home:'Overblik',tx:'Poster',bud:'Bud
 /* ---------- årsoverblik ---------- */
 function recurOn(m){const out=[];const mk=m.getFullYear()*12+m.getMonth();
  const all=[...S.goals.filter(g=>g.m>0&&g.from).map(g=>({from:g.from,freq:1,amt:-g.m,cat:'opsp',n:'Opsparing: '+g.n})),
-  ...S.inc.map(r=>({from:r.from,freq:r.freq||1,amt:r.a,cat:'lon',n:r.who?r.n+' – '+r.who:r.n})),...S.fix.map(r=>({from:r.from,freq:fqTrin(r.freq),amt:-fqBel(r),cat:r.cat,n:r.n}))];
- all.forEach(r=>{const f=new Date(r.from+'T12:00'),fk=f.getFullYear()*12+f.getMonth();if(mk>=fk&&(mk-fk)%r.freq===0)out.push(r)});return out}
+  ...S.inc.map(r=>({from:r.from,freq:r.freq||1,amt:r.a,cat:'lon',n:r.who?r.n+' – '+r.who:r.n}))];
+ all.forEach(r=>{const f=new Date(r.from+'T12:00'),fk=f.getFullYear()*12+f.getMonth();if(mk>=fk&&(mk-fk)%r.freq===0)out.push(r)});S.fix.forEach(x=>{const v=fxBet(x,mk);if(v>0)out.push({from:x.from,freq:1,amt:-v,cat:x.cat,n:x.n})});return out}
 function yearv(){const y=cur.getFullYear(),nowK=today.getFullYear()*12+today.getMonth();let TI=0,TO=0;
  const months=[...Array(12)].map((_,i)=>{const m=new Date(y,i,1,12),k=y*12+i,fut=k>nowK;const cats={};let inc=0,out=0;
   if(!fut){inMonth(m).forEach(t=>{if(t.amt>0)inc+=t.amt;else{out-=t.amt;cats[t.cat]=(cats[t.cat]||0)-t.amt}})}
@@ -515,11 +515,12 @@ function yearv(){const y=cur.getFullYear(),nowK=today.getFullYear()*12+today.get
    ${x.fut?'':`<button class="sm" style="width:100%;margin-top:6px" data-gomonth="${x.i}">Se alle poster i ${name}</button>`}</div></details>`}).join('')}`}
 function runInc(){
  let added=false;
- const all=[...S.goals.filter(g=>g.m>0&&g.from).map(g=>({id:'g'+g.id,from:g.from,day:1,freq:1,amt:-g.m,cat:'opsp',note:'Opsparing: '+g.n,goal:g})),...S.inc.map(r=>({...r,amt:r.a,cat:'lon',note:r.who?r.n+' – '+r.who:r.n})),...S.fix.map(r=>({...r,freq:fqTrin(r.freq),amt:-fqBel(r),note:r.n+(r.freq&&r.freq<1?' ('+FQ[r.freq].toLowerCase()+', omregnet til en måned)':''),who:r.who||''}))];
+ const all=[...S.goals.filter(g=>g.m>0&&g.from).map(g=>({id:'g'+g.id,from:g.from,day:1,freq:1,amt:-g.m,cat:'opsp',note:'Opsparing: '+g.n,goal:g})),...S.inc.map(r=>({...r,amt:r.a,cat:'lon',note:r.who?r.n+' – '+r.who:r.n})),...S.fix.map(r=>({...r,freq:1,fx:r,amt:0,note:r.n+(r.afb?' (afbetaling)':'')+((r.gange&&r.gange>12)||(r.freq&&r.freq<1)?' (omregnet til en måned)':''),who:r.who||''}))];
  for(const r of all){
   const f=new Date(r.from+'T12:00');let m=new Date(f.getFullYear(),f.getMonth(),1,12);const fq=r.freq||1;
   while(m<=today){
    if(((m.getFullYear()-f.getFullYear())*12+m.getMonth()-f.getMonth())%fq){m=new Date(m.getFullYear(),m.getMonth()+1,1,12);continue}
+   if(r.fx){r.amt=-fxBet(r.fx,m.getFullYear()*12+m.getMonth());if(!r.amt){m=new Date(m.getFullYear(),m.getMonth()+1,1,12);continue}}
    const dim=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),d=new Date(m.getFullYear(),m.getMonth(),Math.min(r.day,dim),12),key=r.id+'|'+mkey(m);
    if(d<=today&&d>=f&&!S.skip.includes(key)&&!S.tx.some(t=>t.rec===key)){
     const mk=mkey(m),same=S.tx.find(t=>!t.rec&&t.date.startsWith(mk)&&Math.abs(t.amt-r.amt)<.01);
@@ -651,9 +652,9 @@ document.addEventListener('click',e=>{
  else if(b.dataset.gedit){const g=S.goals.find(x=>x.id===b.dataset.gedit);ask('Ret opsparing',[{l:'Navn',ph:'Navn',v:g.n},{l:'Mål i kr',ph:'Beløb',num:1,v:String(g.t)},{l:'Opsparet indtil nu (kr)',ph:'Beløb',num:1,v:String(g.s)},{l:'Læg til side hver måned (valgfrit, kr)',ph:'fx 500',num:1,v:g.m?String(g.m):''},{l:'Hvornår (valgfri)',ph:'Måned',type:'month',v:g.d?g.d.slice(0,7):''},{l:'Hvem sparer op? (valgfri)',ph:'fx Anna, Peter, Fælles',v:g.who||''},{l:'Vælg navn',chips:NAMES(),to:5}],([n,t,sv,m,d,who])=>{g.who=(who||'').trim();t=num(t);if(!n.trim()||!t)return'Skriv både navn og beløb';g.n=n.trim();g.t=t;g.s=num(sv)||0;if((num(m)||0)!==(g.m||0)){g.m=num(m)||0;g.from=g.from||iso(new Date(today.getFullYear(),today.getMonth(),1,12))}g.d=d?d+'-01':'';toast('Ændring gemt',null)},()=>{const i=S.goals.indexOf(g);S.goals.splice(i,1);toast('Lagt i papirkurven',()=>S.goals.splice(i,0,g))})}
  else if(b.id==='nf'||b.dataset.fix){const x=b.dataset.fix?S.fix.find(y=>y.id===b.dataset.fix):null;
   const cats=Object.keys(CATS).filter(k=>k!=='lon').map(k=>[k,CATS[k].n]);
-  ask(x?'Ret fast udgift':'Ny fast udgift',[{l:'Hvad er det?',ph:'fx Husleje, Netflix, Forsikring',v:x?x.n:takePre()},{l:'Beløb pr. betaling (kr)',ph:'fx 7900',num:1,v:x?String(x.a):''},{l:'Kategori',sel:cats,v:x?x.cat:'bolig'},{l:'Hvor tit betales den?',sel:FQO,v:x?String(x.freq||1):'1'},{l:'Trækkes den (dag i måneden)',ph:'fx 1',num:1,v:x?String(x.day):'1'},{l:'Hvem er den til? (valgfri)',ph:'fx Anna, Peter, Fælles',v:x?x.who||'':''},{l:'Vælg navn',chips:NAMES(),to:5},{l:'Hvilken måned betales den (første gang)? Ved kvartal, halvår og år: den måned, den kommer. Ved »Kun én gang«: måneden – og dagen ovenfor.',sel:mdValg(x),v:x&&x.from?String(x.from).slice(0,7)+'-01':iso(new Date(today.getFullYear(),today.getMonth(),1,12))}],
-   ([n,a,cat,fq,d,who,frm])=>{who=(who||'').trim();a=num(a);fq=+fq||1;if(!n.trim()||!a)return'Skriv både navn og beløb';d=Math.min(Math.max(Math.round(num(d)||1),1),31);
-    if(x){Object.assign(x,{n:n.trim(),a,cat,day:d,freq:fq,who,from:frm||x.from});toast('Ændring gemt',null)}else{S.fix.push({id:uid(),n:n.trim(),a,cat,day:d,freq:fq,who,from:frm||iso(new Date(today.getFullYear(),today.getMonth(),1,12))});if(SAM){samSend('fix',{n:n.trim(),a,cat,day:d,freq:fq,who});toast('Fast udgift tilføjet og sendt til din partner',null)}else toast('Fast udgift tilføjet',null)}},
+  ask(x?'Ret fast udgift':'Ny fast udgift',[{l:'Hvad er det?',ph:'fx Husleje, Netflix, Forsikring',v:x?x.n:takePre()},{l:'Beløb pr. betaling (kr)',ph:'fx 7900',num:1,v:x?String(x.a):''},{l:'Kategori',sel:cats,v:x?x.cat:'bolig'},{l:'Hvor tit betales den?',sel:FQOG,v:x?(x.gange?'g':String(x.freq||1)):'1'},{l:'Trækkes den (dag i måneden)',ph:'fx 1',num:1,v:x?String(x.day):'1'},{l:'Hvem er den til? (valgfri)',ph:'fx Anna, Peter, Fælles',v:x?x.who||'':''},{l:'Vælg navn',chips:NAMES(),to:5},{l:'Hvilken måned betales den (første gang)? Ved kvartal, halvår og år: den måned, den kommer. Ved »Kun én gang«: måneden – og dagen ovenfor.',sel:mdValg(x),v:x&&x.from?String(x.from).slice(0,7)+'-01':iso(new Date(today.getFullYear(),today.getMonth(),1,12))},{l:'Antal gange om året (kun hvis du valgte »Antal gange om året«) – fx 4, 10 eller 11',ph:'fx 10',num:1,v:x&&x.gange?String(x.gange):''}],
+   ([n,a,cat,fq,d,who,frm,gn])=>{who=(who||'').trim();a=num(a);const egen=fq==='g';gn=Math.round(num(gn)||0);if(egen&&!(gn>=1&&gn<=52))return 'Skriv hvor mange gange om året (1–52)';fq=egen?12/gn:(+fq||1);if(!n.trim()||!a)return'Skriv både navn og beløb';d=Math.min(Math.max(Math.round(num(d)||1),1),31);
+    if(x){Object.assign(x,{n:n.trim(),a,cat,day:d,freq:fq,who,from:frm||x.from});fxSaetGange(x,egen?gn:0);toast('Ændring gemt',null)}else{S.fix.push({id:uid(),n:n.trim(),a,cat,day:d,freq:fq,who,from:frm||iso(new Date(today.getFullYear(),today.getMonth(),1,12))});fxSaetGange(S.fix[S.fix.length-1],egen?gn:0);if(SAM){samSend('fix',{n:n.trim(),a,cat,day:d,freq:fq,who});toast('Fast udgift tilføjet og sendt til din partner',null)}else toast('Fast udgift tilføjet',null)}},
    x?()=>{const i=S.fix.indexOf(x);S.fix.splice(i,1);toast('Lagt i papirkurven',()=>S.fix.splice(i,0,x))}:null)}
  else if(b.id==='tourbtn')tour();
  else if(b.id==='wizbtn')fixWizard();
@@ -820,20 +821,74 @@ function catalog(){const out=[],seen=new Set(),add=(n,cat)=>{const k=nrm(n);if(k
 const UGE=12/52,UGE2=12/26,EN=1200;
 const FQ={1:'Hver måned',3:'Hvert kvartal',6:'Hvert halve år',12:'Én gang om året',24:'Hvert 2. år',[UGE]:'Hver uge',[UGE2]:'Hver 14. dag',[EN]:'Kun én gang'}; const FQS={1:'Hver md.',3:'Kvartal',6:'Halvår',12:'Årligt',24:'Hvert 2. år',[UGE]:'Hver uge',[UGE2]:'Hver 14. dag',[EN]:'Én gang'};
 const FQO=[[String(UGE),'Hver uge'],[String(UGE2),'Hver 14. dag'],['1','Hver måned'],['3','Hvert kvartal'],['6','Hvert halve år'],['12','Én gang om året'],['24','Hvert 2. år'],[String(EN),'Kun én gang']];
+const FQOG=[...FQO.slice(0,7),['g','Antal gange om året …'],FQO[7]];
 const MDN=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
-function mdB(x){const f=x.freq||1;return f>=EN?0:x.a/f} /* om måneden i gennemsnit */
+function nuMk(){return today.getFullYear()*12+today.getMonth()}
+function mkTekst(k){return k==null||isNaN(k)?'?':MDN[((k%12)+12)%12]+' '+Math.floor(k/12)}
+function fxMd0(x){const d=new Date(String(x.from).slice(0,7)+'-01T12:00');return d.getFullYear()*12+d.getMonth()}
+/* Antal gange om året (5-12-2026, Søren: »Den skal også vide, hvor mange gange den skal betales på et år«) */
+function fxPerAar(x){if(x.gange)return x.gange;const f=x.freq||1;if(f>=EN)return 0;return Math.round(12/f*1000)/1000}
+function fxGangeTekst(x){const n=fxPerAar(x);if(!n)return '';if(!x.gange&&(x.freq||1)===24)return 'hvert 2. år (½ gang om året)';return String(n).replace('.',',')+' '+(n===1?'gang':'gange')+' om året'}
+function fqNavn(x){return x.gange?x.gange+' gange om året':(FQ[x.freq||1]||'Hver måned')}
+function jaevn(n,m0){const l=[];for(let i=0;i<n;i++){const m=(m0+Math.round(i*12/n))%12;if(!l.includes(m))l.push(m)}for(let m=0;l.length<n&&m<12;m++)if(!l.includes(m))l.push(m);return l.sort((a,b)=>a-b)}
+/* Hvor mange betalinger falder i måned mk (år*12+måned)? Kan være en brøk ved uge/14. dag. */
+function fxAntalI(x,mk){const k0=fxMd0(x);if(!(mk>=k0))return 0;const f=x.freq||1;
+ if(x.gange&&x.gange<=12&&Array.isArray(x.mdr))return x.mdr.includes(mk%12)?1:0;
+ if(x.gange)return x.gange/12;
+ if(f<1)return 1/f;
+ if(f>=EN)return mk===k0?1:0;
+ return (mk-k0)%f===0?1:0}
+function fxBetaltTil(x,mk){let s=0;const k0=fxMd0(x);for(let k=k0;k<=mk&&k<k0+1200;k++){s+=fxAntalI(x,k);if(x.afb&&x.antal&&s>=x.antal)return x.antal}return s}
+function fxSlutMk(x){if(!x.afb||!x.antal)return null;let s=0;const k0=fxMd0(x);if(isNaN(k0))return null;for(let k=k0;k<k0+1200;k++){s+=fxAntalI(x,k);if(s>=x.antal-1e-9)return k}return null}
+/* Beløb i måned mk – en afbetaling stopper af sig selv efter sidste betaling */
+function fxBet(x,mk){let n=fxAntalI(x,mk);if(!n)return 0;const pr=(+x.a||0)+(+x.geb||0);
+ if(x.afb&&x.antal){const rest=x.antal-fxBetaltTil(x,mk-1);if(rest<=0)return 0;n=Math.min(n,rest)}return n*pr}
+function mdB(x){if(x.afb){const sl=fxSlutMk(x);if(sl!==null&&sl<nuMk())return 0}return ((+x.a||0)+(+x.geb||0))*fxPerAar(x)/12} /* om måneden i gennemsnit */
+function fxSaetGange(x,n){if(!n){delete x.gange;delete x.mdr;return}const m0=fxMd0(x)%12;
+ if(n<=12){if(x.gange!==n||!Array.isArray(x.mdr)||x.mdr.length!==n)x.mdr=jaevn(n,isNaN(m0)?today.getMonth():m0)}else delete x.mdr;
+ x.gange=n;x.freq=12/n;if(n<=12)setTimeout(()=>vaelgMdr(x),80)}
+/* Vælg hvilke måneder (krydser jan–dec). Antallet skal passe med »gange om året«. */
+function vaelgMdr(x){const n=x.gange;let v=new Set(x.mdr||[]);
+ const tegn=()=>{$('panel').innerHTML=`<div class="grip"></div><h1 style="font-size:24px;margin-bottom:6px">Hvilke måneder?</h1><p style="color:var(--mute);margin:0 0 12px;font-size:16px"><b style="color:var(--ink)">${esc(x.n)}</b> betales ${n} ${n===1?'gang':'gange'} om året. Vælg ${n} ${n===1?'måned':'måneder'} – valgt nu: <b style="color:var(--ink)">${v.size}</b>.</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${MDN.map((m,i)=>`<button class="chip${v.has(i)?' on':''}" data-mv="${i}" style="min-height:52px;font-size:17px;justify-content:center">${v.has(i)?'✓ ':''}${m.slice(0,3)}</button>`).join('')}</div><div class="hint" id="ferr"></div><button class="save" id="mok">Gem</button><button class="save ghost" id="mjaevn">Fordel jævnt</button><button class="save ghost" id="mback">‹ Tilbage</button>`;
+  $('panel').querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const i=+b.dataset.mv;v.has(i)?v.delete(i):v.add(i);tegn()});
+  $('mok').onclick=()=>{if(v.size!==n){$('ferr').textContent='Vælg præcis '+n+' – du har valgt '+v.size+'.';return}x.mdr=[...v].sort((a,b)=>a-b);close();save();render()};
+  $('mjaevn').onclick=()=>{const m0=fxMd0(x)%12;v=new Set(jaevn(n,isNaN(m0)?today.getMonth():m0));tegn()};
+  $('mback').onclick=()=>close()};
+ tegn();$('sheet').classList.add('open')}
+/* 💳 Afbetaling (5-12-2026, Søren: »Ting på afbetaling – alle mulige ting«). Kun oplysning – ingen råd. */
+function afbStatus(x){const nu=nuMk();let b=fxBetaltTil(x,nu-1);const i=fxAntalI(x,nu);if(i&&today.getDate()>=(x.day||1))b=Math.min(x.antal,b+i);b=Math.min(x.antal,Math.floor(b+1e-9));
+ const pr=(+x.a||0)+(+x.geb||0);return {betalt:b,slut:fxSlutMk(x),mangler:Math.max(0,x.antal-b)*pr,faerdig:b>=x.antal}}
+function afbVindue(x){
+ ask(x?'Ret afbetaling':'💳 Ny afbetaling',[{l:'Hvad er det?',ph:'fx TV, mobil, sofa, bil, briller, lån',v:x?x.n:''},{l:'Samlet pris (kr)',ph:'fx 12000',num:1,v:x&&x.pris?String(x.pris):''},{l:'Udbetaling (kr) – valgfri',ph:'fx 2000',num:1,v:x&&x.udb?String(x.udb):''},{l:'Beløb pr. betaling (kr)',ph:'fx 500',num:1,v:x?String(x.a):''},{l:'Hvor tit?',sel:FQOG.filter(o=>o[0]!==String(EN)),v:x?(x.gange?'g':String(x.freq||1)):'1'},{l:'Antal betalinger i alt (tom = regnes ud af prisen)',ph:'fx 20',num:1,v:x&&x.antal?String(x.antal):''},{l:'Første betaling (dato)',type:'date',ph:'',v:x&&x.from?String(x.from).slice(0,8)+String(x.day||1).padStart(2,'0'):iso(today)},{l:'Gebyr eller rente pr. betaling (kr) – valgfri',ph:'fx 29',num:1,v:x&&x.geb?String(x.geb):''},{l:'Antal gange om året (kun hvis du valgte »Antal gange om året«)',ph:'fx 10',num:1,v:x&&x.gange?String(x.gange):''}],
+  ([n,pris,udb,a,fq,ant,dato,geb,gn])=>{n=(n||'').trim();pris=num(pris)||0;udb=num(udb)||0;a=num(a)||0;geb=num(geb)||0;ant=Math.round(num(ant)||0);gn=Math.round(num(gn)||0);
+   if(!n||!(a>0))return 'Skriv både hvad det er og beløbet pr. betaling';
+   const egen=fq==='g';if(egen&&!(gn>=1&&gn<=52))return 'Skriv hvor mange gange om året (1–52)';
+   if(!ant){if(pris>0)ant=Math.ceil(Math.max(0,pris-udb)/a);if(!(ant>0))return 'Skriv hvor mange betalinger der er i alt – eller den samlede pris'}
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(dato||''))dato=iso(today);
+   const o={n,a,pris,udb,geb,antal:ant,freq:egen?12/gn:(+fq||1),from:dato.slice(0,7)+'-01',day:Math.min(31,Math.max(1,+dato.slice(8)||1)),cat:(x&&x.cat)||'andet',afb:1};
+   let y=x;if(y)Object.assign(y,o);else{y={id:uid(),...o};S.fix.push(y)}if(!geb)delete y.geb;if(!udb)delete y.udb;fxSaetGange(y,egen?gn:0);toast(x?'Afbetaling gemt':'Afbetaling tilføjet',null)},
+  x?()=>{S.fix.splice(S.fix.indexOf(x),1);toast('Afbetaling slettet',null)}:null)}
+function afbHtml(){const l=S.fix.filter(x=>x.afb),st=new Map(l.map(x=>[x,afbStatus(x)])),akt=l.filter(x=>!st.get(x).faerdig),fae=l.filter(x=>st.get(x).faerdig),nu=nuMk();
+ const pmd=akt.reduce((a,x)=>a+mdB(x),0),gaeld=akt.reduce((a,x)=>a+st.get(x).mangler,0);
+ return `<h2 id="s-afb">💳 Afbetalinger</h2><div class="card">`+(akt.length?akt.map(x=>{const s=st.get(x),pr=(+x.a||0)+(+x.geb||0),pct=Math.round(s.betalt/x.antal*100),tot=(+x.udb||0)+x.antal*pr,mer=x.pris?tot-x.pris:0,snart=s.slut!==null&&s.slut>=nu&&s.slut-nu<=2;
+   return `<button class="row" data-afb="${x.id}" style="display:block;text-align:left;width:100%"><span style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:18px">${esc(x.n)}</b><span class="amt out">−${kr(pr)} kr</span></span><small style="display:block">${fqNavn(x)}${x.gange?'':' · '+fxGangeTekst(x)}</small><span style="display:block;font-size:17px;margin-top:6px"><b>Betalt ${s.betalt} af ${x.antal} gange</b> · Mangler ${kr(s.mangler)} kr · Sidste betaling: ${mkTekst(s.slut)}</span><span style="display:block;height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0 4px"><span style="display:block;height:100%;width:${pct}%;background:#22c55e"></span></span>${mer>0.5?`<small style="display:block">Du betaler i alt ${kr(tot)} kr – ${kr(mer)} kr mere end prisen.</small>`:''}${snart?`<small style="display:block">🔔 Sidste afbetaling på ${esc(x.n)} i ${mkTekst(s.slut)}</small>`:''}</button>`}).join('')+
+   `<div class="row" style="border-top:1px solid var(--line);border-radius:0"><span class="grow"><b>Afbetalinger i alt pr. måned</b><small>i gennemsnit</small></span><span class="amt out">−${kr(pmd)} kr</span></div><div class="row" style="border-radius:0"><span class="grow"><b>Samlet gæld tilbage</b></span><span class="amt out">${kr(gaeld)} kr</span></div>`
+   :'<p class="empty">Ingen afbetalinger. Har du købt noget på afbetaling – fx TV, mobil, sofa eller bil – så skriv det her.</p>')+
+  `<button class="dbtn" id="afbny" style="width:100%;margin-top:8px">＋ Ny afbetaling</button></div>`+
+  (fae.length?`<details style="margin:8px 0 14px"><summary style="cursor:pointer;font-weight:700;padding:10px 4px">✅ Betalt færdig (${fae.length})</summary><div class="card">${fae.map(x=>`<button class="row" data-afb="${x.id}"><span class="grow"><b>${esc(x.n)}</b><small>Sidste betaling: ${mkTekst(fxSlutMk(x))}</small></span><span class="amt">${kr(x.antal*((+x.a||0)+(+x.geb||0)))} kr</span></button>`).join('')}</div></details>`:'')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-afb],#afbny');if(!b||b.closest('#panel'))return;if(b.id==='afbny')afbVindue();else{const x=S.fix.find(y=>y.id===b.dataset.afb);if(x)afbVindue(x)}});
 function fqTrin(f){f=f||1;return f<1?1:f} /* hvor mange måneder mellem bogføringer */
 function fqBel(x){const f=x.freq||1;return f<1?x.a/f:x.a} /* beløb i en måned, hvor den kommer */
 function mdTekst(v){const d=new Date(String(v).slice(0,7)+'-01T12:00');return isNaN(d)?'':MDN[d.getMonth()]+' '+d.getFullYear()}
 function mdValg(x){const start=new Date(today.getFullYear(),today.getMonth(),1,12),l=[];const v=x&&x.from?String(x.from).slice(0,7)+'-01':iso(start);
  if(v<iso(start))l.push([v,mdTekst(v)+' (som nu)']);for(let i=0;i<24;i++){const d=new Date(start.getFullYear(),start.getMonth()+i,1,12);l.push([iso(d),mdTekst(iso(d))])}return l}
-function komMdr(x){const f=x.freq||1;if(!x.from||f<3||f>=EN)return '';if(f===24)return MDN[new Date(x.from.slice(0,7)+'-01T12:00').getMonth()]+' (hvert 2. år)';const m0=new Date(x.from.slice(0,7)+'-01T12:00').getMonth(),l=[];for(let k=0;k<12;k+=f)l.push(MDN[(m0+k)%12]);return l.join(', ')}
-function fixInfo(x){const f=x.freq||1;if(f>=EN)return 'Kommer i '+mdTekst(x.from)+' (d. '+(x.day||1)+'.)';const k=komMdr(x);return '= '+kr(mdB(x))+' kr om måneden · '+kr(mdB(x)*12)+' kr om året'+(k?' · kommer i '+k:'')}
+function komMdr(x){if(x.gange)return x.gange<=12&&Array.isArray(x.mdr)?x.mdr.map(i=>MDN[i]).join(', '):'';const f=x.freq||1;if(!x.from||f<3||f>=EN)return '';if(f===24)return MDN[new Date(x.from.slice(0,7)+'-01T12:00').getMonth()]+' (hvert 2. år)';const m0=new Date(x.from.slice(0,7)+'-01T12:00').getMonth(),l=[];for(let k=0;k<12;k+=f)l.push(MDN[(m0+k)%12]);return l.join(', ')}
+function fixInfo(x){const f=x.freq||1;if(f>=EN&&!x.gange)return 'Kommer i '+mdTekst(x.from)+' (d. '+(x.day||1)+'.)';const k=komMdr(x);return '= '+(x.gange?'':fxGangeTekst(x)+' · ')+kr(mdB(x))+' kr om måneden · '+kr(mdB(x)*12)+' kr om året'+(k?' · kommer i '+k:'')}
 function fixMdr(){const start=new Date(today.getFullYear(),today.getMonth(),1,12),l=[];for(let i=0;i<12;i++){const m=new Date(start.getFullYear(),start.getMonth()+i,1,12),mk=m.getFullYear()*12+m.getMonth();let sum=0;
- S.fix.forEach(x=>{if(!x.from)return;const fd=new Date(String(x.from).slice(0,7)+'-01T12:00'),fk=fd.getFullYear()*12+fd.getMonth();if(mk>=fk&&(mk-fk)%fqTrin(x.freq)===0)sum+=fqBel(x)});l.push([m,sum])}
+ S.fix.forEach(x=>{sum+=fxBet(x,mk)});l.push([m,sum])}
  const snit=l.reduce((a,x)=>a+x[1],0)/12,mx=Math.max(1,...l.map(x=>x[1]));
  return `<details style="margin:8px 0 0"><summary style="cursor:pointer;font-weight:700;padding:10px 4px">📅 Hvad kommer hvornår? (de næste 12 måneder)</summary>`+l.map(([m,v])=>{const dyr=v>snit*1.15&&v>0;return `<div style="display:flex;align-items:center;gap:8px;margin:6px 4px;font-size:15px"><span style="width:96px">${MDN[m.getMonth()].slice(0,3)} ${m.getFullYear()}</span><span style="flex:1;height:12px;background:var(--line);border-radius:6px;overflow:hidden"><span style="display:block;height:100%;width:${Math.round(v/mx*100)}%;background:${dyr?'#e8364f':'var(--mute)'}"></span></span><b style="width:92px;text-align:right${dyr?';color:#e8364f':''}">${kr(v)} kr</b></div>`}).join('')+`<p style="font-size:14px;color:var(--mute);margin:6px 4px 0">Røde måneder er dyrere end normalt – fx når forsikringer eller årlige regninger kommer.</p></details>`}
-function fixMonthly(){return S.fix.reduce((a,x)=>a+mdB(x),0)}
+function fixMonthly(uden){return S.fix.filter(x=>!(uden&&x.afb)).reduce((a,x)=>a+mdB(x),0)}
 const INS=['Tryg','Alm. Brand','Codan','If (tidl. Topdanmark)','GF Forsikring','Gjensidige','LB Forsikring','Købstædernes Forsikring','TJM Forsikring','Sygeforsikring "danmark"','Dansk Sundhedssikring','PFA','Danica Pension','Velliv','AP Pension','PensionDanmark','Agria Dyreforsikring','Andet selskab'];
 const LEJE=[['Leasing af bil',1,'transport'],['Leasing af elbil',1,'transport'],['Leje af el-cykel eller cykel (fx Swapfiets)',1,'transport'],['Leje af parkeringsplads',1,'transport'],['Leje af garage',1,'transport'],['Leje af depotrum / opbevaring',1,'andet'],['Leje af trailer eller værktøj',12,'andet'],['Leasing af mobil',1,'abon'],['Leasing af computer eller tablet',1,'abon'],['Leje af router eller tv-boks',1,'abon'],['Leje af vaskemaskine eller hvidevarer',1,'bolig'],['Leje af møbler',1,'bolig'],['Leje af varmepumpe eller solceller',1,'bolig'],['Leje af kolonihave',12,'fritid'],['Leje af sommerhus eller feriebolig',12,'fritid'],['Leje af festtøj (kjole, jakkesæt)',12,'toj'],['Leje af babyudstyr eller legetøj',1,'born'],['Leje af hjælpemidler',1,'sundhed'],['Anden leje eller leasing',1,'andet']];
 const HOUSE=[
@@ -1236,7 +1291,7 @@ function fixWizard(){let i=0,val='',fq=1,fresh=false;const from=iso(new Date(tod
  const put=(w,a,f)=>{const ex=find(w[1]);if(ex)Object.assign(ex,{a,freq:f});else S.fix.push({id:uid(),n:w[1],a,cat:w[2],day:1,freq:f,from});const per=S.fix.filter(x=>x.cat===w[2]).reduce((t,x)=>t+mdB(x),0);if((S.bud[w[2]]||0)<per)S.bud[w[2]]=Math.ceil(per/50)*50;save()};
  const head=()=>`<div class="grip"></div><div class="wprog"><button class="sm wb" id="wback" ${i===0?'style="visibility:hidden"':''}>‹ Tilbage</button><span>${Math.min(i+1,WZ.length)} af ${WZ.length}</span><button class="sm" id="wstop">Færdig</button></div><div class="wbar"><i style="width:${i/WZ.length*100}%"></i></div>`;
  const ask=()=>{if(i>=WZ.length)return done();const w=WZ[i],ex=find(w[1]),C=CATS[w[2]];
-  $('panel').innerHTML=head()+`<div class="wq"><div class="wi" style="background:${C.c}">${ic(w[4])}</div><h1>${esc(w[0])}</h1>${ex?`<p>I betaler nu <b style="color:var(--ink)">${kr(ex.a)} kr ${FQ[ex.freq||1].toLowerCase()}</b></p>`:''}</div>
+  $('panel').innerHTML=head()+`<div class="wq"><div class="wi" style="background:${C.c}">${ic(w[4])}</div><h1>${esc(w[0])}</h1>${ex?`<p>I betaler nu <b style="color:var(--ink)">${kr(ex.a)} kr ${(FQ[ex.freq||1]||(ex.gange?ex.gange+' gange om året':'')).toLowerCase()}</b></p>`:''}</div>
   <div class="yn">${ex?`<button class="yes" id="wkeep">Det passer</button><button id="wedit">Ret beløbet</button><button id="wno" style="grid-column:1/-1;color:var(--red)">Det betaler vi ikke mere</button>`:`<button class="yes" id="wyes">Ja</button><button id="wno">Nej</button>`}</div>`;
   wire();
   if(ex){$('wkeep').onclick=()=>{i++;ask()};$('wedit').onclick=()=>{val=String(ex.a).replace('.',',');fresh=true;fq=ex.freq||1;amount()};$('wno').onclick=()=>{S.fix=S.fix.filter(x=>x!==ex);save();i++;ask()}}
