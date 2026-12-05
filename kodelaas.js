@@ -257,8 +257,6 @@
   }
 
   // Ejeren kan ikke ændre en brugers kode herfra – det gøres i Kontrolcentret (Sørens regel 5-12-2026)
-  window.laasEjerHTML = function () { return '' };
-  window.laasEjer = function () { kunKontrolcenter() };
 
   // Start: lås appen, hvis man har valgt kode på hele appen
   visAppLaas();

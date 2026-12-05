@@ -25,22 +25,8 @@ function styringGenveje() {
   if (css) css += '@media(min-width:761px){.tiles:has(>.tile:nth-child(4):last-child){grid-template-columns:1fr 1fr}}';
   if (st.textContent !== css) st.textContent = css;
 }
-// Ejeren kan se appen, som en anden person ser den – uden at bruge personens kode. Slutter, når appen lukkes.
+// »Se appen som …« er fjernet (5-12-2026) – det findes kun i Kontrolcentret.
 var proevSom = null;
-function proevStart(kode) {
-  var x = (ejerListe || []).find(function (y) { return y.kode === kode }); if (!x || !erEjer()) return;
-  proevSom = { navn: x.navn || x.kode, dele: x.dele && x.dele.length ? x.dele : null };
-  if (dlg.open) dlg.close();
-  side = 'forside'; vis(); styringGenveje(); proevBar(); scrollTo(0, 0);
-}
-function proevStop() { proevSom = null; side = 'forside'; vis(); styringGenveje(); proevBar() }
-function proevBar() {
-  var b = document.getElementById('proevbar');
-  if (proevSom && !b) { b = document.createElement('div'); b.id = 'proevbar'; b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:50;background:#1e3a5f;color:#fff;padding:max(8px,env(safe-area-inset-top)) 12px 8px;display:flex;gap:10px;align-items:center;font-size:16px'; document.body.appendChild(b) }
-  if (b && proevSom) { b.innerHTML = '<span style="flex:1">👁️ Sådan ser <b>' + esc(proevSom.navn) + '</b> appen</span><button onclick="proevStop()" style="font:inherit;font-weight:700;border:0;border-radius:12px;padding:9px 16px;background:#fff;color:#1e3a5f">Stop</button>' }
-  else if (b) b.remove();
-  document.body.style.paddingTop = proevSom ? '56px' : '';
-}
 function styringMaa(del) {
   if (styringSkjult(del)) return false;
   if (proevSom && erEjer()) return !proevSom.dele || proevSom.dele.indexOf(del) >= 0 || del === 'forside';
@@ -123,51 +109,7 @@ document.addEventListener('visibilitychange', function () {
 setInterval(function () { styringStart() }, 5 * 60000);
 styringStart();
 
-// ================= Ejerens side =================
-var styrEjer = { indstil: null, brug: null };
-async function styringHent() {
-  try { styrEjer.indstil = await rpc('ejer_hent_indstil', { k: ejerKode() }) } catch (e) { styrEjer.indstil = null }
-  try { styrEjer.brug = await rpc('ejer_brug', { k: ejerKode() }) } catch (e) { styrEjer.brug = null }
-}
-function styrMin(m) { m = +m || 0; return m >= 60 ? Math.floor(m / 60) + ' t ' + (m % 60) + ' min' : m + ' min' }
-function styrDato(d) { return d ? new Date(d).toLocaleDateString('da-DK', { day: 'numeric', month: 'short', year: 'numeric' }) : '' }
-
-function styringEjerHTML() {
-  var b = styrEjer.brug, s = styrEjer.indstil || {}, h = '';
-  // Vejledning til nye brugere
-  h += '<details style="background:var(--felt);border-radius:14px;padding:12px;margin:10px 0"><summary style="font-weight:800;font-size:17px;cursor:pointer">📲 Vejledning til nye brugere</summary>' +
-    '<p style="margin:8px 0">6 billeder, der viser, hvordan man lægger appen på telefonen. Send dem sammen med link og kode.</p>' +
-    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">' + [1, 2, 3, 4, 5, 6].map(function (i) { return '<img src="vejledning/' + i + '.jpg" alt="Trin ' + i + '" style="width:100%;border-radius:8px">' }).join('') + '</div>' +
-    '<button class="b" style="width:100%;margin-top:10px" onclick="styringSendVejledning()">📤 Send vejledningen</button>' +
-    '<p class="muted" style="font-size:15px;margin-bottom:0">På din PC ligger billederne også på skrivebordet i mappen »Vejledning til Budget og Mad«.</p></details>';
-  // Brug
-  h += '<details open style="background:var(--felt);border-radius:14px;padding:12px;margin:10px 0"><summary style="font-weight:800;font-size:17px;cursor:pointer">📊 Hvad bruger folk appen til?</summary>';
-  if (!b) h += '<p class="muted">Kan ikke hente tallene lige nu.</p>';
-  else {
-    h += '<div style="display:flex;gap:8px;margin:10px 0;text-align:center">' + [['I dag', b.idag], ['7 dage', b.uge], ['30 dage', b.maaned]].map(function (t) { return '<div style="flex:1;background:var(--card);border-radius:12px;padding:8px"><div style="font-size:24px;font-weight:800">' + (+t[1] || 0) + '</div><div class="muted" style="font-size:15px">brugere ' + t[0] + '</div></div>' }).join('') + '</div>';
-    var dele = Object.keys(b.dele || {}).map(function (k) { return [k, +b.dele[k] || 0] }).sort(function (a, c) { return c[1] - a[1] }), max = dele.length ? Math.max(1, dele[0][1]) : 1;
-    h += '<b>Tid i hver del (30 dage)</b>';
-    h += dele.length ? dele.map(function (d) { return '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:16px"><span>' + esc(STYR_NAVN[d[0]] || d[0]) + '</span><b>' + styrMin(d[1]) + '</b></div><div style="height:12px;background:var(--card);border-radius:6px;overflow:hidden"><div style="height:100%;width:' + Math.max(3, Math.round(d[1] / max * 100)) + '%;background:var(--grad,var(--acc));border-radius:6px"></div></div></div>' }).join('') : '<p class="muted">Ingen tal endnu.</p>';
-  }
-  h += '<p class="muted" style="font-size:15px;margin-bottom:0">Tallene viser kun dem, der selv har sagt ja til brugstal. Du ser kun tid og dele – aldrig deres egne tal.</p></details>';
-  // Besked, dagens ret, pause
-  var navne = []; try { navne = (typeof STD_OPSKRIFTER !== 'undefined' ? STD_OPSKRIFTER : []).concat(D.opskrifter || []).map(function (o) { return o.navn }).filter(Boolean) } catch (e) { }
-  navne = navne.filter(function (n, i) { return navne.indexOf(n) === i }).slice(0, 2000);
-  h += '<p class="muted" style="font-size:15px">📣 Besked til alle, dagens ret og pause: Koder og beskeder laves i 🎛️ Kontrolcentret.</p>';
-  return h;
-}
-function styringGemIndstil(){kunKontrolcenter()}
-
-function styringKodeHTML(x) {
-  if (x.ejer) return '';
-  var h = '', u = styrEjer.brug && styrEjer.brug.koder && styrEjer.brug.koder[x.kode];
-  if (u) h += '<div style="font-size:16px;margin-top:4px">📊 Sidste 7 dage: brugt ' + (+u.dage7 || 0) + ' af 7 dage · ' + styrMin(u.min7) + (u.top ? ' · mest ' + esc(STYR_NAVN[u.top] || u.top) : '') + '</div>';
-  if (x.dele && x.dele.length) h += '<div style="font-size:16px;margin-top:4px">🔐 Må kun se: ' + (x.dele.filter(function (d) { return ANDRE_DELE.indexOf(d) >= 0 }).map(function (d) { return esc(STYR_NAVN[d] || d) }).join(', ') || 'ingen af de 4') + (x.dele_til ? ' <span class="muted">(prøvetid til ' + styrDato(x.dele_til) + ', så alt)</span>' : '') + '</div>';
-  if (x.udloeb) h += '<div style="font-size:16px;margin-top:4px">⏳ Slukker selv efter ' + styrDato(x.udloeb) + '</div>';
-  return h;
-}
-function styringAdgang(){kunKontrolcenter()}
-function styringGemAdgang(){kunKontrolcenter()}
+// Ejerens side (koder, adgang, pause, besked til alle, brugstal) er fjernet 5-12-2026 – det hele ligger i 🎛️ Kontrolcentret.
 
 // ================= Beskyttelse mod kopiering (ikke for ejeren) =================
 // Skærmbilleder kan ikke stoppes på iPhone/PC. Men tekst og billeder kan ikke markeres, kopieres eller gemmes med langt tryk,
@@ -200,12 +142,3 @@ setInterval(styringGenveje, 3000);
 // Forsiden er tegnet, før denne fil er læst: tegn den igen med de dele, koden må se
 if (!styringMaa(side)) { side = 'forside'; localStorage.setItem(KEY + '-side', side) }
 vis();
-
-async function styringSendVejledning() {
-  var tekst = 'Sådan lægger du Budget og Mad på din telefon 📲 Følg billederne 1 til 6. (6 er til Android.)';
-  try {
-    var filer = await Promise.all([1, 2, 3, 4, 5, 6].map(function (i) { return fetch('vejledning/' + i + '.jpg').then(function (r) { return r.blob() }).then(function (b) { return new File([b], 'vejledning-' + i + '.jpg', { type: 'image/jpeg' }) }) }));
-    if (navigator.canShare && navigator.canShare({ files: filer })) { await navigator.share({ title: 'Vejledning til Budget og Mad', text: tekst, files: filer }); return }
-  } catch (e) { if (e && e.name === 'AbortError') return }
-  alert('Din browser kan ikke sende billeder herfra. Brug billederne i mappen »Vejledning til Budget og Mad« på skrivebordet, eller send dem fra din telefon.');
-}

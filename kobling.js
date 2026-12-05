@@ -1967,37 +1967,7 @@ function beskedHtml(b, mig) {
   }
   setTimeout(tjekSvar, 4000);
 
-  // ----- Ejerens indbakke -----
-  window.visIndbakke = async function (aaben) {
-    dlgin.innerHTML = '<h2>📥 Beskeder fra brugerne</h2><p class="muted" style="margin-top:-4px">Kun du kan se dette.</p><div id="indb"><p class="muted">Henter …</p></div><div class="row" style="margin-top:12px"><button class="l" style="flex:1" onclick="visIndstillinger()">‹ Tilbage</button></div>';
-    if (!dlg.open) dlg.showModal();
-    var el = document.getElementById('indb'), l;
-    try { l = await rpc('ejer_beskeder', { k: ejerKode() }) } catch (e) { l = undefined }
-    if (!Array.isArray(l)) { el.innerHTML = '<div style="background:#fff7ed;border-radius:14px;padding:12px"><b>Beskeder er ikke slået til endnu.</b><p>Det skal gøres én gang i Supabase:</p><ol><li>Tryk på knappen herunder – så kopieres opsætningen, og Supabase åbner.</li><li>Sæt ind (hold fingeren → Indsæt) og tryk <b>Run</b>.</li></ol><button class="b" style="width:100%" onclick="kopierBeskedSql()">📋 Kopiér og åbn Supabase</button></div>'; return }
-    var tr = {}; l.forEach(function (b) { (tr[b.kode] = tr[b.kode] || []).push(b) });
-    var koder = Object.keys(tr).sort(function (a, b) { return new Date(tr[b][tr[b].length - 1].dato) - new Date(tr[a][tr[a].length - 1].dato) });
-    if (!koder.length) { el.innerHTML = '<p class="muted">Ingen har skrevet endnu.</p>'; return }
-    el.innerHTML = koder.map(function (k) {
-      var t = tr[k], nye = t.filter(function (b) { return !b.fra_ejer && !b.laest }).length, navn = (t.find(function (b) { return b.navn }) || {}).navn || 'Ukendt';
-      return '<details class="card indbk" ' + (aaben === k ? 'open' : '') + ' ontoggle="if(this.open)rpc(\'ejer_laest\',{k:ejerKode(),til:\'' + k + '\'}).catch(function(){})"><summary><b>👤 ' + esc(navn) + '</b> ' + (nye ? '<span class="nyb">' + nye + ' ny' + (nye > 1 ? 'e' : '') + '</span>' : '') + '<br><span class="muted" style="font-size:14px">' + esc((t[t.length - 1].tekst || '📷 billede').slice(0, 60)) + '</span></summary>' +
-        '<div class="bsktraad">' + t.map(function (b) { return beskedHtml(b, false) }).join('') + '</div>' +
-        '<p class="muted" style="font-size:15px;margin:8px 0 0">Koder og beskeder laves i 🎛️ Kontrolcentret.</p></details>';
-    }).join('');
-  };
-  window.ejerSvar = function () { kunKontrolcenter() };
-  window.kopierBeskedSql = async function () {
-    try { var sql = await (await fetch('supabase-beskeder.sql', { cache: 'no-store' })).text(); await navigator.clipboard.writeText(sql); toast('Opsætningen er kopieret 📋') } catch (e) { alert('Kunne ikke kopiere. Filen hedder supabase-beskeder.sql på GitHub.') }
-    window.open(LOGIN.url.replace('https://', 'https://supabase.com/dashboard/project/').replace('.supabase.co', '') + '/sql/new', '_blank');
-  };
-  // Knap i Indstillinger – kun for ejeren
-  var vi2 = visIndstillinger;
-  visIndstillinger = function () {
-    vi2.apply(this, arguments);
-    if (!erEjer()) return;
-    var k = document.createElement('button'); k.className = 'b'; k.style.cssText = 'width:100%;margin:8px 0;min-height:56px;font-size:18px'; k.textContent = '📥 Beskeder fra brugerne'; k.onclick = function () { visIndbakke() };
-    var h2 = dlgin.querySelector('h2'); if (h2) h2.after(k);
-    rpc('ejer_beskeder', { k: ejerKode() }).then(function (l) { if (!Array.isArray(l)) return; var n = l.filter(function (b) { return !b.fra_ejer && !b.laest }).length; if (n) k.textContent = '📥 Beskeder fra brugerne (' + n + ' nye)' }).catch(function () {});
-  };
+  // Ejerens indbakke er fjernet 5-12-2026 – beskeder fra brugerne læses i 🎛️ Kontrolcentret.
   var st = document.createElement('style');
   st.textContent = '.bsktraad{max-height:45vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 0}.bsk{max-width:85%;align-self:flex-start;background:var(--felt,#f3f4f6);border-radius:16px 16px 16px 4px;padding:8px 12px;font-size:16px}.bsk.egen{align-self:flex-end;background:#dcfce7;border-radius:16px 16px 4px 16px}.bsk img{display:block;max-width:100%;border-radius:10px;margin-top:6px}.bsk span{display:block;font-size:12px;color:#6b7280;margin-top:4px}.indbk summary{cursor:pointer;list-style:none}.nyb{background:#e11d48;color:#fff;border-radius:10px;padding:1px 8px;font-size:13px;margin-left:6px}';
   document.head.appendChild(st);
@@ -2388,7 +2358,7 @@ function boefKort() {
   visIndstillinger = function () {
     vi4.apply(this, arguments);
     stedTael('indstillinger');
-    if (!erEjer()) return;
+    return; // ejerens knap »Hvor bruger folk appen?« er fjernet – statistik ligger i Kontrolcentret
     var k = document.createElement('button'); k.className = 'b'; k.style.cssText = 'width:100%;margin:0 0 8px;min-height:56px;font-size:18px'; k.textContent = '📍 Hvor bruger folk appen?'; k.onclick = function () { visSteder() };
     var b = [].slice.call(dlgin.querySelectorAll('button')).find(function (x) { return /Beskeder fra brugerne/.test(x.textContent) });
     if (b) b.after(k); else { var h2 = dlgin.querySelector('h2'); if (h2) h2.after(k) }
@@ -2402,23 +2372,7 @@ function boefKort() {
   }
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
   window.stedNavn = navn;
-  window.visSteder = async function () {
-    dlgin.innerHTML = '<h2>📍 Hvor bruger folk appen?</h2><p class="muted" style="margin-top:-4px">Kun du kan se dette. Du ser kun, hvilke steder i appen de åbner – aldrig hvad de skriver, deres tal eller billeder. Kun folk, der har sagt ja til brugsstatistik, er med. Sidste 30 dage.</p><div id="stedliste"><p class="muted">Henter …</p></div><div class="row" style="margin-top:12px"><button class="l" style="flex:1" onclick="visIndstillinger()">‹ Tilbage</button></div>';
-    if (!dlg.open) dlg.showModal();
-    var el = document.getElementById('stedliste'), l;
-    try { l = await rpc('ejer_brug_steder', { k: ejerKode() }) } catch (x) { l = 'fejl' }
-    if (!Array.isArray(l)) { el.innerHTML = '<div style="background:#fff7ed;border-radius:14px;padding:12px"><b>Det er ikke slået til endnu.</b><p>Det skal gøres én gang i Supabase:</p><ol><li>Tryk på knappen herunder – så kopieres opsætningen, og Supabase åbner.</li><li>Sæt ind (hold fingeren → Indsæt) og tryk <b>Run</b>.</li></ol><button class="b" style="width:100%" onclick="kopierStederSql()">📋 Kopiér og åbn Supabase</button></div>'; return }
-    if (!l.length) { el.innerHTML = '<p>Ingen tal endnu. De kommer, når folk bruger appen og har sagt ja til brugsstatistik.</p>'; return }
-    el.innerHTML = l.map(function (p) {
-      var st = Object.keys(p.steder || {}).map(function (k) { return [k, +p.steder[k] || 0] }).sort(function (a, b) { return b[1] - a[1] }), mx = st.length ? Math.max(1, st[0][1]) : 1;
-      return '<details style="background:var(--felt,#f3f4f6);border-radius:14px;padding:10px 12px;margin:8px 0"><summary style="font-weight:800;font-size:17px;cursor:pointer">' + e(p.navn || p.kode) + ' <span class="muted" style="font-weight:400;font-size:15px">· sidst ' + e(new Date(p.sidst).toLocaleDateString('da-DK', { day: 'numeric', month: 'short' })) + ' · ' + (+p.dage || 0) + ' dage</span></summary>' +
-        st.map(function (x) { return '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:16px"><span>' + e(navn(x[0])) + '</span><b>' + x[1] + ' gange</b></div><div style="height:10px;background:#fff;border-radius:5px;overflow:hidden"><div style="height:100%;width:' + Math.max(3, Math.round(x[1] / mx * 100)) + '%;background:var(--acc,#2f7d4f);border-radius:5px"></div></div></div>' }).join('') + '</details>';
-    }).join('');
-  };
-  window.kopierStederSql = async function () {
-    try { var sql = await (await fetch('supabase-brug-steder.sql', { cache: 'no-store' })).text(); await navigator.clipboard.writeText(sql); toast('Opsætningen er kopieret 📋') } catch (x) { alert('Kunne ikke kopiere. Filen hedder supabase-brug-steder.sql på GitHub.') }
-    window.open(LOGIN.url.replace('https://', 'https://supabase.com/dashboard/project/').replace('.supabase.co', '') + '/sql/new', '_blank');
-  };
+
 })();
 
 // ===== Højre-til-venstre, stavekontrol og brugerens egne tekster (ejeren 4.12.2026) =====
