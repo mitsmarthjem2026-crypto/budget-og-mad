@@ -14,6 +14,9 @@ function helligdage(y){if(_hCache[y])return _hCache[y];const p=paaske(y),r={};
   fast('12-24','Juleaften',0);fast('12-25','Juledag',1);fast('12-26','2. juledag',1);fast('12-31','Nytårsaften',0);
   return _hCache[y]=r}
 window.kalHelligdag=ds=>helligdage(+ds.slice(0,4))[ds]||null;
+// version 232: jul og nytår får deres egne ikoner (juleaften et stort juletræ) – de andre helligdage beholder flaget
+const KIKON={'12-24':['🎄',1],'12-25':['🎅',0],'12-26':['⭐',0],'12-31':['🎆',0],'01-01':['🎆',0]};
+function kIkon(ds,tag,stor){const k=KIKON[String(ds||'').slice(5)];if(!k)return `<${tag} class="kflag${stor?' kstor':''}"></${tag}>`;return `<${tag} class="kemo${k[1]?' kjul':''}${stor?' kstor':''}" aria-hidden="true">${k[0]}</${tag}>`}
 
 // ---------- Farver pr. slags aftale ----------
 const KFARVER=[['groen','#22c55e','Andet'],['rod','#ef4444','Sundhed'],['pink','#ec4899','Fest'],['blaa','#3b82f6','Arbejde og skole'],['orange','#f97316','Sport'],['lilla','#8b5cf6','Rejse'],['gul','#eab308','Familie'],['turkis','#14b8a6','Hjemme']];
@@ -24,10 +27,10 @@ const kFarve=x=>fHex(kFarveNavn(x));
 
 // ---------- Helligdage med i dagens ting ----------
 const _dt=dagensTing;
-dagensTing=function(ds){const h=kalHelligdag(ds);return h?[{t:'h',navn:h.navn,hel:h.hel},..._dt(ds)]:_dt(ds)};
+dagensTing=function(ds){const h=kalHelligdag(ds);return h?[{t:'h',navn:h.navn,hel:h.hel,ds},..._dt(ds)]:_dt(ds)};
 const _li=kTingLi;
 kTingLi=function(z,ds){
-  if(z.t==='h')return `<li class="kting khel"><span class="ktid"><span class="kflag kstor"></span></span><span class="n"><b>${esc(z.navn)}</b><br><span class="muted">${z.hel?'Helligdag':'Mærkedag'}${ds?' · '+kPaen(ds):''}</span></span></li>`;
+  if(z.t==='h')return `<li class="kting khel"><span class="ktid">${kIkon(z.ds||ds,'span',1)}</span><span class="n"><b>${esc(z.navn)}</b><br><span class="muted">${z.hel?'Helligdag':'Mærkedag'}${ds?' · '+kPaen(ds):''}</span></span></li>`;
   const s=_li(z,ds);if(z.t!=='a')return s.replace('<li class="kting">','<li class="kting kfod">');
   const c=kFarve(z.x);return s.replace('<li class="kting">',`<li class="kting kaft" style="--kf:${c}">`)};
 kalInfo=function(){const t=dagensTing(iso(new Date()));const f=t.find(z=>z.t==='f');if(f)return '🎂 '+f.k.navn+' har fødselsdag';
@@ -46,7 +49,7 @@ const kalMaaned=function(){const idag=iso(new Date()),valgt=window._kd||idag,m=w
   for(let d=1;d<=antal;d++){const ds=m+'-'+String(d).padStart(2,'0'),t=dagensTing(ds),h=t.find(z=>z.t==='h'),fod=t.some(z=>z.t==='f'),af=t.filter(z=>z.t==='a');
     const prik=[...(fod?['<em style="--kf:#ec4899">🎂</em>']:[]),...af.map(z=>`<em style="--kf:${kFarve(z.x)}">${kEmo(z.x.titel)||''}</em>`),...(D.kalNoter&&D.kalNoter[ds]?['<em style="--kf:#94a3b8">✏️</em>']:[])].slice(0,3).join('');
     const kl=['kdag',ds===idag?'idag':'',ds===valgt?'valgt':'',(start+d-1)%7>4?'weekend':'',h?(h.hel?'khelig':'kmaerke'):'',fod?'kfodsel':'',af.length?'kharaft':''].filter(Boolean).join(' ');
-    celler+=`<button class="${kl}" style="--i:${n++}" onclick="kalTryk('${ds}')" title="${h?esc(h.navn):''}">${ds===idag?'<span class="kidag">I DAG</span>':''}<b>${d}</b>${h?'<u class="kflag"></u>':''}<i>${prik}</i></button>`}
+    celler+=`<button class="${kl}" style="--i:${n++}" onclick="kalTryk('${ds}')" title="${h?esc(h.navn):''}">${ds===idag?'<span class="kidag">I DAG</span>':''}<b>${d}</b>${h?kIkon(ds,'u'):''}<i>${prik}</i></button>`}
   const t=dagensTing(valgt),vd=kDag(valgt);let naeste=[];const d0=kDag(idag);
   for(let i=1;i<=60&&naeste.length<6;i++){const d=new Date(d0);d.setDate(d.getDate()+i);const ds=iso(d);dagensTing(ds).forEach(z=>{if(naeste.length<6)naeste.push(kTingLi(z,ds))})}
   const vh=kalHelligdag(valgt),tom=TOM[vd.getDate()%TOM.length];
@@ -58,7 +61,7 @@ const kalMaaned=function(){const idag=iso(new Date()),valgt=window._kd||idag,m=w
   <div class="kstryg muted">👈 Stryg for at skifte måned 👉</div>
   <div class="row" style="margin-top:10px"><button class="l" style="flex:1" onclick="kalVaelg('${idag}')">⭐ I dag</button><label class="l kfind" style="flex:1">🔎 Find dag<input type="date" value="${valgt}" onchange="if(this.value)kalVaelg(this.value)"></label></div></div>
   <div class="card kdagkort"><div class="kstordag" style="--g1:${MGRAD[mo-1].split(',')[0]};--g2:${MGRAD[mo-1].split(',')[1]}"><b>${vd.getDate()}</b><span>${UGD[vd.getDay()].replace(/^./,c=>c.toUpperCase())}<br>${MDR[vd.getMonth()]} ${vd.getFullYear()}${valgt===idag?' · i dag ⭐':''}</span><button class="kseddag" style="margin-left:auto" onclick="kSaetVis('dag')">📄 Se dagen</button></div>
-  ${vh?`<div class="khelbar"><span class="kflag"></span> ${esc(vh.navn)}${vh.hel?' – helligdag':''}</div>`:''}
+  ${vh?`<div class="khelbar">${kIkon(valgt,'span')} ${esc(vh.navn)}${vh.hel?' – helligdag':''}</div>`:''}
   <ul class="list">${t.filter(z=>z.t!=='h').length?t.filter(z=>z.t!=='h').map(z=>kTingLi(z)).join(''):`<li class="empty ktom" style="justify-content:center">${tom}</li>`}</ul>
   <label class="kdagnotelab">✏️ Noter til dagen</label><textarea class="kskriv" rows="${Math.max(2,(KN()[valgt]||'').split('\n').length)}" placeholder="Skriv her…" oninput="kVoks(this)" onchange="kGemNote('${valgt}',this)" onblur="kGemNote('${valgt}',this)">${esc(KN()[valgt]||'')}</textarea>
   <button class="b" style="width:100%;font-size:18px;padding:14px;margin-top:10px" onclick="retAftale(null,'${valgt}')">➕ Ny aftale</button>
@@ -86,7 +89,7 @@ function kalDagVis(){const idag=iso(new Date()),valgt=window._kd||idag,vd=kDag(v
    <button class="knav" onclick="kalDag(-1)" title="Dagen før">‹</button><label class="ktitel kdagtitel">${vd.getDate()}. ${MDR[mo-1]}${valgt===idag?' ⭐':''}<small>${UGD[vd.getDay()].replace(/^./,c=>c.toUpperCase())} ${vd.getFullYear()}${valgt===idag?' · i dag':''} · tryk for at vælge dag</small><input type="date" value="${valgt}" onchange="if(this.value){window._kd=this.value;window._km=this.value.slice(0,7);vis()}"></label><button class="knav" onclick="kalDag(1)" title="Dagen efter">›</button></div>
   ${kVaerktoej()}
   <div id="kdagvis" class="kdagvis ${ret}">
-  ${h?`<div class="khelbar"><span class="kflag"></span> ${esc(h.navn)}${h.hel?' – helligdag':''}</div>`:''}
+  ${h?`<div class="khelbar">${kIkon(valgt,'span')} ${esc(h.navn)}${h.hel?' – helligdag':''}</div>`:''}
   ${fod.length||hele.length?`<div class="khele"><div class="kkl">Hele dagen</div><div class="kplads">${fod.map(z=>`<button class="kblok kfodblok" onclick="visKontakt('${z.k.id}')">🎂 <b>${esc(z.k.navn)}</b> har fødselsdag${z.alder!=null?' – '+z.alder+' år':''}</button>`).join('')}${hele.map(z=>`<button class="kblok" style="--kf:${kFarve(z.x)}" onclick="retAftale('${z.x.id}')">${esc(z.x.titel)}${z.x.note?`<small>${esc(z.x.note)}</small>`:''}</button>`).join('')}</div></div>`:''}
   <label class="kdagnotelab">✏️ Noter til dagen</label><textarea class="kskriv" rows="${Math.max(2,(KN()[valgt]||'').split('\n').length)}" placeholder="Skriv her…" oninput="kVoks(this)" onchange="kGemNote('${valgt}',this)" onblur="kGemNote('${valgt}',this)">${esc(KN()[valgt]||'')}</textarea>
   <div class="ktimer">${raekker}</div></div>
@@ -113,7 +116,7 @@ function kalUgeVis(){const idag=iso(new Date()),valgt=window._kd||idag,man=manda
   const dage=[...Array(7)].map((_,i)=>{const d=new Date(man);d.setDate(d.getDate()+i);return iso(d)});
   const son=kDag(dage[6]),mo=man.getMonth()+1,u=KU(k);
   const dagboks=ds=>{const d=kDag(ds),t=dagensTing(ds),h=t.find(z=>z.t==='h'),fod=t.filter(z=>z.t==='f'),af=t.filter(z=>z.t==='a').sort((a,b)=>(a.x.tid||'').localeCompare(b.x.tid||''));
-    return `<div class="kboks kugedag${ds===idag?' kidagboks':''}${h&&h.hel?' khelboks':''}"><div class="kbokstitel"><button class="kdagnavn" onclick="kTilDag('${ds}')">${UGD[d.getDay()].replace(/^./,c=>c.toUpperCase())} <span>${d.getDate()}/${d.getMonth()+1}</span></button>${ds===idag?'<span class="kidagmærke">I DAG</span>':''}${h?`<span class="kflag"></span><small>${esc(h.navn)}</small>`:''}<button class="kseddag" onclick="kTilDag('${ds}')">📄 Se dagen</button><button class="kb kplus" onclick="retAftale(null,'${ds}')" title="Ny aftale">➕</button></div>
+    return `<div class="kboks kugedag${ds===idag?' kidagboks':''}${h&&h.hel?' khelboks':''}"><div class="kbokstitel"><button class="kdagnavn" onclick="kTilDag('${ds}')">${UGD[d.getDay()].replace(/^./,c=>c.toUpperCase())} <span>${d.getDate()}/${d.getMonth()+1}</span></button>${ds===idag?'<span class="kidagmærke">I DAG</span>':''}${h?`${kIkon(ds,'span')}<small>${esc(h.navn)}</small>`:''}<button class="kseddag" onclick="kTilDag('${ds}')">📄 Se dagen</button><button class="kb kplus" onclick="retAftale(null,'${ds}')" title="Ny aftale">➕</button></div>
     ${fod.length||af.length?`<div class="kchips">${fod.map(z=>`<button class="kchip" style="--kf:#ec4899" onclick="visKontakt('${z.k.id}')">🎂 ${esc(z.k.navn)}</button>`).join('')}${af.map(z=>`<button class="kchip" style="--kf:${kFarve(z.x)}" onclick="retAftale('${z.x.id}')">${z.x.tid?`<b>${esc(z.x.tid)}</b> `:''}${esc(z.x.titel)}</button>`).join('')}</div>`:''}
     <textarea class="kskriv" rows="${Math.max(1,(KN()[ds]||'').split('\n').length)}" placeholder="Skriv her…" oninput="kVoks(this)" onchange="kGemNote('${ds}',this)" onblur="kGemNote('${ds}',this)">${esc(KN()[ds]||'')}</textarea></div>`};
   const mad=dage.map(ds=>{const n=kMadNavn(ds),d=kDag(ds);return `<li><span class="kmadDag">${UGD[d.getDay()].slice(0,3)}</span><span class="kmadRet">${n?esc(n):'<span class="muted">–</span>'}</span></li>`}).join('');
@@ -200,6 +203,9 @@ const st=document.createElement('style');st.textContent=`
 .kfest .kdag.kmaerke{background:linear-gradient(180deg,#fef9c3,#fffbeb)}
 .kfest .kdag u.kflag{position:static;margin:1px 0}
 .kflag{display:inline-block;width:15px;height:11px;border-radius:2px;vertical-align:middle;background:linear-gradient(#fff,#fff) 4px 0/2.5px 100% no-repeat,linear-gradient(#fff,#fff) 0 4.25px/100% 2.5px no-repeat,#c8102e;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.kemo{display:inline-block;font-size:15px;line-height:1;vertical-align:middle}.kemo.kstor{font-size:28px}
+.kemo.kjul{font-size:26px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}.kemo.kjul.kstor{font-size:46px}.khelbar .kemo.kjul{font-size:34px}
+.kdag u.kemo{text-decoration:none}.kdag u.kemo.kjul{font-size:30px;margin:-2px 0}
 .kflag.kstor{width:30px;height:22px;background:linear-gradient(#fff,#fff) 8px 0/5px 100% no-repeat,linear-gradient(#fff,#fff) 0 8.5px/100% 5px no-repeat,#c8102e}
 .kfest .kdag.kfodsel{background:linear-gradient(180deg,#fce7f3,#fdf2f8)}
 .kfest .kdag.idag{box-shadow:0 0 0 3px var(--acc);animation:kpop .35s both,kpuls 2s ease-in-out .6s infinite}
