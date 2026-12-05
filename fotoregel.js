@@ -25,8 +25,11 @@
   const laant = o => o && erFil(o.foto) && (/^fotos\/grupper\//.test(o.foto) || /^n24-lv-/.test(o.id) || EJER_AF[o.foto] !== o.id);
   // Søren vælger selv: { "Retnavn": { fil, side, licens, forfatter } } (fra »Opskrift-fotos – vælg selv«)
   const VALGTE = typeof VALGTE_FOTOS === 'object' ? VALGTE_FOTOS : {};
+  // Sørens egne fotos (egne-fotos.js): { "Retnavn": "fotos/egne/….webp" } – de vinder altid
+  const EGNE = typeof EGNE_FOTOS === 'object' ? EGNE_FOTOS : {};
   const vask = o => {
     if (!o) return;
+    if (EGNE[o.navn]) { o.foto = EGNE[o.navn]; delete o.gruppefoto; if (typeof FOTO_KILDE === 'object') FOTO_KILDE[o.foto] = ['Søren', 'eget billede', '']; return }
     const v = VALGTE[o.navn];
     if (v && v.fil) { o.foto = v.fil; delete o.gruppefoto; if (typeof FOTO_KILDE === 'object') FOTO_KILDE[v.fil] = [v.forfatter || 'Wikimedia Commons', v.licens || 'fri licens', v.side || '']; return }
     if (laant(o)) { o.foto = ''; delete o.gruppefoto }

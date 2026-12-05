@@ -2,7 +2,7 @@
 // Windows viser ikke flag-emojis (🇩🇰), så alle flag er tegnet her som SVG. Ingen billeder fra nettet.
 // »Foto«-look: let bølgende stof (lys/skygge), svag glans, afrundede hjørner og blød skygge.
 // Brug: flagSVG('dk', 22) → lille flag til tekst · flagURI('dk') → stort flag som baggrundsbillede.
-// Lande-fliserne: billedet er en ÆGTE foto af en ret, landet er kendt for (LAND_KENDT). Findes der ingen, vises det store flag.
+// Lande-fliserne: 1) Sørens eget flisebillede (LAND_EGNE) 2) et ÆGTE foto af en ret, landet er kendt for (LAND_KENDT) 3) det store flag.
 (function () {
   var n = 0;
   function stjerne(cx, cy, r, rot, fill) {
@@ -119,6 +119,8 @@
     mex: K('taco|burrito|guacamole'),
     indonesien: K('nasi goreng|rendang|adobo|lumpia', 'satay')
   };
+  // Sørens egne flisebilleder (lavet af Søren med ChatGPT, 5-12-2026) – de vinder altid. Flere kommer.
+  window.LAND_EGNE = { dansk: 'land-danmark', tyskland: 'land-tyskland', italien: 'land-italien', frankrig: 'land-frankrig', graekenland: 'land-graekenland', spanien: 'land-spanien', usa: 'land-usa', polen: 'land-polen', england: 'land-england', ungarn: 'land-ungarn', tyrkiet: 'land-tyrkiet', portugal: 'land-portugal' };
   var aegte = function (o) { return typeof harEgteFoto === 'function' ? harEgteFoto(o) : !!(o && typeof o.foto === 'string' && /^fotos\//.test(o.foto) && !o.gruppefoto) };
   window.LAND_UDEN_FOTO = [];
   function landBilleder() {
@@ -130,6 +132,7 @@
     var medFoto = (D.opskrifter || []).filter(aegte);
     OPGRUPPER.forEach(function (g) {
       var k = g[0]; if (!LAND[k]) return;
+      if (window.LAND_EGNE[k]) { OPG_FOTO[k] = res[k] = 'fotos/lande/' + window.LAND_EGNE[k] + '.webp'; return }
       var valgt = null, regler = window.LAND_KENDT[k] || [];
       for (var i = 0; i < regler.length && !valgt; i++) {
         var r = regler[i];
