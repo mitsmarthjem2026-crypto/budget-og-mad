@@ -350,7 +350,7 @@ body{padding-top:env(safe-area-inset-top)}
 const KEY='madapp-v1';const ENHED=(()=>{const C='madappenhed',K='madapp-v1-enhed';let e=null;try{e=localStorage.getItem(K)}catch(x){}
   if(!e){const c=(document.cookie.match(new RegExp('(?:^|; )'+C+'=([A-Za-z0-9-]{8,60})'))||[])[1];e=c||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(K,e)}catch(x){}}
   try{document.cookie=C+'='+e+'; max-age=31536000; path='+location.pathname.replace(/[^/]*$/,'')+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch(x){}
-  return e})();const APP_VERSION=242, EJER='Søren';
+  return e})();const APP_VERSION=243, EJER='Søren';
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null;try{localStorage.setItem(KEY+'-skadet-'+Date.now(),localStorage.getItem(KEY))}catch(x){}}
 if(!D||typeof D!=='object')D={};
 ['opskrifter','indkob','stdSlettet','gemteLister'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
@@ -1335,6 +1335,8 @@ brugFoto();
 
 // ---------- Kalender og kontakter (version 47) ----------
 FOTO.kalender=['fotos/kalender.jpg','🗓️','Kalender'];
+// version 243: forsideknap til Lager (åbner fanen 🥫 Lager i Kalender)
+FOTO.lager=['fotos/lager.jpg','🥫','Lager'];if(typeof KNAPFOTOS==='object')KNAPFOTOS.lager=KNAPFOTOS.lager||[['fotos/lager.jpg','Køkkenhylder']];
 KNAPFOTOS.kalender=[['fotos/kalender.jpg','Åben kalender']];
 // Motion og vægttab som fotoknap (version 52) – samme størrelse som Budget
 FOTO.motion=['fotos/motion.jpg','💪','Motion og vægttab'];
@@ -2005,9 +2007,10 @@ async function msGlemt(){
   const m=msHent();m.liste.forEach(x=>delete x.kode);delete m.salt;delete m.tjek;msNoegle=null;msGem(m);toast('Adgangskoderne er slettet. Vælg en ny lås-kode næste gang.');visMineSteder()}
 // Version 225: »Det mangler vi« – ejerens huskeliste over, hvad der virker, og hvad der mangler (skrevet 4.12.2026)
 const MANGLER=[
- {id:'lager',t:'🥫 Lager mangler i hovedappen',f:'Version 200 lovede Lager (foto af køleskab, stregkode, kvittering), men filen kom aldrig med.'},
- {id:'app4',t:'📱 Budget og Mad 4 mangler det nye',f:'Alt det nye under Koder fra 4. december ligger kun i hovedappen.'},
- {id:'slet',t:'🗑️ Koder kan kun slukkes, ikke slettes',f:'Slukkede koder bliver på listen.'}];
+ {id:'lager',t:'🥫 Lager mangler i hovedappen',f:'Klaret: Lager er tilbage (Kalender → 🥫 Lager, og knappen på forsiden) med stregkoder og foto af køleskabet.'},
+ {id:'app4',t:'📱 Budget og Mad 4 mangler det nye',f:'Klaret: Koder er kun for dig og ligger nu i Kontrolcentret. Mad 4 skal ikke have det.'},
+ {id:'slet',t:'🗑️ Koder kan kun slukkes, ikke slettes',f:'Klaret: Kontrolcentret har 🗑️ Slet og »Slet navnet – gør koden ledig«.'}];
+const MANGLER_KLARET={lager:'2026-12-05T12:00:00Z',app4:'2026-12-05T12:00:00Z',slet:'2026-12-05T12:00:00Z'}; // version 243: klaret 5.12.2026
 const VIRKER=['📲 Send appen til en ny person – med din hilsen, link, kode og vejledning på dansk og engelsk','✅ Grøn besked til dig, når en ny person åbner appen','🔑 Alle koder ét sted med navn, datoer, klokkeslæt og adgang','➕ Lav flere koder på én gang','📊 Hvad folk bruger appen til de sidste 7 dage','🗂️ Dine egne logins, låst med din lås-kode','💛 Venlig påmindelse til brugere om brugsstatistik','🍲 22 nye opskrifter med egne fotos (fx svampetacos, vagtel og schwarzwälderkage)','📥 Alle beskeder ét sted under Koder, med knap til at give dem til Claude','📅 Hver bruger dag for dag (Supabase sat op 5. december 2026)','🔠 Teksten på forsidens knapper står helt','🔢 Mange ledige koder på én gang – skriv bare et tal','✈️ Rejse-appen ligger på forsiden under Rejser'];
 function manglerData(){try{return JSON.parse(localStorage.getItem(KEY+'-mangler')||'{}')||{}}catch(e){return {}}}
 function manglerGem(m){try{localStorage.setItem(KEY+'-mangler',JSON.stringify(m))}catch(e){}}
@@ -2016,7 +2019,7 @@ async function manglerTilfoej(){const t=await appSkriv('Hvad mangler vi? Skriv d
 async function manglerSlet(id){if(!await appSpoerg('Slet punktet fra listen?'))return;const m=manglerData();m.egne=(m.egne||[]).filter(x=>x.id!==id);if(m.klar)delete m.klar[id];manglerGem(m);visMangler()}
 function visMangler(){
   if(!erEjer())return;
-  const m=manglerData(),klar=m.klar||{};
+  const m=manglerData(),klar={...MANGLER_KLARET,...(m.klar||{})};
   const alle=MANGLER.concat((m.egne||[]).map(x=>({...x,egen:1})));
   const aabne=alle.filter(x=>!klar[x.id]),faerdige=alle.filter(x=>klar[x.id]);
   const kort=x=>`<div style="background:var(--felt);border-radius:14px;padding:12px;margin:8px 0;${klar[x.id]?'opacity:.6':''}">
@@ -2286,6 +2289,7 @@ localStorage.removeItem(KEY+'-test'); // appen startede fint
 <script src="kontakter-plus.js"></script>
 <script src="sikkerhed.js"></script>
 <script src="offline.js"></script>
+<script src="backup.js"></script>
 <script src="budget-ny.js"></script>
 <script src="kodelaas.js"></script>
 <style>main:has(#rdframe){padding:0!important;max-width:none!important}main:has(#rdframe) #rdframe{max-width:none!important;width:100%!important;border-radius:0!important;box-shadow:none!important;margin:0!important}</style>

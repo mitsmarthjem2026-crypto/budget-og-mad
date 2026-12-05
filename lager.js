@@ -89,6 +89,8 @@
     }
     return orgKal.apply(this, arguments).replace(/(<div class="kfaner">[\s\S]*?)(<\/div>)/, '$1' + knap + '$2');
   };
+  // version 243: forsideknappen »🥫 Lager« viser samme fane som i Kalender
+  SIDER.lager = function () { window._kfane = 'lager'; return SIDER.kalender.apply(this, arguments) };
   window.visLager = () => { window._kfane = 'lager'; if (typeof gaaTil === 'function') gaaTil('kalender'); else vis() };
 
   // ---------- 📷 Scan varer ind og ud ----------
