@@ -1,8 +1,8 @@
 {
- "version": 243,
- "nyt": "💾 Backup under Indstillinger: gem og hent kopi – også på en ny telefon (tjekkes 5 gange), og automatisk backup. Tjeklisten er opdateret, og Lager har fået en knap på forsiden.",
+ "version": 244,
+ "nyt": "🛡️ Sikkerhedsrettelse: beskeder med flere linjer fra ukendte afsendere bliver nu altid spærret.",
  "tjek": {
-  "index.html": "dc4bf2ea45d0930af727dcf372570c47b2aa47c47d9ac3af247887ffc5c9e65a",
+  "index.html": "c445e6febf4cfbd02af4059db60dca778b3440f12ef84e15a5451c1bf6d2533f",
   "rejse-app.html": "88634f86e5f5d7d81a16884ac4baeeb4f672a3dec133e2e6aff2bb75bf343327",
   "qr-kode.js": "85cb4fb60ad49d03ce6090eb39497582441c903c003c66c01aad1eb849000be4",
   "opskrifter.js": "1a68422655bd98f7f1590794ad4751d2f6cdcb7123abd8aca446f9d2e2f2f6b7",
@@ -25,7 +25,7 @@
   "kalender-smart.js": "97673de6492503e453b13a5f16e24957e4d21ab3f9775d8025234b2d2cfe8944",
   "statistik.js": "e6fc0a4c0b44af0024ecadfd3da6c852b79387aea2a96cb8b424430788d45be5",
   "kontakter-plus.js": "7ce497ffad9dcf3cff6b44954adf16d3134873a970b71ac35d137abdccdc60f4",
-  "sikkerhed.js": "433612f1f3caf7ae6586be05d1f5315b98067f43899a4290aac7564b2995b40b",
+  "sikkerhed.js": "a5ae11e8b13ad4264ca23932beeb10e842a980fc9aed4a4fbe25843bc0d65937",
   "offline.js": "b0ba1732d47cd577755a76881a82c6a4dc5333a950afd10d6182ac7cac60b002",
   "backup.js": "10655484292b388345c400b4f4b8375307071e24d5bdf118868abf2e103f0a17",
   "bank-tegninger.js": "1f990aff2660de867d9167ccbc32f67a0a7a7f867ed7494cea6ef35f73e190e0",

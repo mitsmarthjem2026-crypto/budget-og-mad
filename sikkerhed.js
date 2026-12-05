@@ -142,10 +142,14 @@
       const res = await visFoer.apply(this, arguments);
       try {
         const liste = (typeof bskListe !== 'undefined' && bskListe) || [];
+        // Sammenlign uden mellemrum og linjeskift (beskeder med flere linjer vises med <br>).
+        // Sikkerhedsnet: en modtaget boble, der ikke kan findes i listen og tjekkes, bliver altid spærret.
+        const sq = x => String(x || '').replace(/\s+/g, '');
         [...dlgin.querySelectorAll('.bsk')].forEach(el => {
-          if (el.dataset.tjekket || el.classList.contains('egen')) return; el.dataset.tjekket = '1';
-          const b = liste.find(x => !x.fra_ejer && el.textContent.indexOf(String(x.tekst || '').slice(0, 30)) >= 0); if (!b) return;
-          const r = tjekInd(b, false); if (r.fund.length) el.outerHTML = karantaeneHtml(r);
+          if (el.dataset.tjekket || el.classList.contains('egen') || el.classList.contains('spaerret')) return; el.dataset.tjekket = '1';
+          const t = sq(el.textContent), b = liste.find(x => !x.fra_ejer && sq(x.tekst) && t.indexOf(sq(x.tekst).slice(0, 40)) >= 0);
+          const r = b ? tjekInd(b, false) : {trin: [{navn: 'Tjek 1 – form og dato', fund: ['Beskeden kunne ikke tjekkes og er derfor spærret.']}], fund: ['ikke tjekket'], foersteTrin: 'Tjek 1 – form og dato'};
+          if (r.fund.length) el.outerHTML = karantaeneHtml(r);
         });
       } catch (x) {}
       return res;
