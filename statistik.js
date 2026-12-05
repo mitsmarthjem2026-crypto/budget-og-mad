@@ -16,7 +16,7 @@
   let S = {per: 'uge', ref: isoD(new Date()), hvem: 'alle', rk: null, kort: false, koder: []};
 
   async function hent() {
-    const fra = new Date(); fra.setDate(fra.getDate() - 400);
+    const fra = new Date(2000, 0, 1); // ingen tidsgrænse
     try { const r = await rpc('ejer_brug_periode', {k: ejerKode(), fra: isoD(fra)}); if (Array.isArray(r)) { S.kort = false; return r } } catch (x) {}
     try { const r = await rpc('ejer_brug_dage', {k: ejerKode()}); if (Array.isArray(r)) { S.kort = true; return r } } catch (x) {}
     return null;
@@ -66,7 +66,7 @@
     const per = [['dag', 'Dag'], ['uge', 'Uge'], ['maaned', 'Måned'], ['aar', 'År']];
     dlgin.innerHTML = `<h2>📈 Diagrammer over brug</h2>
      <p class="muted" style="margin-top:-6px;font-size:14px">Kun du kan se dette. Kun tid i hver del – aldrig hvad folk skriver. Kun folk, der har sagt ja til brugsstatistik.</p>
-     ${S.kort ? `<div style="background:#fff7ed;border-radius:12px;padding:10px 12px;font-size:15px;margin:6px 0"><b>Lige nu kan appen kun hente de sidste 30 dage.</b> Vil du se et helt år, så tryk her én gang og kør opsætningen i Supabase (samme måde som før). Herefter gemmes brugstal i 13 måneder.<button class="b" style="width:100%;margin-top:8px" onclick="kopierBrugSql()">📋 Kopiér og åbn Supabase</button></div>` : ''}
+     ${S.kort ? `<div style="background:#fff7ed;border-radius:12px;padding:10px 12px;font-size:15px;margin:6px 0"><b>Lige nu kan appen kun hente de sidste 30 dage.</b> Vil du se et helt år, så tryk her én gang og kør opsætningen i Supabase (samme måde som før). Herefter gemmes brugstal uden tidsgrænse.<button class="b" style="width:100%;margin-top:8px" onclick="kopierBrugSql()">📋 Kopiér og åbn Supabase</button></div>` : ''}
      <div class="chips" style="flex-wrap:wrap;overflow:visible">${per.map(([k, t]) => `<button class="chip ${S.per === k ? 'on' : ''}" onclick="statPer('${k}')">${t}</button>`).join('')}</div>
      <div class="row" style="align-items:center;margin:4px 0 8px"><button class="l" onclick="statFlyt(-1)" aria-label="Forrige">‹</button><b style="flex:1;text-align:center;font-size:16px">${e(p.navn)}</b><button class="l" onclick="statFlyt(1)" aria-label="Næste">›</button></div>
      <label style="display:block;font-weight:700;margin-bottom:6px">👤 Hvem<select onchange="statHvem(this.value)" style="width:100%;margin-top:4px;font:inherit;font-size:16px;padding:10px;border-radius:12px"><option value="alle">👥 Alle samlet</option>${personer.map(k => `<option value="${e(k)}" ${S.hvem === k ? 'selected' : ''}>${e(navn(k))}</option>`).join('')}</select></label>
