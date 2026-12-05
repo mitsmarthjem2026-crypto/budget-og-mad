@@ -350,7 +350,7 @@ body{padding-top:env(safe-area-inset-top)}
 const KEY='madapp-v1';const ENHED=(()=>{const C='madappenhed',K='madapp-v1-enhed';let e=null;try{e=localStorage.getItem(K)}catch(x){}
   if(!e){const c=(document.cookie.match(new RegExp('(?:^|; )'+C+'=([A-Za-z0-9-]{8,60})'))||[])[1];e=c||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(K,e)}catch(x){}}
   try{document.cookie=C+'='+e+'; max-age=31536000; path='+location.pathname.replace(/[^/]*$/,'')+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch(x){}
-  return e})();const APP_VERSION=239, EJER='Søren';
+  return e})();const APP_VERSION=240, EJER='Søren';
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null;try{localStorage.setItem(KEY+'-skadet-'+Date.now(),localStorage.getItem(KEY))}catch(x){}}
 if(!D||typeof D!=='object')D={};
 ['opskrifter','indkob','stdSlettet','gemteLister'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
@@ -2284,6 +2284,7 @@ localStorage.removeItem(KEY+'-test'); // appen startede fint
 <script src="kalender-smart.js"></script>
 <script src="statistik.js"></script>
 <script src="kontakter-plus.js"></script>
+<script src="sikkerhed.js"></script>
 <script src="budget-ny.js"></script>
 <script src="kodelaas.js"></script>
 <style>main:has(#rdframe){padding:0!important;max-width:none!important}main:has(#rdframe) #rdframe{max-width:none!important;width:100%!important;border-radius:0!important;box-shadow:none!important;margin:0!important}</style>
