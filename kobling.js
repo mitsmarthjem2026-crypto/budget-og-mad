@@ -2268,7 +2268,7 @@ function boefKort() {
   visIndstillinger = function () {
     vi3.apply(this, arguments);
     var a = aktivt(), d = document.createElement('div'); d.setAttribute('translate', 'no'); d.className = 'notranslate';
-    d.innerHTML = '<h3>🌍 Sprog</h3><input class="sprogsoeg" type="search" placeholder="🔍 Søg sprog, fx græsk" oninput="sprogFilter(this)" style="width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:10px 12px;border-radius:14px;border:2px solid #d1d5db;margin-bottom:6px"><select class="sprogvalg" onchange="vaelgSprog(this.value)">' + SPROG.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === a ? ' selected' : '') + '>' + x[1] + '</option>' }).join('') + '</select><p class="muted" style="margin:6px 0 0">Hele appen bliver oversat – også opskrifterne. Det sker med Google Oversæt og kræver internet. Vælg Dansk for at komme tilbage.</p>';
+    d.innerHTML = '<h3>🌍 Sprog</h3><input class="sprogsoeg" type="search" placeholder="🔍 Søg sprog, fx græsk" oninput="sprogFilter(this)" style="width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:10px 12px;border-radius:14px;border:2px solid #d1d5db;margin-bottom:6px"><select class="sprogvalg" onchange="vaelgSprog(this.value)">' + SPROG.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === a ? ' selected' : '') + '>' + (window.flagFjern ? flagFjern(x[1]) : x[1]) + '</option>' }).join('') + '</select><p class="muted" style="margin:6px 0 0">Hele appen bliver oversat – også opskrifterne. Det sker med Google Oversæt og kræver internet. Vælg Dansk for at komme tilbage.</p>';
     var os = dlgin.querySelector('#opdstatus'); if (os) os.after(d); else dlgin.appendChild(d);
   };
 })();
@@ -2281,7 +2281,7 @@ function boefKort() {
   function vis() {
     var o = document.createElement('dialog'); o.id = 'sprogstart'; o.addEventListener('cancel', function (e) { e.preventDefault() }); o.className = 'notranslate'; o.setAttribute('translate', 'no');
     o.innerHTML = '<div class="spbox"><div style="font-size:44px">🌍</div><h2 style="margin:4px 0">Vælg sprog</h2><p class="muted" style="margin:0 0 10px">Choose language · Sprache wählen</p><input class="spsoeg" type="search" placeholder="🔍 Søg / Search – fx græsk, Greek"><div class="spgrid">' +
-      SPR.map(function (x) { return '<button data-k="' + x[0] + '">' + x[1] + '</button>' }).join('') +
+      SPR.map(function (x) { return '<button data-k="' + x[0] + '">' + (window.flagTekst ? flagTekst(x[1]) : x[1]) + '</button>' }).join('') +
       '</div><div class="spres"></div><button class="spflere" data-k="flere">🌐 Flere sprog / More languages …</button><p class="muted" style="font-size:14px;margin:10px 0 0">Du kan altid skifte under ⚙️ Indstillinger → 🌍 Sprog.</p></div>';
     var inp = o.querySelector('.spsoeg'), grid = o.querySelector('.spgrid'), res = o.querySelector('.spres');
     inp.oninput = function () {
@@ -2289,7 +2289,7 @@ function boefKort() {
       if (!q) { res.innerHTML = ''; grid.style.display = ''; return }
       var l = (window.SPROG_ALLE || []).filter(function (x) { return (x[1] + ' ' + x[2] + ' ' + x[0]).toLowerCase().indexOf(q) >= 0 });
       grid.style.display = 'none';
-      res.innerHTML = l.length ? '<div class="spgrid">' + l.map(function (x) { return '<button data-k="' + x[0] + '">' + x[1] + '</button>' }).join('') + '</div>' : '<p class="muted">Intet fundet · Nothing found</p>';
+      res.innerHTML = l.length ? '<div class="spgrid">' + l.map(function (x) { return '<button data-k="' + x[0] + '">' + (window.flagTekst ? flagTekst(x[1]) : x[1]) + '</button>' }).join('') + '</div>' : '<p class="muted">Intet fundet · Nothing found</p>';
     };
     o.onclick = function (e) {
       var b = e.target.closest('button'); if (!b) return; var k = b.dataset.k;
@@ -2427,7 +2427,7 @@ function boefKort() {
     vi6.apply(this, arguments);
     var sel = dlgin.querySelector('.sprogvalg'); if (!sel) return;
     var k = skrivSprog(), d = document.createElement('div'); d.className = 'notranslate'; d.setAttribute('translate', 'no');
-    d.innerHTML = '<p style="margin:12px 0 4px"><b>✍️ Stavekontrol – sprog jeg skriver på</b></p><select class="sprogvalg" style="margin-top:0" onchange="vaelgSkrivSprog(this.value)"><option value="">Samme som appen</option>' + (window.SPROG_ALLE || []).map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === k ? ' selected' : '') + '>' + x[1] + '</option>' }).join('') + '</select><p class="muted" style="margin:6px 0 0">Mulige stavefejl får en rød streg, når du skriver. Tryk på ordet for at se forslag – du vælger selv, om det skal rettes.</p>';
+    d.innerHTML = '<p style="margin:12px 0 4px"><b>✍️ Stavekontrol – sprog jeg skriver på</b></p><select class="sprogvalg" style="margin-top:0" onchange="vaelgSkrivSprog(this.value)"><option value="">Samme som appen</option>' + (window.SPROG_ALLE || []).map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === k ? ' selected' : '') + '>' + (window.flagFjern ? flagFjern(x[1]) : x[1]) + '</option>' }).join('') + '</select><p class="muted" style="margin:6px 0 0">Mulige stavefejl får en rød streg, når du skriver. Tryk på ordet for at se forslag – du vælger selv, om det skal rettes.</p>';
     var p = sel.parentNode.querySelector('p.muted'); (p || sel).after(d);
   };
 })();

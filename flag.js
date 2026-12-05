@@ -63,6 +63,22 @@
     mx: [7, 4, function () { return striber(7, 4, ['#006847', '#fff', '#CE1126'], 1) + '<path d="M2.95 2.35q.55 .45 1.1 0" fill="none" stroke="#3A7D3A" stroke-width=".12" stroke-linecap="round"/><ellipse cx="3.5" cy="1.85" rx=".32" ry=".42" fill="#8B5A2B"/><circle cx="3.62" cy="1.45" r=".14" fill="#6B3E1A"/><path d="M3.2 2.2q.3 .12 .6 0" stroke="#C9A227" stroke-width=".07" fill="none"/>' }],
     ph: [2, 1, function () { var s = '<rect width="2" height=".5" fill="#0038A8"/><rect y=".5" width="2" height=".5" fill="#CE1126"/><polygon points="0,0 .866,.5 0,1" fill="#fff"/><circle cx=".29" cy=".5" r=".09" fill="#FCD116"/>'; for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4; s += '<line x1="' + (.29 + .1 * Math.cos(a)).toFixed(3) + '" y1="' + (.5 + .1 * Math.sin(a)).toFixed(3) + '" x2="' + (.29 + .17 * Math.cos(a)).toFixed(3) + '" y2="' + (.5 + .17 * Math.sin(a)).toFixed(3) + '" stroke="#FCD116" stroke-width=".025"/>' } return s + stjerne(.07, .1, .045, 0, '#FCD116') + stjerne(.07, .9, .045, 0, '#FCD116') + stjerne(.75, .5, .045, 0, '#FCD116') }]
   };
+  // Sprogvælgerens flag (5-12-2026)
+  F.gb = [60, 30, function () { return '<rect width="60" height="30" fill="#012169"/><path d="M0 0L60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0L60 30M60 0L0 30" stroke="#C8102E" stroke-width="2"/><path d="M30 0V30M0 15H60" stroke="#fff" stroke-width="10"/><path d="M30 0V30M0 15H60" stroke="#C8102E" stroke-width="6"/>' }];
+  F.ua = [3, 2, function () { return striber(3, 2, ['#0057B7', '#FFD700']) }];
+  F.ru = [3, 2, function () { return striber(3, 2, ['#fff', '#0039A6', '#D52B1E']) }];
+  F.nl = [3, 2, function () { return striber(3, 2, ['#AE1C28', '#fff', '#21468B']) }];
+  F.ro = [3, 2, function () { return striber(3, 2, ['#002B7F', '#FCD116', '#CE1126'], 1) }];
+  F.lt = [5, 3, function () { return striber(5, 3, ['#FDB913', '#006A44', '#C1272D']) }];
+  F.so = [3, 2, function () { return '<rect width="3" height="2" fill="#4189DD"/>' + stjerne(1.5, 1.04, .42, 0, '#fff') }];
+  F.ir = [7, 4, function () { return striber(7, 4, ['#239F40', '#fff', '#DA0000']) + '<path d="M3.5 1.55c-.35 .1-.4 .55-.18 .78M3.5 1.55c.35 .1 .4 .55 .18 .78M3.5 1.5v.95" fill="none" stroke="#DA0000" stroke-width=".09" stroke-linecap="round"/>' }];
+  F.pk = [3, 2, function () { return '<rect width="3" height="2" fill="#01411C"/><rect width=".75" height="2" fill="#fff"/><circle cx="1.95" cy="1" r=".55" fill="#fff"/><circle cx="2.08" cy=".9" r=".48" fill="#01411C"/>' + stjerne(2.22, .74, .17, 20, '#fff') }];
+  F.sa = [3, 2, function () { return '<rect width="3" height="2" fill="#006C35"/><path d="M.75 .75q.15-.2 .3 0t.3 0 .3 0 .3 0 .3 0 .3 0 .3 0M.85 .95q.2-.12 .4 0t.4 0 .4 0 .4 0" fill="none" stroke="#fff" stroke-width=".07" stroke-linecap="round"/><path d="M.8 1.35H2.2" stroke="#fff" stroke-width=".07"/><path d="M2.2 1.35l.12-.06v.12z M.8 1.27v.16" fill="#fff" stroke="#fff" stroke-width=".05"/>' }];
+  // »🇬🇧 English« → tegnet flag + tekst (knapper) · flagFjern: kun tekst (rullelister kan ikke vise billeder)
+  var RI = /([\uD83C][\uDDE6-\uDDFF]){2}/g;
+  var kode = function (e) { var a = e.codePointAt(0) - 0x1F1E6, b = e.codePointAt(2) - 0x1F1E6; return (String.fromCharCode(97 + a) + String.fromCharCode(97 + b)) };
+  window.flagTekst = function (t) { return String(t).replace(RI, function (e) { var k = kode(e); return F[k] ? flagSVG(k, 18) : '' }).replace(/^\s+/, '') };
+  window.flagFjern = function (t) { return String(t).replace(RI, '').replace(/^\s+/, '') };
   // Selve flaget med stof-look (bølger + glans + runde hjørner)
   function svg(kode, stor) {
     var f = F[kode]; if (!f) return '';
