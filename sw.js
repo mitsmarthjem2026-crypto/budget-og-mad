@@ -1,12 +1,12 @@
 // Budget og Mad – gemmer appen på telefonen, så den virker uden internet.
 // Sikre opdateringer: en ny version bliver først brugt, når brugeren selv trykker »Opdater«.
 // Har den nye version fejl, bliver den ikke taget i brug, og appen kører videre på den gamle.
-const VERSION = 241;
+const VERSION = 242;
 const CACHE = 'bom-v' + VERSION;
 const META = 'bom-meta';
 // Version 10: kun selve appen hentes ved en opdatering (lille og hurtig). Billeder hentes, når de vises, og gemmes i FOTOCACHE.
 const FOTOCACHE = 'bom-foto';
-const FILER = ['./', './index.html', './rejse-app.html', './qr-kode.js', './opskrifter.js', './motion.js', './spil.js', './budget2.js', './jura.js', './styring.js', './manifest.json', './version.json', './ikoner/ikon-180.png', './ikoner/ikon-192.png', './ikoner/ikon-512.png', './kalender-sjov.js', './kobling.js', './budget-ny.js', './kodelaas.js', './budget.html', './lager.js', './kalender-stil.js', './kalender-smart.js', './statistik.js', './kontakter-plus.js', './sikkerhed.js', './bank-tegninger.js', './bank-hjaelp.js', './bank-vejledning.html', './fotos/budget.jpg', './fotos/opskrifter.jpg', './fotos/madplan.jpg', './fotos/indkob.jpg', './fotos/top/lavendel.jpg'];
+const FILER = ['./', './index.html', './rejse-app.html', './qr-kode.js', './opskrifter.js', './motion.js', './spil.js', './budget2.js', './jura.js', './styring.js', './manifest.json', './version.json', './ikoner/ikon-180.png', './ikoner/ikon-192.png', './ikoner/ikon-512.png', './kalender-sjov.js', './kobling.js', './budget-ny.js', './kodelaas.js', './budget.html', './lager.js', './kalender-stil.js', './kalender-smart.js', './statistik.js', './kontakter-plus.js', './sikkerhed.js', './offline.js', './bank-tegninger.js', './bank-hjaelp.js', './bank-vejledning.html', './fotos/budget.jpg', './fotos/opskrifter.jpg', './fotos/madplan.jpg', './fotos/indkob.jpg', './fotos/top/lavendel.jpg'];
 
 async function hentAktiv() {
   const m = await caches.open(META);
@@ -85,12 +85,18 @@ self.addEventListener('fetch', e => {
       const c = await caches.open(await hentAktiv());
       const h = await c.match(e.request, { ignoreSearch: true });
       if (h) return h;
-      if (!u.pathname.includes('/fotos/')) return fetch(e.request);
+      // Uden net: brug det, der er gemt – og fald aldrig bare om (version 242)
       const g = await caches.match(e.request, { ignoreSearch: true });
       if (g) return g;
-      const r = await fetch(e.request);
-      if (r.ok) { const k = r.clone(); e.waitUntil(caches.open(FOTOCACHE).then(f => f.put(e.request, k)).catch(() => {})); }
-      return r;
+      try {
+        const r = await fetch(e.request);
+        if (r.ok && /\/(fotos|vejledning|ikoner)\//.test(u.pathname)) { const k = r.clone(); e.waitUntil(caches.open(FOTOCACHE).then(f => f.put(e.request, k)).catch(() => {})); }
+        return r;
+      } catch (fejl) {
+        if (e.request.mode === 'navigate') { const i = await c.match('./index.html'); if (i) return i; }
+        if (/\.(jpe?g|png|webp|gif)$/i.test(u.pathname)) return new Response(Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='), x => x.charCodeAt(0)), { headers: { 'Content-Type': 'image/png' } });
+        throw fejl;
+      }
     })());
   } else if (u.hostname === 'cdn.jsdelivr.net' || u.hostname.endsWith('tessdata.projectnaptha.com') || u.hostname === 'storage.googleapis.com' || u.hostname === 'tfhub.dev' || u.hostname === 'www.kaggle.com') {
     e.respondWith(caches.match(e.request).then(h => h || fetch(e.request).then(r => {

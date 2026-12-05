@@ -1,8 +1,8 @@
 {
- "version": 241,
- "nyt": "🛡️ Strengere sikkerhed: 2 tjek før afsendelse, 5 tjek før modtagelse, karantæne for spærrede beskeder og SHA-256-tjek af opdateringer.",
+ "version": 242,
+ "nyt": "📴 Appen virker uden net: banner, udbakke der sender af sig selv, og »Gem alle billeder til brug uden net«.",
  "tjek": {
-  "index.html": "075bbbf99fdd73e08cb568ead04a75c80c9a764f32235c26d1199869f0cd5d5b",
+  "index.html": "73362747151a88fd9b295b6cd9cf3f336553701a92faae192eefa265fb88c5ec",
   "rejse-app.html": "88634f86e5f5d7d81a16884ac4baeeb4f672a3dec133e2e6aff2bb75bf343327",
   "qr-kode.js": "85cb4fb60ad49d03ce6090eb39497582441c903c003c66c01aad1eb849000be4",
   "opskrifter.js": "1a68422655bd98f7f1590794ad4751d2f6cdcb7123abd8aca446f9d2e2f2f6b7",
@@ -25,7 +25,8 @@
   "kalender-smart.js": "97673de6492503e453b13a5f16e24957e4d21ab3f9775d8025234b2d2cfe8944",
   "statistik.js": "e6fc0a4c0b44af0024ecadfd3da6c852b79387aea2a96cb8b424430788d45be5",
   "kontakter-plus.js": "7ce497ffad9dcf3cff6b44954adf16d3134873a970b71ac35d137abdccdc60f4",
-  "sikkerhed.js": "2475f55bce090baaaad062d79a0a28092b0067ae8cd65a60d060017bb89abdb7",
+  "sikkerhed.js": "433612f1f3caf7ae6586be05d1f5315b98067f43899a4290aac7564b2995b40b",
+  "offline.js": "b0ba1732d47cd577755a76881a82c6a4dc5333a950afd10d6182ac7cac60b002",
   "bank-tegninger.js": "1f990aff2660de867d9167ccbc32f67a0a7a7f867ed7494cea6ef35f73e190e0",
   "bank-hjaelp.js": "7e774e5322c40204d20db1b9ab58a643e7cfd2f06728b656ed7c29c268a23cad",
   "bank-vejledning.html": "6afcde67d4eb431d52399b2b1b5c9ef5b74f49601c91166453e04d24c1426f37",

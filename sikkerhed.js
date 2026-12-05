@@ -1,4 +1,4 @@
-// 🛡️ STRENGT sikkerhedstjek af alt, der sendes og modtages (Mit Køkken v241 / Mad 4 v202, 5. dec. 2026)
+// 🛡️ STRENGT sikkerhedstjek af alt, der sendes og modtages (Mit Køkken v241–242 / Mad 4 v202–203, 5. dec. 2026)
 // Samme regler som Kontrolcentret (Kontrolcentret/kode/sikkerhed.js v20), så alle apps tjekker ens.
 // Regel fra ejeren: den MINDSTE fejl = STOP. Intet med fund sendes, og intet med fund åbnes.
 //  • Før afsendelse: 2 tjek (teksten som den er + pakket ud for skjult kodning).
@@ -121,7 +121,8 @@
 
   // ---------- Før modtagelse (5 tjek) – karantæne ----------
   window.karantaeneHtml = function (r) {
-    if (BRUGER_APP) return `<div class="bsk spaerret" style="background:#fff7ed;border:2px solid #f59e0b;max-width:100%"><div style="font-weight:800">⚠️ Der er noget galt med denne besked. Den kan ikke åbnes. Kontakt ${e(EJERNAVN)}.</div><button class="l" style="margin-top:8px" onclick="sendFejlrapport('En besked kunne ikke åbnes', '${e(r.foersteTrin)}')">🐞 Send fejlrapport til ${e(EJERNAVN)}</button></div>`;
+    if (BRUGER_APP) { const kode = 'S-0' + ((r.foersteTrin.match(/Tjek (\d)/) || [])[1] || '2'); if (typeof fejlLog === 'function') fejlLog(kode, 'En besked kunne ikke åbnes');
+      return `<div class="bsk spaerret" style="background:#fff7ed;border:2px solid #f59e0b;max-width:100%"><div style="font-weight:800">⚠️ Der er noget galt med denne besked (fejlkode ${kode}). Den kan ikke åbnes. Kontakt ${e(EJERNAVN)}.</div><button class="l" style="margin-top:8px" onclick="sendFejlrapport('En besked kunne ikke åbnes', '${e(r.foersteTrin)}', '${kode}')">🐞 Send fejlkoden til ${e(EJERNAVN)}</button></div>` }
     return `<div class="bsk spaerret" style="background:#fef2f2;border:2px solid #dc2626;max-width:100%"><div style="font-weight:800">🔒 Spærret besked</div><div style="font-size:14px;margin-top:4px">${r.trin.filter(x => x.fund.length).map(x => `<b>${e(x.navn)}:</b> ${x.fund.map(e).join(' · ')}`).join('<br>')}</div><div class="muted" style="font-size:12px;margin-top:4px">Beskeden er ikke vist. Tekst, billeder og links er skjult.</div></div>`;
   };
   if (typeof beskedHtml === 'function') {
@@ -153,19 +154,19 @@
 
   // ---------- 🐞 Fejlrapport (kun brugerens app) ----------
   function enhed() { const u = navigator.userAgent, app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; return (/iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows-PC' : /Macintosh/.test(u) ? 'Mac' : 'Ukendt') + (app ? ' (app)' : ' (browser)') }
-  window.sendFejlrapport = async function (hvad, tjek) {
+  window.sendFejlrapport = async function (hvad, tjek, kode) {
     if (!BRUGER_APP) return;
     const KEY_R = 'madapp-v1-fejlrapporter', nu = Date.now(); let l = []; try { l = JSON.parse(localStorage.getItem(KEY_R) || '[]').filter(x => nu - x < 3600000) } catch (x) {}
     if (l.length >= 5) { alert('Du har sendt 5 fejlrapporter den sidste time. Prøv igen lidt senere.'); return }
     const g = typeof loginGemt === 'function' && loginGemt(); if (!g || !g.kode) { alert('Du skal være logget ind for at sende en fejlrapport.'); return }
-    const tekst = ['🐞 FEJLRAPPORT', 'Hvad: ' + String(hvad || 'Ikke beskrevet').slice(0, 300), 'Hvor: Mad 4, version ' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '?'), 'Enhed: ' + enhed(), tjek ? 'Tjek der fejlede: ' + tjek : ''].filter(Boolean).join('\n');
+    const tekst = ['🐞 FEJLRAPPORT', kode ? 'Fejlkode: ' + kode : '', 'Hvad: ' + String(hvad || 'Ikke beskrevet').slice(0, 300), 'Hvor: Mad 4, version ' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '?'), 'Enhed: ' + enhed(), tjek ? 'Tjek der fejlede: ' + tjek : ''].filter(Boolean).join('\n');
     try { const ok = await rpc('besked_send', {k: g.kode, tekst, billeder: []}); if (ok === true) { l.push(nu); localStorage.setItem(KEY_R, JSON.stringify(l)); toast('🐞 Fejlrapporten er sendt til ' + EJERNAVN + ' ✔') } else if (ok === false) {} else alert('Fejlrapporten kunne ikke sendes. Prøv igen senere.') }
     catch (x) { alert('Fejlrapporten kunne ikke sendes. Er du på internettet?') }
   };
   window.meldFejl = function () {
     dlgin.innerHTML = `<h2>🐞 Meld en fejl</h2><p class="muted" style="margin-top:-6px">Skriv kort, hvad der ikke virker. ${e(EJERNAVN)} får beskeden. Skriv ikke mails, telefonnumre, links eller koder – så bliver den stoppet.</p>
      <textarea id="mfhvad" rows="4" style="width:100%" placeholder="Fx: Kalenderen viser ikke mine aftaler"></textarea>
-     <div class="row" style="margin-top:10px"><button class="b" style="flex:1" onclick="sendFejlrapport(document.getElementById('mfhvad').value.trim()||'Ikke beskrevet','');dlg.close()">📤 Send</button><button class="l" onclick="dlg.close()">Annullér</button></div>`;
+     <div class="row" style="margin-top:10px"><button class="b" style="flex:1" onclick="sendFejlrapport(document.getElementById('mfhvad').value.trim()||'Ikke beskrevet','','');dlg.close()">📤 Send</button><button class="l" onclick="dlg.close()">Annullér</button></div>`;
     if (!dlg.open) dlg.showModal();
   };
   if (BRUGER_APP && typeof visIndstillinger === 'function') {
@@ -179,7 +180,7 @@
     let box = document.getElementById('opdspaerret');
     if (!box) { box = document.createElement('div'); box.id = 'opdspaerret'; box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:90px;z-index:99999;background:#fff7ed;border:2px solid #f59e0b;border-radius:16px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.2);font-size:16px;color:#222'; document.body.appendChild(box) }
     box.innerHTML = BRUGER_APP
-      ? `<b>⚠️ Der er noget galt med opdateringen. Den kan ikke åbnes. Kontakt ${e(EJERNAVN)}.</b><div class="muted" style="font-size:13px;margin:4px 0 8px">Du bruger stadig den tidligere version, så intet er gået tabt.</div><div class="row"><button class="l" onclick="sendFejlrapport('Opdateringen kunne ikke åbnes','Opdateringstjek – SHA-256')">🐞 Send fejlrapport</button><button class="l" onclick="this.closest('#opdspaerret').remove()">Luk</button></div>`
+      ? (typeof fejlLog === 'function' && fejlLog('U-01', 'Opdateringen kunne ikke åbnes'), `<b>⚠️ Der er noget galt med opdateringen (fejlkode U-01). Den kan ikke åbnes. Kontakt ${e(EJERNAVN)}.</b><div class="muted" style="font-size:13px;margin:4px 0 8px">Du bruger stadig den tidligere version, så intet er gået tabt.</div><div class="row"><button class="l" onclick="sendFejlrapport('Opdateringen kunne ikke åbnes','Opdateringstjek – SHA-256','U-01')">🐞 Send fejlkoden til ${e(EJERNAVN)}</button><button class="l" onclick="this.closest('#opdspaerret').remove()">Luk</button></div>`)
       : `<b>🔒 Opdateringen blev stoppet af tjekket</b><div style="font-size:14px;margin:4px 0 8px">${e(d.grund || '')}</div><div class="muted" style="font-size:13px">Den gamle version kører videre. Tjek, at lav-tjeksum.py blev kørt før udgivelsen.</div><button class="l" style="margin-top:8px" onclick="this.closest('#opdspaerret').remove()">Luk</button>`;
   });
 })();
