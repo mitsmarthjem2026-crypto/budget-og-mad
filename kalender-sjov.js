@@ -7,16 +7,32 @@ if(typeof kalSide!=='function')return;
 function paaske(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),md=Math.floor((h+l-7*m+114)/31),dag=((h+l-7*m+114)%31)+1;return new Date(y,md-1,dag)}
 const _hCache={};
 function helligdage(y){if(_hCache[y])return _hCache[y];const p=paaske(y),r={};
-  const fra=(n,navn,hel)=>{const d=new Date(p);d.setDate(d.getDate()+n);r[iso(d)]={navn,hel}};
-  const fast=(md,navn,hel)=>{r[y+'-'+md]={navn,hel}};
-  fast('01-01','Nytårsdag',1);fra(-49,'Fastelavn',0);fra(-7,'Palmesøndag',0);fra(-3,'Skærtorsdag',1);fra(-2,'Langfredag',1);fra(0,'Påskedag',1);fra(1,'2. påskedag',1);
-  fra(39,'Kristi himmelfartsdag',1);fra(49,'Pinsedag',1);fra(50,'2. pinsedag',1);fast('06-05','Grundlovsdag',0);fast('06-23','Sankthansaften',0);
-  fast('12-24','Juleaften',0);fast('12-25','Juledag',1);fast('12-26','2. juledag',1);fast('12-31','Nytårsaften',0);
+  // version 234: alle danske helligdage + almindelige mærkedage, beregnet for hvert år. kort = navnet i dagsfeltet.
+  const saet=(ds,navn,hel,kort)=>{const f=r[ds];if(f){f.navn+=' · '+navn;f.kort=(f.kort||f.navn.split(' · ')[0])+' · '+(kort||navn);f.hel=Math.max(f.hel,hel)}else r[ds]={navn,hel,kort:kort||navn}};
+  const fra=(n,navn,hel,kort)=>{const d=new Date(p);d.setDate(d.getDate()+n);saet(iso(d),navn,hel,kort)};
+  const fast=(md,navn,hel,kort)=>saet(y+'-'+md,navn,hel,kort);
+  const soendag=(md,n)=>{const d=new Date(y+'-'+md+'T12:00:00');d.setDate(d.getDate()+n*7+((7-d.getDay())%7));return iso(d)}; // n'te søndag fra datoen (0 = første)
+  const sidsteSoendag=m=>{const d=new Date(y,m,0,12);d.setDate(d.getDate()-d.getDay());return iso(d)};
+  // helligdage (fridage)
+  fast('01-01','Nytårsdag',1);fra(-3,'Skærtorsdag',1);fra(-2,'Langfredag',1);fra(0,'Påskedag',1);fra(1,'2. påskedag',1);
+  if(y<2024)fra(26,'Store bededag',1);
+  fra(39,'Kristi himmelfartsdag',1,'Kr. himmelfart');fra(49,'Pinsedag',1);fra(50,'2. pinsedag',1);
+  fast('12-25','1. juledag',1);fast('12-26','2. juledag',1);
+  // mærkedage (kan slås fra)
+  fra(-49,'Fastelavn',0);fra(-7,'Palmesøndag',0);if(y>=2024)fra(26,'Store bededag (ikke fridag længere)',0,'Store bededag');
+  fast('02-14','Valentinsdag',0);fast('03-08','Kvindernes kampdag',0,'Kvindedag');
+  saet(sidsteSoendag(3),'Sommertid – stil uret 1 time frem',0,'Sommertid');saet(soendag('05-01',1),'Mors dag',0);
+  fast('06-05','Grundlovsdag',0);fast('06-05','Fars dag',0);fast('06-23','Sankthansaften',0,'Sankthans');
+  saet(sidsteSoendag(10),'Vintertid – stil uret 1 time tilbage',0,'Vintertid');fast('10-31','Halloween',0);fast('11-10','Mortensaften',0);
+  {const fjerde=new Date(y,11,24,12);fjerde.setDate(24-fjerde.getDay()); // 4. advent = søndagen på eller før juleaften
+   [4,3,2,1].forEach((n,i)=>{const a=new Date(fjerde);a.setDate(fjerde.getDate()-i*7);saet(iso(a),n+'. søndag i advent',0,n+'. advent')})}
+  fast('12-13','Lucia',0);fast('12-24','Juleaften',0);fast('12-31','Nytårsaften',0);
   return _hCache[y]=r}
-window.kalHelligdag=ds=>helligdage(+ds.slice(0,4))[ds]||null;
+window.kalHelligdag=ds=>{const h=helligdage(+ds.slice(0,4))[ds]||null;if(h&&!h.hel&&localStorage.getItem('madapp-v1-maerkedage')==='0'&&!/^(Juleaften|Nytårsaften)$/.test(h.navn))return null;return h};
 // version 232: jul og nytår får deres egne ikoner (juleaften et stort juletræ) – de andre helligdage beholder flaget
-const KIKON={'12-24':['🎄',1],'12-25':['🎅',0],'12-26':['⭐',0],'12-31':['🎆',0],'01-01':['🎆',0]};
-function kIkon(ds,tag,stor){const k=KIKON[String(ds||'').slice(5)];if(!k)return `<${tag} class="kflag${stor?' kstor':''}"></${tag}>`;return `<${tag} class="kemo${k[1]?' kjul':''}${stor?' kstor':''}" aria-hidden="true">${k[0]}</${tag}>`}
+const KIKON={'12-24':['🎄',1,'Juleaften'],'12-25':['🎅',0,'1. juledag'],'12-26':['⭐',0,'2. juledag'],'12-31':['🎆',0,'Nytårsaften'],'01-01':['🎆',0,'Nytårsdag']};
+function kIkon(ds,tag,stor){const k=KIKON[String(ds||'').slice(5)];if(!k)return `<${tag} class="kflag${stor?' kstor':''}"></${tag}>`+(tag==='u'?kNavn(ds):'');return `<${tag} class="kemo${k[1]?' kjul':''}${stor?' kstor':''}" aria-hidden="true">${k[0]}</${tag}>`+(tag==='u'?kNavn(ds):'')}
+function kNavn(ds){const h=kalHelligdag(ds);return h?`<small class="knavn${h.hel?'':' kmd'}" title="${esc(h.navn)}">${esc(h.kort||h.navn)}</small>`:''}
 
 // ---------- Farver pr. slags aftale ----------
 const KFARVER=[['groen','#22c55e','Andet'],['rod','#ef4444','Sundhed'],['pink','#ec4899','Fest'],['blaa','#3b82f6','Arbejde og skole'],['orange','#f97316','Sport'],['lilla','#8b5cf6','Rejse'],['gul','#eab308','Familie'],['turkis','#14b8a6','Hjemme']];
@@ -205,7 +221,7 @@ const st=document.createElement('style');st.textContent=`
 .kflag{display:inline-block;width:15px;height:11px;border-radius:2px;vertical-align:middle;background:linear-gradient(#fff,#fff) 4px 0/2.5px 100% no-repeat,linear-gradient(#fff,#fff) 0 4.25px/100% 2.5px no-repeat,#c8102e;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .kemo{display:inline-block;font-size:15px;line-height:1;vertical-align:middle}.kemo.kstor{font-size:28px}
 .kemo.kjul{font-size:26px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}.kemo.kjul.kstor{font-size:46px}.khelbar .kemo.kjul{font-size:34px}
-.kdag u.kemo{text-decoration:none}.kdag u.kemo.kjul{font-size:30px;margin:-2px 0}
+.kdag u.kemo{text-decoration:none}.kgrid{grid-template-columns:repeat(7,minmax(0,1fr))!important}.kgrid .kdag{min-width:0;overflow:hidden}.kdag small.knavn.kmd{color:#7c3aed}.kdag small.knavn{display:block;font-size:11px;line-height:1.1;font-weight:700;color:#b91c1c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:1px}@media (max-width:600px){.kdag small.knavn{font-size:8.5px;letter-spacing:-.2px;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.05}}.kdag u.kemo.kjul{font-size:30px;margin:-2px 0}
 .kflag.kstor{width:30px;height:22px;background:linear-gradient(#fff,#fff) 8px 0/5px 100% no-repeat,linear-gradient(#fff,#fff) 0 8.5px/100% 5px no-repeat,#c8102e}
 .kfest .kdag.kfodsel{background:linear-gradient(180deg,#fce7f3,#fdf2f8)}
 .kfest .kdag.idag{box-shadow:0 0 0 3px var(--acc);animation:kpop .35s both,kpuls 2s ease-in-out .6s infinite}

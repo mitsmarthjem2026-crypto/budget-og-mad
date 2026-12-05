@@ -54,7 +54,7 @@
     if (window._kfane && window._kfane !== 'kal') return h;
     const m = +((window._km || (window._kd || new Date().toISOString()).slice(0, 7)).slice(5, 7)) || new Date().getMonth() + 1, a = AAR(m);
     if (s) h = h.replace(/class="card khoved kfest/, `style="--s1:${a[0]};--s2:${a[1]};--s3:${a[2]}" class="card khoved kfest kstil${s}`);
-    const valg = `<div class="kstilvalg"><span class="muted">🎨 Udseende:</span>${[['A', 'Lys og rolig'], ['B', 'Store kort'], ['', 'Som før']].map(([k, t]) => `<button class="${s === k ? 'on' : ''}" onclick="kalStil('${k}')">${t}</button>`).join('')}</div>`;
+    const valg = `<div class="kstilvalg"><span class="muted">🎨 Udseende:</span>${[['A', 'Lys og rolig'], ['B', 'Store kort'], ['', 'Som før']].map(([k, t]) => `<button class="${s === k ? 'on' : ''}" onclick="kalStil('${k}')">${t}</button>`).join('')}<span class="muted" style="margin-left:6px">🎈 Mærkedage:</span><button class="${localStorage.getItem('madapp-v1-maerkedage') === '0' ? '' : 'on'}" onclick="localStorage.setItem('madapp-v1-maerkedage',localStorage.getItem('madapp-v1-maerkedage')==='0'?'1':'0');vis()">${localStorage.getItem('madapp-v1-maerkedage') === '0' ? 'Fra' : 'Til'}</button></div>`;
     return h.replace(/(<div class="kuge">)/, valg + '$1');
   };
 })();
