@@ -153,21 +153,10 @@ function styringEjerHTML() {
   // Besked, dagens ret, pause
   var navne = []; try { navne = (typeof STD_OPSKRIFTER !== 'undefined' ? STD_OPSKRIFTER : []).concat(D.opskrifter || []).map(function (o) { return o.navn }).filter(Boolean) } catch (e) { }
   navne = navne.filter(function (n, i) { return navne.indexOf(n) === i }).slice(0, 2000);
-  h += '<details style="background:var(--felt);border-radius:14px;padding:12px;margin:10px 0"><summary style="font-weight:800;font-size:17px;cursor:pointer">📣 Til alle brugere</summary>' +
-    '<p style="margin:10px 0 4px"><b>Besked til alle</b> <span class="muted" style="font-size:15px">(vises på forsiden, til de trykker »OK, læst«)</span></p><textarea id="styrbesked" maxlength="500" placeholder="Fx: Nye opskrifter er på vej 🎉" style="min-height:70px;width:100%">' + esc(s.besked || '') + '</textarea>' +
-    '<p style="margin:10px 0 4px"><b>🍽️ Dagens ret</b> <span class="muted" style="font-size:15px">(vises på forsiden i dag)</span></p><input id="styrret" list="styrretliste" maxlength="120" placeholder="Skriv eller vælg en ret" value="' + esc(s.dagens_ret || '') + '" style="width:100%"><datalist id="styrretliste">' + navne.map(function (n) { return '<option value="' + esc(n) + '">' }).join('') + '</datalist>' +
-    '<p style="margin:10px 0 4px"><b>⏸️ Pause</b> <span class="muted" style="font-size:15px">(lukker appen for alle andre end dig)</span></p><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="styrpausek" ' + (s.pause ? 'checked' : '') + ' style="width:22px;height:22px"> Sæt appen på pause</label><input id="styrpauset" maxlength="300" placeholder="Fx: Vi er tilbage kl. 18" value="' + esc(s.pause_tekst || '') + '" style="width:100%;margin-top:6px">' +
-    '<button class="b" style="width:100%;margin-top:10px" onclick="styringGemIndstil()">Gem</button></details>';
+  h += '<p class="muted" style="font-size:15px">📣 Besked til alle, dagens ret og pause: Koder og beskeder laves i 🎛️ Kontrolcentret.</p>';
   return h;
 }
-async function styringGemIndstil() {
-  var p = document.getElementById('styrpausek').checked;
-  if (p && !confirm('Vil du sætte appen på pause for alle andre? De kan ikke bruge den, før du slår pausen fra igen.')) return;
-  try {
-    await rpc('ejer_indstil', { k: ejerKode(), ny_besked: document.getElementById('styrbesked').value, ny_pause: p, ny_pause_tekst: document.getElementById('styrpauset').value, ny_dagens_ret: document.getElementById('styrret').value });
-    await styringHent(); tegnAndreBrugere(); toast('Gemt ✔');
-  } catch (e) { alert('Det virkede ikke. Tjek at du har internet, og prøv igen.') }
-}
+function styringGemIndstil(){kunKontrolcenter()}
 
 function styringKodeHTML(x) {
   if (x.ejer) return '';
@@ -177,30 +166,8 @@ function styringKodeHTML(x) {
   if (x.udloeb) h += '<div style="font-size:16px;margin-top:4px">⏳ Slukker selv efter ' + styrDato(x.udloeb) + '</div>';
   return h;
 }
-function styringAdgang(kode) {
-  var x = (ejerListe || []).find(function (y) { return y.kode === kode }); if (!x) return;
-  // Den lille app viser kun de 4 dele. Valg for de andre dele (den store app) bliver bevaret.
-  var valgt = x.dele && x.dele.length ? x.dele : STYR_DELE.map(function (d) { return d[0] });
-  var viste = STYR_DELE.filter(function (d) { return ANDRE_DELE.indexOf(d[0]) >= 0 });
-  dlgin.innerHTML = '<h2>⚙️ Adgang for ' + esc(x.navn || x.kode) + '</h2><p class="muted" style="margin-top:-6px">Kode ' + esc(x.kode) + '</p>' +
-    '<p style="margin:10px 0 4px"><b>Hvad må personen se?</b></p><p class="muted" style="font-size:15px;margin:0">Gælder samme kode i begge apps.</p>' + viste.map(function (d) { return '<label style="display:flex;gap:10px;align-items:center;padding:8px 0;font-size:17px"><input type="checkbox" class="styrdel" value="' + d[0] + '" ' + (valgt.indexOf(d[0]) >= 0 ? 'checked' : '') + ' style="width:22px;height:22px">' + d[1] + '</label>' }).join('') +
-    '<p style="margin:12px 0 4px"><b>🎁 Prøvetid</b> <span class="muted" style="font-size:15px">– valget ovenfor gælder til denne dag, derefter får personen alt. Tom = altid.</span></p><input type="date" id="styrtil" value="' + (x.dele_til || '') + '" style="width:100%">' +
-    '<p style="margin:12px 0 4px"><b>⏳ Koden slukker selv efter</b> <span class="muted" style="font-size:15px">– tom = aldrig</span></p><input type="date" id="styrudl" value="' + (x.udloeb || '') + '" style="width:100%">' +
-    '<div class="row" style="margin-top:14px"><button class="b" style="flex:1" onclick="styringGemAdgang(\'' + esc(x.kode) + '\')">Gem</button><button class="l" onclick="tegnAndreBrugere()">Tilbage</button></div>';
-}
-async function styringGemAdgang(kode) {
-  var dele = [].slice.call(document.querySelectorAll('.styrdel')).filter(function (c) { return c.checked }).map(function (c) { return c.value });
-  if (!dele.length) { alert('Vælg mindst én del'); return }
-  var foer = (ejerListe.find(function (y) { return y.kode === kode }) || {}).dele;
-  STYR_DELE.forEach(function (d) { if (ANDRE_DELE.indexOf(d[0]) < 0 && (!foer || !foer.length || foer.indexOf(d[0]) >= 0)) dele.push(d[0]) });
-  if (dele.length === STYR_DELE.length) dele = [];
-  var til = document.getElementById('styrtil').value || null, udl = document.getElementById('styrudl').value || null;
-  try {
-    await rpc('ejer_ret_adgang', { k: ejerKode(), hvilken: kode, ny_udloeb: udl, nye_dele: dele, ny_dele_til: til });
-    var x = ejerListe.find(function (y) { return y.kode === kode }); if (x) { x.dele = dele.length ? dele : null; x.dele_til = til; x.udloeb = udl }
-    tegnAndreBrugere(); toast('Gemt ✔');
-  } catch (e) { alert('Det virkede ikke. Tjek at du har internet, og prøv igen.') }
-}
+function styringAdgang(){kunKontrolcenter()}
+function styringGemAdgang(){kunKontrolcenter()}
 
 // ================= Beskyttelse mod kopiering (ikke for ejeren) =================
 // Skærmbilleder kan ikke stoppes på iPhone/PC. Men tekst og billeder kan ikke markeres, kopieres eller gemmes med langt tryk,

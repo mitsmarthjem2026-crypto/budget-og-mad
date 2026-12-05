@@ -256,31 +256,9 @@
     setTimeout(function () { try { el('kny1').focus() } catch (e) {} }, 60);
   }
 
-  // ---------- Ejeren: luk en bruger ind igen ----------
-  window.laasEjerHTML = function (kode) {
-    return '<div style="background:var(--felt);border-radius:14px;padding:12px;margin-top:14px"><b>🔓 Har personen glemt sin kode til appen?</b>' +
-      '<p class="muted" style="font-size:15px;margin:4px 0 8px">Virker næste gang personen åbner appen med internet, eller trykker »Glemt kode?« → »Har ' + esc(EJER) + ' lukket mig ind?«.</p>' +
-      '<button class="b" style="width:100%" onclick="laasEjer(\'' + esc(kode) + '\',\'aaben\')">🔓 Luk op – fjern personens kode</button>' +
-      '<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="laasny" inputmode="numeric" maxlength="8" placeholder="Ny kode, 4-8 tal" style="flex:1"><button class="l" onclick="laasEjer(\'' + esc(kode) + '\',\'ny\')">Giv ny kode</button></div></div>';
-  };
-  window.laasEjer = async function (kode, hvad) {
-    var ny = null;
-    if (hvad === 'ny') { ny = rens((el('laasny') || {}).value); if (!/^\d{4,8}$/.test(ny)) { alert('Den nye kode skal være 4 til 8 tal'); return } }
-    try {
-      await rpc('ejer_laas', { k: ejerKode(), hvilken: kode, hvad: hvad, ny_kode: ny });
-      toast(hvad === 'ny' ? 'Ny kode sendt ✔ Sig koden ' + ny + ' til personen' : 'Personen bliver lukket ind ✔');
-    } catch (e) {
-      alert(/function|schema|not find|404/i.test(String(e && e.message)) ? 'Det virker først, når den nye del er lagt ind i Supabase (se vejledningen).' : 'Det virkede ikke. Tjek at du har internet, og prøv igen.');
-    }
-  };
-  if (typeof styringAdgang === 'function') {
-    var gammelAdgang = styringAdgang;
-    styringAdgang = function (kode) {
-      gammelAdgang(kode);
-      var r = dlgin.lastElementChild;
-      if (r && dlgin.querySelector('#styrtil')) r.insertAdjacentHTML('beforebegin', laasEjerHTML(kode));
-    };
-  }
+  // Ejeren kan ikke ændre en brugers kode herfra – det gøres i Kontrolcentret (Sørens regel 5-12-2026)
+  window.laasEjerHTML = function () { return '' };
+  window.laasEjer = function () { kunKontrolcenter() };
 
   // Start: lås appen, hvis man har valgt kode på hele appen
   visAppLaas();

@@ -110,7 +110,7 @@
   if (typeof rpc === 'function') {
     const rpcFoer = rpc;
     rpc = async function (navn, d) {
-      if ((navn === 'ejer_svar' || navn === 'besked_send') && d) {
+      if (navn === 'besked_send' && d) {
         const bil = Array.isArray(d.billeder) ? d.billeder : [];
         const r = tjekUd(String(d.tekst || '').replace(/\n\n\(app-version \d+\)$/, ''), bil);
         if (r.fund.length) { alert('🛡️ Beskeden er IKKE sendt. Sikkerhedstjekket fandt:\n\n' + r.fund.map(f => '⛔ ' + f).join('\n') + '\n\nRet beskeden og prøv igen.'); return false }

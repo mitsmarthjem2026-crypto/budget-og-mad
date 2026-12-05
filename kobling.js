@@ -1981,13 +1981,10 @@ function beskedHtml(b, mig) {
       var t = tr[k], nye = t.filter(function (b) { return !b.fra_ejer && !b.laest }).length, navn = (t.find(function (b) { return b.navn }) || {}).navn || 'Ukendt';
       return '<details class="card indbk" ' + (aaben === k ? 'open' : '') + ' ontoggle="if(this.open)rpc(\'ejer_laest\',{k:ejerKode(),til:\'' + k + '\'}).catch(function(){})"><summary><b>👤 ' + esc(navn) + '</b> ' + (nye ? '<span class="nyb">' + nye + ' ny' + (nye > 1 ? 'e' : '') + '</span>' : '') + '<br><span class="muted" style="font-size:14px">' + esc((t[t.length - 1].tekst || '📷 billede').slice(0, 60)) + '</span></summary>' +
         '<div class="bsktraad">' + t.map(function (b) { return beskedHtml(b, false) }).join('') + '</div>' +
-        '<textarea id="sv_' + k + '" placeholder="Skriv et svar til ' + esc(navn) + ' …" spellcheck="true" lang="da" style="min-height:70px;margin-top:8px"></textarea><button class="b" style="width:100%;margin-top:6px" onclick="ejerSvar(\'' + k + '\')">📤 Send svar</button></details>';
+        '<p class="muted" style="font-size:15px;margin:8px 0 0">Koder og beskeder laves i 🎛️ Kontrolcentret.</p></details>';
     }).join('');
   };
-  window.ejerSvar = async function (k) {
-    var t = document.getElementById('sv_' + k).value.trim(); if (!t) return;
-    try { if ((await rpc('ejer_svar', { k: ejerKode(), til: k, tekst: t })) === true) { toast('Svar sendt ✔'); visIndbakke(k) } else alert('Svaret blev ikke sendt.') } catch (e) { alert('Svaret blev ikke sendt. Er du på nettet?') }
-  };
+  window.ejerSvar = function () { kunKontrolcenter() };
   window.kopierBeskedSql = async function () {
     try { var sql = await (await fetch('supabase-beskeder.sql', { cache: 'no-store' })).text(); await navigator.clipboard.writeText(sql); toast('Opsætningen er kopieret 📋') } catch (e) { alert('Kunne ikke kopiere. Filen hedder supabase-beskeder.sql på GitHub.') }
     window.open(LOGIN.url.replace('https://', 'https://supabase.com/dashboard/project/').replace('.supabase.co', '') + '/sql/new', '_blank');
