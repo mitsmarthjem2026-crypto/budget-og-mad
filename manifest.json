@@ -1,6 +1,6 @@
 {
-  "name": "Budget og Mad",
-  "short_name": "Budget og Mad",
+  "name": "Min personlige app",
+  "short_name": "Min personlige app",
   "lang": "da",
   "start_url": "./index.html",
   "scope": "./",

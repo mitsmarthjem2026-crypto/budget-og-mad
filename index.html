@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://esm.sh https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://www.gstatic.com https://translate.googleapis.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' data: blob: https://world.openfoodfacts.org https://translate.googleapis.com https://translate-pa.googleapis.com https://translate.google.com https://cmlxlzzsfvbwgjwwzugx.supabase.co https://cdn.jsdelivr.net https://esm.sh https://tessdata.projectnaptha.com https://storage.googleapis.com https://tfhub.dev https://www.kaggle.com https://*.openstreetmap.org https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee https://*.wikipedia.org https://*.wikimedia.org; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'self' https://translate.googleapis.com https://translate.google.com">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Budget og Mad">
+<meta name="apple-mobile-web-app-title" content="Min personlige app">
 <link rel="apple-touch-startup-image" href="ikoner/start2-640x1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="ikoner/start2-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="ikoner/start2-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
@@ -27,7 +27,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="ikoner/ikon-180.png">
 <link rel="icon" href="ikoner/ikon-192.png">
-<title>Budget og Mad</title>
+<title>Min personlige app</title>
 <script src="opskrifter.js"></script>
 <script src="egne-fotos.js"></script>
 <script src="fotoregel.js"></script>
@@ -337,7 +337,7 @@ body{padding-top:env(safe-area-inset-top)}
 </style>
 </head>
 <body>
-<header><h1><img src="ikoner/ikon-192.png" alt="" style="width:1.3em;height:1.3em;border-radius:.3em;vertical-align:-.3em;margin-right:.35em">Budget og Mad</h1><button id="instknap" onclick="visGuide()" style="display:none;border:1px solid #fff;background:none;color:#fff;border-radius:10px;padding:6px 10px;font:inherit;font-size:16px;cursor:pointer">📲<span class="itxt"> Installér</span></button><button id="fortrydknap" hidden onclick="fortrydSidste()">↩️<span class="ftxt"> Fortryd</span></button><span class="ver" id="ver">version 43</span></header>
+<header><h1><img src="ikoner/ikon-192.png" alt="" style="width:1.3em;height:1.3em;border-radius:.3em;vertical-align:-.3em;margin-right:.35em">Min personlige app</h1><button id="instknap" onclick="visGuide()" style="display:none;border:1px solid #fff;background:none;color:#fff;border-radius:10px;padding:6px 10px;font:inherit;font-size:16px;cursor:pointer">📲<span class="itxt"> Installér</span></button><button id="fortrydknap" hidden onclick="fortrydSidste()">↩️<span class="ftxt"> Fortryd</span></button><span class="ver" id="ver">version 43</span></header>
 <nav id="nav">
   <button data-p="forside"><span class="ic">🏠</span>Hjem</button>
   <span id="navmidt" style="display:flex;gap:6px"></span>
@@ -352,7 +352,7 @@ body{padding-top:env(safe-area-inset-top)}
 const KEY='madapp-v1';const ENHED=(()=>{const C='madappenhed',K='madapp-v1-enhed';let e=null;try{e=localStorage.getItem(K)}catch(x){}
   if(!e){const c=(document.cookie.match(new RegExp('(?:^|; )'+C+'=([A-Za-z0-9-]{8,60})'))||[])[1];e=c||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(K,e)}catch(x){}}
   try{document.cookie=C+'='+e+'; max-age=31536000; path='+location.pathname.replace(/[^/]*$/,'')+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch(x){}
-  return e})();const APP_VERSION=258, EJER='Søren';
+  return e})();const APP_VERSION=259, EJER='Søren';
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null;try{localStorage.setItem(KEY+'-skadet-'+Date.now(),localStorage.getItem(KEY))}catch(x){}}
 if(!D||typeof D!=='object')D={};
 ['opskrifter','indkob','stdSlettet','gemteLister'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
@@ -791,7 +791,7 @@ SIDER.forside=function(){
   const b=budgetTal(md);
   const info={budget:(typeof raKnapTekst==='function'&&raKnapTekst())||(b.ind?'Tilbage: '+kr(b.tilbage):'Skriv din løn ind'),opskrifter:D.opskrifter.length?D.opskrifter.length+' opskrifter':'Gem din første ret',madplan:ret?'I dag: '+ret:'Hvad skal du spise i dag?',indkob:paaListe?paaListe+' ting på listen':'Listen er tom'};
   info.kalender=kalInfo();if(typeof motionInfo==='function')info.motion=motionInfo();if(typeof spilInfo==='function')info.spil=spilInfo();const h=nu.getHours(),hilsen=h<10?'Godmorgen':h<17?'Hej':'Godaften';
-  return `<div class="fhero" style="background-image:url('${valgtFoto()}')"><div><div class="fh1">Budget og Mad</div></div></div>
+  return `<div class="fhero" style="background-image:url('${valgtFoto()}')"><div><div class="fh1">Min personlige app</div></div></div>
   ${typeof styringForside==='function'?styringForside():''}
   <div class="tiles">${Object.entries(FOTO).filter(([k])=>KUN_DELE.includes(k)&&(typeof styringMaa!=='function'||styringMaa(k))).map(([k,f])=>`<button class="tile t-${k}" onclick="gaaTil('${k}')" style="background-image:url(${knapFoto(k)})"><span class="te">${f[1]}</span><span class="tskift" role="button" title="Skift billede" onclick="event.stopPropagation();vaelgKnapFoto('${k}')">🖼️</span><span class="tn">${f[2]}</span><span class="ti">${esc(info[k])}</span></button>`).join('')}<button class="tile t-rejse" onclick="location.href='rejse-app.html'" style="background-image:url(fotos/rejse-app.webp)"><span class="te">✈️</span><span class="tn">Rejser</span><span class="ti">Planlæg din næste rejse</span></button>${erEjer()?`<button class="tile t-koder" onclick="visMineTing()" style="background-image:url(fotos/galleri/forside3.jpg)"><span class="te">🗂️</span><span class="tn">Mine ting</span><span class="ti">Mine steder og huskeliste</span></button>`:''}</div>
 `;
@@ -1376,7 +1376,7 @@ function brugAppIkon(){
   document.querySelectorAll('link[rel=icon]').forEach(l=>l.href=ikonSti(n,192));
   const m=document.querySelector('link[rel=manifest]');if(!m)return;
   if(!n){m.href='manifest.json';return}
-  const data={name:'Budget og Mad',short_name:'Budget og Mad',lang:'da',start_url:abs('./index.html'),scope:abs('./'),display:'standalone',orientation:'portrait',background_color:'#2f7d4f',theme_color:'#2f7d4f',icons:[{src:abs(ikonSti(n,192)),sizes:'192x192',type:'image/png'},{src:abs(ikonSti(n,512)),sizes:'512x512',type:'image/jpeg',purpose:'any'}]};
+  const data={name:'Min personlige app',short_name:'Min personlige app',lang:'da',start_url:abs('./index.html'),scope:abs('./'),display:'standalone',orientation:'portrait',background_color:'#2f7d4f',theme_color:'#2f7d4f',icons:[{src:abs(ikonSti(n,192)),sizes:'192x192',type:'image/png'},{src:abs(ikonSti(n,512)),sizes:'512x512',type:'image/jpeg',purpose:'any'}]};
   try{if(_ikonManifest)URL.revokeObjectURL(_ikonManifest);_ikonManifest=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/manifest+json'}));m.href=_ikonManifest}catch(e){}
 }
 function setAppIkon(n){const s=snap();D.indstil=D.indstil||{};D.indstil.appikon=n;save();brugAppIkon();visIndstillinger();toast('Nyt app-ikon: '+ikonNavn(n)+' 🎉',fortrydTil(s))}
@@ -1575,7 +1575,7 @@ function visLogin(besked){
   if(!d){d=document.createElement('dialog');d.id='logind';d.addEventListener('cancel',e=>e.preventDefault());document.body.appendChild(d)}
   d.innerHTML=`<div class="in" style="text-align:center">
    <img src="ikoner/ikon-192.png" alt="" style="width:84px;height:84px;border-radius:22px;margin-top:6px">
-   <h2 style="margin:10px 0 4px">Budget og Mad</h2>
+   <h2 style="margin:10px 0 4px">Min personlige app</h2>
    <p class="muted" style="margin:0 0 14px">Skriv din kode for at åbne appen.</p>
    <input id="logkode" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="30" placeholder="Din kode" style="font-size:24px;text-align:center;letter-spacing:3px;text-transform:uppercase;width:100%">
    <button class="b" id="logknap" style="width:100%;font-size:19px;padding:14px;margin-top:12px">Åbn appen</button>

@@ -1,8 +1,8 @@
 {
- "version": 258,
- "nyt": "🖥️ Forsiden ser pænere ud på en stor PC-skærm: større billeder og tekst, der er lettere at læse.",
+ "version": 259,
+ "nyt": "🏷️ Appen hedder nu »Min personlige app«, så den er let at kende fra Mad 4.",
  "tjek": {
-  "index.html": "41570e4e3a5bcbad0a526f0c9e51a556a6861f99e12309d5ec3e6383d5786741",
+  "index.html": "61e4b27334596dcbf18aa1daa85b631c96259e772e5c4ee0a77d0a2e11a4fa87",
   "rejse-app.html": "88634f86e5f5d7d81a16884ac4baeeb4f672a3dec133e2e6aff2bb75bf343327",
   "qr-kode.js": "85cb4fb60ad49d03ce6090eb39497582441c903c003c66c01aad1eb849000be4",
   "opskrifter.js": "1a68422655bd98f7f1590794ad4751d2f6cdcb7123abd8aca446f9d2e2f2f6b7",
@@ -12,7 +12,7 @@
   "jura.js": "8b5a2c22f19d9b363735537d74fde6fb19b6a4e00b3bb773aa29dab8f11ed635",
   "kode-vagt.js": "c91cd221e90f0a21c777e9be6290abc52eb2f85b42fd3fa0bdb66dc50b520031",
   "styring.js": "741683600b23ff83f3894c0989ea659d1a0dc4172dd683541365e5567ec3269d",
-  "manifest.json": "03c7752cce3fcaeae2e84000dc7f1d363d40619abe5af5ee0ce2eaf8d08f58d7",
+  "manifest.json": "cfdfa473b031b43062c22ea93428ec696e3e39115baea79bf116a79263128fde",
   "ikoner/ikon-180.png": "0ad95e376f04f1d4f2dbb2fdea11d58ff86e09c25cb1115e5cdfad999d61a9dd",
   "ikoner/ikon-192.png": "80c06d5452116dcdff5d8af0e0c19d4389061cdd069c8d015062ff03092bcd69",
   "ikoner/ikon-512.png": "849d79d8f8719b8f4a341cbe26312a5d050f7c14fb3a4b20b3b3e3e4749db323",
