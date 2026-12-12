@@ -351,7 +351,7 @@ function opFavSaet() { var f = (D.indstil && D.indstil.fav) || []; D.opskrifter.
     new MutationObserver(saet).observe(d, { attributes: true, attributeFilter: ['open'] });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  var st = document.createElement('style'); st.textContent = '.dlgtilbage{position:sticky;top:0;z-index:5;margin:0 0 10px}'; document.head.appendChild(st);
+  var st = document.createElement('style'); st.textContent = '.dlgtilbage{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin:0 0 10px}'; document.head.appendChild(st);
 })();
 
 // Ejeren 3.12.2026: ingen side-scroll – en lille pil åbner alle slags mad, delt i grupper.
