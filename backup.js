@@ -10,7 +10,7 @@
   if (typeof tilGem !== 'function') return;
   const APP = /budget-og-mad-4/.test(location.pathname) || /Mad 4/.test(document.title) ? 'Mad 4' : 'Mit Køkken';
   const AUTO = 'madapp-v1-autobackup', INFO = 'madapp-v1-backupinfo', SIDST = (typeof KEY === 'string' ? KEY : 'madapp-v1') + '-sidstkopi';
-  const EKSTRA = ['madapp-v1-boks', 'madapp-v1-boks-dage', 'rejse-app-1-library', 'rejse-app-1-library-cur', 'rejse-app-1-trip'];
+  const EKSTRA = ['madapp-v1-boks', 'madapp-v1-boks-dage', 'rejse-app-1-library', 'rejse-app-1-library-cur', 'rejse-app-1-trip', 'rejse-app-1-cars'];
   const e = s => (typeof esc === 'function' ? esc(s) : String(s ?? ''));
   const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
   const sha = async s => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));

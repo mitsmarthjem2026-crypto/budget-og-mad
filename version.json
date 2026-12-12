@@ -1,9 +1,9 @@
 {
- "version": 260,
- "nyt": "✈️ Knappen til din rejse-app hedder nu »Rejse App Ny«, ligesom i den gamle app.",
+ "version": 261,
+ "nyt": "🚗 Rejse App Ny: Under »Din elbil« kan du nu gemme din bil, rette den og slette den.",
  "tjek": {
-  "index.html": "54b6ddd4de337cc89128245a78becdb86b0604e18ea86ec59dadd153678fe970",
-  "rejse-app.html": "88634f86e5f5d7d81a16884ac4baeeb4f672a3dec133e2e6aff2bb75bf343327",
+  "index.html": "d2a58787e57c99e96ceb8f8da5c5de6aeb48ca97a1fe3d569b96a1f893e76b70",
+  "rejse-app.html": "cfd83a535c6455e09928cbeb619cfdba19d14713185090459dccc3944deed11e",
   "qr-kode.js": "85cb4fb60ad49d03ce6090eb39497582441c903c003c66c01aad1eb849000be4",
   "opskrifter.js": "1a68422655bd98f7f1590794ad4751d2f6cdcb7123abd8aca446f9d2e2f2f6b7",
   "motion.js": "5882040d54b5913980cbcae97bd4d20ff17f8985ec7ae5c734d3b505bfd0885c",
@@ -27,7 +27,7 @@
   "kontakter-plus.js": "7ce497ffad9dcf3cff6b44954adf16d3134873a970b71ac35d137abdccdc60f4",
   "sikkerhed.js": "a16cd991054ab5d8f605aee3c8e7fdbd66f4ec88996019c6079d5d11bc58c4ef",
   "offline.js": "b0ba1732d47cd577755a76881a82c6a4dc5333a950afd10d6182ac7cac60b002",
-  "backup.js": "10655484292b388345c400b4f4b8375307071e24d5bdf118868abf2e103f0a17",
+  "backup.js": "c5113f092ae56216eae14c6e8242831841e5dfa561ed04bbb5bb37ba54b38776",
   "stille.js": "8ba2496e1e155afeaa944c11247559ea8beec87d7911b465a9c3b7f2b7552e23",
   "egne-fotos.js": "18bff48f76fb23102a9140db634648ca24f816285aebe7322e0a474ada55a7a8",
   "fotoregel.js": "8a2e06b7e3d3210139a1122e1bf3a7171bd7c3ad85ca301ac01e2b0e56e84e40",
