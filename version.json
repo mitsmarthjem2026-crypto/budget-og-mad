@@ -1,9 +1,9 @@
 {
- "version": 264,
- "nyt": "🧮 Rejse App Ny: Lommeregneren har nu en stor knap »Luk lommeregneren« nederst.",
+ "version": 265,
+ "nyt": "🗺️ Rejse App Ny: Vælg hvilken dag hvert stop hører til, så vises det på kortet for den dag. Nyt lommeregner-ikon og »← Tilbage«-knapper.",
  "tjek": {
-  "index.html": "a0c184df126677c3291de81cf4f5b4748f516cd216fa52bd45b71c65de81ff7d",
-  "rejse-app.html": "95adda444ab1e578a07009b2028c67e5f332cc017e2e533c0d2605846912bafc",
+  "index.html": "1d1f9e8969bc52c9fd56e9bd211cc27c4fb3743ad892fc810f5eb85ed8f0f0ba",
+  "rejse-app.html": "3b64a9bbc53a238df349bc3a444e70e8b76ca0c3d8f5594555e9ef006ba802ed",
   "qr-kode.js": "85cb4fb60ad49d03ce6090eb39497582441c903c003c66c01aad1eb849000be4",
   "opskrifter.js": "1a68422655bd98f7f1590794ad4751d2f6cdcb7123abd8aca446f9d2e2f2f6b7",
   "motion.js": "5882040d54b5913980cbcae97bd4d20ff17f8985ec7ae5c734d3b505bfd0885c",
