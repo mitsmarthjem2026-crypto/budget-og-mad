@@ -1,8 +1,8 @@
 {
- "version": 266,
- "nyt": "🧮 Rejse App Ny: Lommeregner-knappen sidder nu øverst under »Tilbage til appen«, så den ikke dækker teksten.",
+ "version": 267,
+ "nyt": "🗺️ Rejse App Ny: stop pr. dag på kortet, lommeregner-knappen øverst, »← Tilbage«-knapper. »Hent den nye version nu« virker nu rigtigt.",
  "tjek": {
-  "index.html": "ededb1eebcd8ddca34688b11ee1a4236c7a466c9997294f91ff5df9c7976e875",
+  "index.html": "934ef4a2696602f5ad4a58bc031a179d1ef2058ed50883df92ebe02e50224236",
   "rejse-app.html": "9a6e3219678fde2764e33ce9fc08c378109b8103c05c8994d06ab7675d7e508b",
   "qr-kode.js": "85cb4fb60ad49d03ce6090eb39497582441c903c003c66c01aad1eb849000be4",
   "opskrifter.js": "1a68422655bd98f7f1590794ad4751d2f6cdcb7123abd8aca446f9d2e2f2f6b7",
