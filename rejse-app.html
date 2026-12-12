@@ -73,6 +73,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .chip:hover{border-color:var(--accent)}
 .chip.small{padding:6px 12px;font-size:0.95rem}
+.vias{margin-top:12px;display:flex;flex-direction:column;gap:8px}.vias ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}.vias li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--sunken);border:1px solid var(--line);border-radius:10px;padding:6px 10px}.vias li b{flex:1 1 100%;min-width:120px}.vias .vadd{display:flex;gap:8px}.vias .vadd input{flex:1;min-width:0}.vias button.cb{font:inherit;font-weight:600;border-radius:10px;padding:8px 12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;min-height:44px}.vias button.cb.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.vias button.cb.del{color:#b42318}
 .mycars{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}.mycars .cbtns{display:flex;gap:8px;flex-wrap:wrap}.mycars button.cb{font:inherit;font-weight:600;border-radius:10px;padding:10px 14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;min-height:44px}.mycars button.cb.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.mycars button.cb.del{color:#b42318}.carrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px}.carrow b{flex:1;min-width:140px}.carrow.on{border:2px solid var(--accent)}
 .evbox{background:var(--sunken);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px;margin-top:12px}
 .evhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -505,6 +506,7 @@ fieldset{min-width:0}
       <div><label class="label" for="to">Til</label><input type="text" id="to" list="cities" value="Berlin" autocomplete="off"></div>
       <datalist id="cities"></datalist>
     </div>
+    <div class="vias" id="vias"><span class="label" style="margin:0">📍 Stop undervejs</span><ol id="vialist"></ol><span class="note" id="viamsg" aria-live="polite"></span><div class="vadd"><input type="text" id="vian" list="cities" placeholder="Fx Hamborg" aria-label="Nyt stop undervejs" autocomplete="off"><button type="button" class="cb pri" id="viaadd">+ Tilføj stop</button></div></div>
 
     <div class="dates">
       <div class="seg-wrap"><span class="label">Rejse</span>
@@ -809,6 +811,27 @@ $('#evy').onchange=()=>{ evModel(); evChanged(); };
 ['evr','evk'].forEach(id=>$('#'+id).addEventListener('change',evChanged));
 ['evc','evs','evw'].forEach(id=>$('#'+id).addEventListener('change',evChanged));
 evModels(); $('#evm').value='1'; evModel();
+/* ---------- Stop undervejs: tilføj, ret, flyt og slet – med overnatning ---------- */
+let VIA=[];   // [{n:'Hamborg', h:'Hotel X', nt:1}]
+const viaN=()=>VIA.map(v=>v.n).filter(Boolean);
+const viaFix=a=>(Array.isArray(a)?a:[]).map(v=>typeof v==='string'?{n:v,h:'',nt:0}:(v&&typeof v.n==='string'?{n:v.n,h:String(v.h||''),nt:+v.nt||0}:null)).filter(Boolean);
+function viaDraw(){ const L=$('#vialist'); if(!L) return;
+  L.innerHTML=VIA.map((v,i)=>`<li><b>${i+1}. ${esc(v.n)}${v.h?`<br><span class="note" style="font-weight:400">🛏️ ${esc(v.h)}${v.nt?' · '+v.nt+(v.nt>1?' nætter':' nat'):''}</span>`:''}</b>${i>0?`<button type="button" class="cb" data-vup="${i}" aria-label="Flyt op">↑</button>`:''}<button type="button" class="cb" data-vsov="${i}">🛏️ ${v.h?'Ret hotel':'Overnat her'}</button><button type="button" class="cb" data-vret="${i}">✏️ Ret stop</button><button type="button" class="cb del" data-vslet="${i}">🗑️ Slet</button>${v.h?'':`<a class="cb" style="text-decoration:none;display:inline-flex;align-items:center" href="https://www.booking.com/searchresults.html?ss=${encodeURIComponent(v.n)}" target="_blank" rel="noopener">Find hotel ↗</a>`}</li>`).join('');
+  L.hidden=!VIA.length; }
+function viaChanged(msg){ viaDraw(); try{ if(trip&&!$('#trip').hidden) renderAll(); }catch(e){} try{ saveNow(); }catch(e){} const m=$('#viamsg'); if(m) m.textContent=msg||''; }
+function viaAdd(){ const n=($('#vian').value||'').trim(); if(!n){ $('#vian').focus(); return; } VIA.push({n,h:'',nt:0}); $('#vian').value=''; viaChanged('✔ '+n+' er gemt som stop.'); }
+$('#viaadd').onclick=viaAdd;
+$('#vian').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); viaAdd(); } });
+$('#vialist').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; let msg='';
+  if(b.dataset.vret!=null){ const i=+b.dataset.vret, n=prompt('Ret stoppet:',VIA[i].n); if(n===null||!n.trim()) return; VIA[i].n=n.trim(); msg='✔ Stoppet er rettet.'; }
+  else if(b.dataset.vsov!=null){ const i=+b.dataset.vsov, v=VIA[i];
+    const h=prompt('Hvor overnatter I i '+v.n+'? Skriv hotellets navn. (Tom = ingen overnatning)',v.h||''); if(h===null) return;
+    if(!h.trim()){ v.h=''; v.nt=0; msg='Overnatningen i '+v.n+' er slettet.'; }
+    else { const nt=prompt('Hvor mange nætter?',String(v.nt||1)); if(nt===null) return; v.h=h.trim(); v.nt=Math.max(1,Math.min(30,parseInt(nt,10)||1)); msg='✔ Overnatningen er gemt.'; } }
+  else if(b.dataset.vslet!=null){ const i=+b.dataset.vslet; if(!confirm('Slet stoppet '+VIA[i].n+'?')) return; VIA.splice(i,1); msg='Stoppet er slettet.'; }
+  else if(b.dataset.vup!=null){ const i=+b.dataset.vup; [VIA[i-1],VIA[i]]=[VIA[i],VIA[i-1]]; }
+  viaChanged(msg); };
+viaDraw();
 /* ---------- Mine biler: gem, ret og slet ---------- */
 const CARKEY='rejse-app-1-cars'; let carEdit=-1, carOn=-1;
 const carsGet=()=>{ try{ const a=JSON.parse(localStorage.getItem(CARKEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } };
@@ -939,9 +962,10 @@ function mapSVG(pts,{w=640,h=360,lines=[],bg=[],pad=.18}={}){
 function fullRouteUrl(){
   const t=trip, cm=chosenMode(), m=cm&&['tog','bus','fly','faerge'].includes(cm.m.id)?'transit':cm&&['cykel','elcyk'].includes(cm.m.id)?'bicycling':cm&&cm.m.id==='gaa'?'walking':'driving';
   const ev=cm&&cm.ev?cm.ev.pts.filter(p=>p.lat!=null).map(p=>`${p.lat.toFixed(4)},${p.lon.toFixed(4)}`):[];
-  if(!roundtrip) return gmaps(t.from,t.to,m)+(ev.length?'&waypoints='+encodeURIComponent(ev.join('|')):'');
-  if(m==='transit') return gmaps(t.from,t.to,m);
-  const wps=[...ev,t.to,...ev.slice().reverse()];
+  const vw=viaN();
+  if(!roundtrip) return gmaps(t.from,t.to,m)+((vw.length||ev.length)?'&waypoints='+encodeURIComponent([...vw,...ev].join('|')):'');
+  if(m==='transit') return gmaps(t.from,t.to,m)+(vw.length?'&waypoints='+encodeURIComponent(vw.join('|')):'');
+  const wps=[...vw,...ev,t.to,...ev.slice().reverse()];
   return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(t.from)}&destination=${encodeURIComponent(t.from)}&waypoints=${encodeURIComponent(wps.join('|'))}&travelmode=${m}`;
 }
 function gbtn(label,url){ return `<a class="gbtn" href="${esc(url)}" target="_blank" rel="noopener">${esc(label)} ↗</a>`; }
@@ -961,7 +985,7 @@ function routeMap(){
   const lines=[{pts:[a,b],color:'var(--accent)',curve:evp.length?0:.12}];
   if(roundtrip) lines.push({pts:[b,a],color:'var(--warm)',curve:.12,dash:true});
   const cp=evp.map((p,i)=>({lat:p.lat,lon:p.lon,num:'⚡',r:8,color:'var(--good)',ink:'var(--surface)'}));
-  return `<div class="mapwrap">${STANDALONE?gEmbed(t.from,roundtrip?[t.to,t.from]:[t.to],'driving',340):mapSVG([...cp,{...a,label:t.from,num:'A'},{...b,label:t.to,num:'B',color:'var(--warm)'}],{lines,bg,pad:.3})}
+  return `<div class="mapwrap">${STANDALONE?gEmbed(t.from,roundtrip?[...viaN(),t.to,t.from]:[...viaN(),t.to],'driving',340):mapSVG([...cp,{...a,label:t.from,num:'A'},{...b,label:t.to,num:'B',color:'var(--warm)'}],{lines,bg,pad:.3})}
     <div class="legend"><span><i></i>Udrejse ${dshort(t.start)}</span>${evp.length?`<span>⚡ ${evp.length} ladestop</span>`:''}${roundtrip?`<span><i class="home"></i>Hjemrejse ${dshort(t.end)}</span>`:''}</div><div class="links">${gbtn(roundtrip?'Hele ruten ud og hjem i Google Maps':'Hele ruten i Google Maps',fullRouteUrl())}${roundtrip?gbtn('Kun udrejsen',gmaps(t.from,t.to,'driving'))+gbtn('Kun hjemrejsen',gmaps(t.to,t.from,'driving')):''}</div></div>`;
 }
 
@@ -1013,7 +1037,7 @@ function renderOver(){
     <div class="card stat"><span class="label">Samlet pris</span><span class="big">${fmt(b.sum)} kr.</span><small>${fmt(b.sum/Math.max(1,t.people))} kr. pr. person</small></div>
   </div>
   <div class="grid2">
-    <div class="card box"><h3>Hele ruten ud og hjem</h3>${routeMap()}</div>
+    <div class="card box"><h3>Hele ruten ud og hjem</h3>${VIA.length?`<p class="note">📍 Stop undervejs: ${esc([t.from,...viaN(),t.to].join(' → '))}</p>${VIA.some(v=>v.h)?`<p class="note">🛏️ Overnatning undervejs: ${VIA.filter(v=>v.h).map(v=>esc(v.n)+': '+esc(v.h)+' ('+v.nt+(v.nt>1?' nætter)':' nat)')).join(' · ')}</p>`:''}`:''}${routeMap()}</div>
     <div class="card box"><h3>Budget i danske kroner</h3>
       <table class="budget">${b.rows.map(r=>`<tr><td>${r[0]}<small>${esc(r[1])}</small></td><td>${r[2]<1?'0 kr.':kr(r[2])}</td></tr>`).join('')}
       <tr class="total"><td>I alt</td><td>${fmt(b.sum)} kr.</td></tr></table>
@@ -1129,7 +1153,7 @@ function renderPlan(){
   const L=t.dayList.length;
   const sugg=t.things.filter(x=>dayOf(x.id)<0);
   $('#p-plan').innerHTML=`
-  <div class="card box"><h3>Hele ruten ud og hjem</h3>${routeMap()}</div>
+  <div class="card box"><h3>Hele ruten ud og hjem</h3>${VIA.length?`<p class="note">📍 Stop undervejs: ${esc([t.from,...viaN(),t.to].join(' → '))}</p>${VIA.some(v=>v.h)?`<p class="note">🛏️ Overnatning undervejs: ${VIA.filter(v=>v.h).map(v=>esc(v.n)+': '+esc(v.h)+' ('+v.nt+(v.nt>1?' nætter)':' nat)')).join(' · ')}</p>`:''}`:''}${routeMap()}</div>
   <div class="row-head"><span class="note">Dagens rute i Google Maps som</span><div class="seg" role="group" aria-label="Rutetype">${[['walking','Gå'],['transit','Offentlig transport'],['driving','Bil'],['bicycling','Cykel']].map(([k,v])=>`<button type="button" data-dmode="${k}" aria-pressed="${(t.dayMode||'walking')===k}">${v}</button>`).join('')}</div></div>
   <p class="note">Tilføj alt hvad I vil til hver dag: seværdigheder, museer, restauranter, caféer, butikker eller noget helt jeres eget. Brug pilene til at ændre rækkefølgen eller menuen til at flytte et punkt til en anden dag.</p>
   <datalist id="sugg">${t.things.map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist>
@@ -2601,7 +2625,7 @@ const SKEY='rejse-app-1-trip';
 const FORM_IDS=['from','to','d1','d2','evb','evm','evy','evr','evk','evc','evs'];
 function snapshot(){
   const tab=[...document.querySelectorAll('#tabs button')].find(b=>b.getAttribute('aria-selected')==='true');
-  const s={v:1,savedAt:Date.now(),form:Object.fromEntries(FORM_IDS.map(id=>[id,$('#'+id).value])),evw:$('#evw').checked,roundtrip,trav:T.map(t=>t.v),kidAges:[...kidAges],sel:[...sel],tab:tab?tab.dataset.t:'over'};
+  const s={v:1,savedAt:Date.now(),form:Object.fromEntries(FORM_IDS.map(id=>[id,$('#'+id).value])),evw:$('#evw').checked,roundtrip,trav:T.map(t=>t.v),kidAges:[...kidAges],sel:[...sel],tab:tab?tab.dataset.t:'over',via:VIA.map(v=>({...v}))};
   if(trip&&!$('#trip').hidden){ s.trip={from:trip.from,to:trip.to,days:trip.dayList.length,chosenT:trip.chosenT,chosenS:trip.chosenS,dayList:trip.dayList,ownStays:trip.ownStays,ownTrips:trip.ownTrips,filter:trip.filter,chosenTHome:trip.chosenTHome,local:trip.local,driveCfg:trip.driveCfg,ferryId:trip.ferryId,todayIdx:trip.todayIdx,dayMode:trip.dayMode,tsort:trip.tsort,pack:trip.pack,spend:trip.spend||[]}; }
   return s;
 }
@@ -2611,6 +2635,7 @@ function applySnapshot(s){
     $('#evb').value=s.form.evb; evModels();
     FORM_IDS.forEach(id=>{ if(s.form[id]!=null) $('#'+id).value=s.form[id]; });
     $('#evw').checked=!!s.evw; evInfo();
+    VIA=viaFix(s.via); viaDraw();
     s.trav.forEach((v,i)=>{ if(T[i]) T[i].v=v; }); kidAges=s.kidAges||[];
     sel.clear(); (s.sel||[]).forEach(x=>sel.add(x));
     renderTrav(); renderModes(); setTrip(s.roundtrip!==false);

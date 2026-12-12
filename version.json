@@ -1,9 +1,9 @@
 {
- "version": 261,
- "nyt": "🚗 Rejse App Ny: Under »Din elbil« kan du nu gemme din bil, rette den og slette den.",
+ "version": 262,
+ "nyt": "📍 Rejse App Ny: Tilføj stop undervejs, og vælg hvor I overnatter. Du kan rette, flytte og slette stop.",
  "tjek": {
-  "index.html": "d2a58787e57c99e96ceb8f8da5c5de6aeb48ca97a1fe3d569b96a1f893e76b70",
-  "rejse-app.html": "cfd83a535c6455e09928cbeb619cfdba19d14713185090459dccc3944deed11e",
+  "index.html": "eb0f2b9e3073cbf4409ee39178d8ecf24f5e2d7a66d37cfc501b425865a14abc",
+  "rejse-app.html": "7ab0334413c59075c6286ce92eb542263c9b73c7ffc5efaa281ec297c651f4fd",
   "qr-kode.js": "85cb4fb60ad49d03ce6090eb39497582441c903c003c66c01aad1eb849000be4",
   "opskrifter.js": "1a68422655bd98f7f1590794ad4751d2f6cdcb7123abd8aca446f9d2e2f2f6b7",
   "motion.js": "5882040d54b5913980cbcae97bd4d20ff17f8985ec7ae5c734d3b505bfd0885c",
