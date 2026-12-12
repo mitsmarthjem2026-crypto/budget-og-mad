@@ -20,7 +20,7 @@
 [hidden]{display:none!important}
 small{font-size:.9rem}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:1rem;line-height:1.55}
-.wrap{max-width:1400px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+.wrap{max-width:1400px;margin:0 auto;padding-block:calc(28px + env(safe-area-inset-top,0px)) 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
 header h1{font-family:var(--display);font-weight:800;font-size:clamp(1.9rem,5vw,2.7rem);line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}
 header .savebar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:0.9rem;margin:0 0 .5rem;color:var(--good);font-weight:500}
 .tripsbox{margin:0 0 12px}
