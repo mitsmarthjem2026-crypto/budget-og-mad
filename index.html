@@ -352,7 +352,7 @@ body{padding-top:env(safe-area-inset-top)}
 const KEY='madapp-v1';const ENHED=(()=>{const C='madappenhed',K='madapp-v1-enhed';let e=null;try{e=localStorage.getItem(K)}catch(x){}
   if(!e){const c=(document.cookie.match(new RegExp('(?:^|; )'+C+'=([A-Za-z0-9-]{8,60})'))||[])[1];e=c||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(K,e)}catch(x){}}
   try{document.cookie=C+'='+e+'; max-age=31536000; path='+location.pathname.replace(/[^/]*$/,'')+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch(x){}
-  return e})();const APP_VERSION=259, EJER='Søren';
+  return e})();const APP_VERSION=260, EJER='Søren';
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null;try{localStorage.setItem(KEY+'-skadet-'+Date.now(),localStorage.getItem(KEY))}catch(x){}}
 if(!D||typeof D!=='object')D={};
 ['opskrifter','indkob','stdSlettet','gemteLister'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
@@ -793,7 +793,7 @@ SIDER.forside=function(){
   info.kalender=kalInfo();if(typeof motionInfo==='function')info.motion=motionInfo();if(typeof spilInfo==='function')info.spil=spilInfo();const h=nu.getHours(),hilsen=h<10?'Godmorgen':h<17?'Hej':'Godaften';
   return `<div class="fhero" style="background-image:url('${valgtFoto()}')"><div><div class="fh1">Min personlige app</div></div></div>
   ${typeof styringForside==='function'?styringForside():''}
-  <div class="tiles">${Object.entries(FOTO).filter(([k])=>KUN_DELE.includes(k)&&(typeof styringMaa!=='function'||styringMaa(k))).map(([k,f])=>`<button class="tile t-${k}" onclick="gaaTil('${k}')" style="background-image:url(${knapFoto(k)})"><span class="te">${f[1]}</span><span class="tskift" role="button" title="Skift billede" onclick="event.stopPropagation();vaelgKnapFoto('${k}')">🖼️</span><span class="tn">${f[2]}</span><span class="ti">${esc(info[k])}</span></button>`).join('')}<button class="tile t-rejse" onclick="location.href='rejse-app.html'" style="background-image:url(fotos/rejse-app.webp)"><span class="te">✈️</span><span class="tn">Rejser</span><span class="ti">Planlæg din næste rejse</span></button>${erEjer()?`<button class="tile t-koder" onclick="visMineTing()" style="background-image:url(fotos/galleri/forside3.jpg)"><span class="te">🗂️</span><span class="tn">Mine ting</span><span class="ti">Mine steder og huskeliste</span></button>`:''}</div>
+  <div class="tiles">${Object.entries(FOTO).filter(([k])=>KUN_DELE.includes(k)&&(typeof styringMaa!=='function'||styringMaa(k))).map(([k,f])=>`<button class="tile t-${k}" onclick="gaaTil('${k}')" style="background-image:url(${knapFoto(k)})"><span class="te">${f[1]}</span><span class="tskift" role="button" title="Skift billede" onclick="event.stopPropagation();vaelgKnapFoto('${k}')">🖼️</span><span class="tn">${f[2]}</span><span class="ti">${esc(info[k])}</span></button>`).join('')}<button class="tile t-rejse" onclick="location.href='rejse-app.html'" style="background-image:url(fotos/rejse-app.webp)"><span class="te">✈️</span><span class="tn">Rejse App Ny</span><span class="ti">Planlæg din næste rejse</span></button>${erEjer()?`<button class="tile t-koder" onclick="visMineTing()" style="background-image:url(fotos/galleri/forside3.jpg)"><span class="te">🗂️</span><span class="tn">Mine ting</span><span class="ti">Mine steder og huskeliste</span></button>`:''}</div>
 `;
 };
 
