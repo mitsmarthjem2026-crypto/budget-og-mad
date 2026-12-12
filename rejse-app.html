@@ -1438,7 +1438,7 @@ function dayRoute(i){
   if(O) evPts.sort((p,q)=>dist(O,[p.lat,p.lon])-dist(O,[q.lat,q.lon]));
   const evStops=evPts.map(p=>`${p.lat.toFixed(4)},${p.lon.toFixed(4)}`);
   const stops=d.items.map(x=>x.name+', '+t.to);
-  const wps=last?[...stops,...evStops]:[...evStops,...stops];
+  const wps=last?[...stops,...evStops]:[...(first?viaN():[]),...evStops,...stops];
   if(last&&c&&c.ev){ /* home leg stops come after the city stops */ c.ev.pts.forEach(p=>{ if(t.A&&t.B){ const f=p.km/c.k; wps.push(`${(t.B[0]+(t.A[0]-t.B[0])*f).toFixed(4)},${(t.B[1]+(t.A[1]-t.B[1])*f).toFixed(4)}`); } }); }
   const url=`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(start.q)}&destination=${encodeURIComponent(end.q)}${wps.length?'&waypoints='+encodeURIComponent(wps.slice(0,9).join('|')):''}&travelmode=${mode}`;
   const how=first||last?(c?(c.ev?'elbil':c.m.n.toLowerCase()):own.length?modeName(own[0].m).toLowerCase():''):({walking:'til fods',transit:'offentlig transport',driving:'bil',bicycling:'cykel'}[t.dayMode||'walking']);
@@ -1524,7 +1524,8 @@ function todayMap(i){
   const mode=(first||last)?'driving':(t.dayMode||'walking');
   const stops=d.items.map(x=>x.lat!=null?`${x.lat},${x.lon}`:`${x.name}, ${t.to}`);
   let map;
-  if(STANDALONE) map=gEmbed(r.start.q,stops.length?[...stops,r.end.q]:[r.end.q],mode,380);
+  const vs=first?viaN():[];
+  if(STANDALONE) map=gEmbed(r.start.q,[...vs,...stops,r.end.q],mode,380);
   else { const pts=d.items.filter(x=>x.lat!=null).map((x,k)=>({lat:x.lat,lon:x.lon,num:k+1,label:x.name,color:isFood(x)?'var(--good)':undefined}));
     const A=first?t.A:t.B, B=last?t.A:t.B; if((first||last)&&A&&B){ pts.unshift({lat:A[0],lon:A[1],num:'A',label:r.start.n}); pts.push({lat:B[0],lon:B[1],num:'B',label:r.end.n,color:'var(--warm)'}); }
     map=pts.length>1?mapSVG(pts,{w:460,h:340,lines:[{pts,color:'var(--accent)',dash:true}],pad:.2}):'<p class="note">Læg steder på dagen for at se dem på kortet.</p>'; }
@@ -1553,6 +1554,7 @@ function renderToday(){
   ${todayMsg?`<p class="note" style="color:${todayMsg.bad?'var(--warm)':'var(--good)'};font-weight:500" aria-live="polite">${esc(todayMsg.txt)}</p>`:''}
   <div class="tcols"><div class="tleft">
   ${stayCard(i)}
+  ${nightCard(i)}
   ${spendDay(i)}
   ${dayDocs(i)}
   ${todayAddForm(i)}
@@ -2048,6 +2050,17 @@ async function addFiles(owner,files){
 }
 const PAY={paid:'Betalt',dep:'Depositum betalt',arrive:'Betales ved ankomst',not:'Ikke betalt endnu'};
 function payTxt(s){ if(!s.pay) return ''; const a=s.payAmt?` (${stripT(priceTxt(s.payAmt,s.c||trip.cur))})`:''; return PAY[s.pay]+(s.pay==='dep'||s.pay==='paid'?a:'')+(s.pay==='dep'&&s.p?`, rest ${stripT(priceTxt(Math.max(0,s.p-(s.payAmt||0)),s.c||trip.cur))} ved ankomst`:'')+(s.pay==='arrive'&&s.p?` ${stripT(priceTxt(s.p,s.c||trip.cur))}`:''); }
+function nightCard(i){
+  const t=trip, d=t.dayList[i], ds=iso(dayDate(i));
+  if(!d||!d.stay) return '';
+  if(t.ownStays.some(s=>s.d1<=ds&&ds<s.d2)) return '';
+  const v=VIA.filter(x=>x.h);
+  return `<div class="card box"><h3>🛏️ Overnatning i nat</h3>
+    <div class="stayctl"><select data-staysel="${i}" aria-label="Overnatning nat ${i+1}"><option value="">Ikke valgt endnu</option>${stayOpts(t.stays,d.stay.type,z=>z.n+' · '+(z.base?kr(z.night)+' pr. nat':'gratis'))}</select>
+    <input type="text" data-stayname="${i}" value="${esc(d.stay.name||'')}" placeholder="Hotellets navn eller adresse"></div>
+    ${v.length&&i===0?`<p class="note">Overnatning undervejs: ${v.map(x=>esc(x.n)+': '+esc(x.h)).join(' · ')}</p>`:''}
+    <div class="trow"><button type="button" class="go savebtn" data-savenow="1">💾 Gem</button>${(d.stay.type||d.stay.name)?`<button type="button" class="btn warnbtn" data-staydel="${i}">🗑️ Slet</button>`:''}</div></div>`;
+}
 function stayCard(i){
   const t=trip, ds=iso(dayDate(i)), cards=[];
   const out=t.ownStays.map((s,k)=>({s,k})).filter(o=>o.s.d2===ds), night=t.ownStays.map((s,k)=>({s,k})).filter(o=>o.s.d1<=ds&&ds<o.s.d2);
@@ -2567,6 +2580,7 @@ $('#trip').addEventListener('click',e=>{
   const ad=e.target.closest('[data-addday]'); if(ad){ addDay(+ad.dataset.addday); return; }
   const dd=e.target.closest('[data-delday]'); if(dd){ const k=+dd.dataset.delday; if(dayDelArmed!==k){ dayDelArmed=k; renderToday(); setTimeout(()=>{ if(dayDelArmed===k){ dayDelArmed=null; renderToday(); } },4000); return; } dayDelArmed=null; deleteDay(k); return; }
   const sn=e.target.closest('[data-savenow]'); if(sn){ manualSave(); return; }
+  const sd=e.target.closest('[data-staydel]'); if(sd){ const k=+sd.dataset.staydel; if(!confirm('Slet overnatningen for nat '+(k+1)+'?')) return; trip.dayList[k].stay.type=''; trip.dayList[k].stay.name=''; renderPlan(); renderOver(); renderToday(); saveNow(); return; }
   const nt=e.target.closest('[data-notrans]'); if(nt){ trip.chosenT=null; renderAll(); return; }
   const dsx=e.target.closest('[data-delstay]'); if(dsx){ editStay=null; trip.ownStays.splice(+dsx.dataset.delstay,1); renderMine(); refresh(); return; }
   const dtx=e.target.closest('[data-deltrip]'); if(dtx){ trip.ownTrips.splice(+dtx.dataset.deltrip,1); renderMine(); refresh(); return; }
