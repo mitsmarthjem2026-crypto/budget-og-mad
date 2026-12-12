@@ -278,6 +278,7 @@ body.w-fuld .wrap{max-width:none}
 .calch span{display:flex;gap:6px}
 .calch button{width:44px;height:44px;border-radius:10px;border:2px solid var(--accent-ink);background:transparent;color:var(--accent-ink);font-size:1.25rem;font-weight:700;cursor:pointer}
 .calch button[data-calctoggle]{background:var(--accent-ink);color:var(--accent)}
+.calcbigclose{min-height:56px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:1.15rem;font-weight:700;cursor:pointer}@media (max-width:700px){.calch button[data-calcwin]{display:none}#calc{max-height:calc(100dvh - 24px)}}
 .calcbody{padding:12px;display:flex;flex-direction:column;gap:10px}
 #calcin{font-family:var(--mono);font-size:1.25rem;text-align:right}
 .calcres{font-family:var(--mono);font-size:1.6rem;font-weight:700;text-align:right;min-height:1.6em;overflow-wrap:anywhere}
@@ -2906,7 +2907,7 @@ function renderCalc(){
       ${r&&r2?`<p class="note">1 ${c} = ${fmtN(r/r2)} ${c2}${c2!=='DKK'&&c!=='DKK'?` · 1 ${c} = ${fmtN(r)} kr.`:''}<br>${ALLR_INFO?esc(ALLR_INFO):RATE_INFO?'Dagens kurs fra ECB':'Omtrentlig kurs. Med internet hentes kurser for alle valutaer.'}</p>`:`<p class="note">Der er ingen kurs for ${!r?c:c2} uden internet.</p>`}</div>
     ${toolHTML()}
     ${CALC.tape.length?`<details class="calctape" open><summary>Historik</summary><ol>${CALC.tape.map((t,j)=>`<li><button type="button" class="linkbtn" data-ctape="${j}">${esc(t)}</button></li>`).join('')}</ol><button type="button" class="linkbtn" data-ctapeclr="1">Ryd historik</button></details>`:''}
-  </div>`;
+  <button type="button" class="calcbigclose" data-calctoggle="1">✕ Luk lommeregneren</button></div>`;
   toolOut();
 }
 function calcSet(expr){ CALC.expr=expr; CALC.res=null; CALC.err=false; renderCalc(); const i=$('#calcin'); if(i){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); } }
@@ -2915,7 +2916,7 @@ function calcEq(){ let ok=false; try{ ok=calcEval(CALC.expr)!=null; }catch(e){} 
   try{ const v=calcEval(CALC.expr); if(v==null) return; pushTape(`${CALC.expr} = ${fmtN(v)}`); CALC.expr=String(v).replace('.',','); CALC.res=v; CALC.err=false; saveCalc(); }catch(e){ CALC.err=true; } renderCalc(); }
 function curVal(){ const L=liveVal(); return L?L.v:0; }
 document.addEventListener('click',e=>{
-  if(e.target.closest('[data-calctoggle]')){ if(document.body.classList.contains('calconly')){ window.close(); return; } CALC.open=!CALC.open; saveCalc(); renderCalc(); if(CALC.open){ const i=$('#calcin'); i&&i.focus(); } else { const f=$('#calcfab'); f&&f.focus(); } return; }
+  if(e.target.closest('[data-calctoggle]')){ if(document.body.classList.contains('calconly')){ CALC.open=false; saveCalc(); try{ window.close(); }catch(err){} setTimeout(()=>{ try{ history.replaceState(null,'',location.pathname+location.search); }catch(err){} location.reload(); },250); return; } CALC.open=!CALC.open; saveCalc(); renderCalc(); if(CALC.open){ const i=$('#calcin'); i&&i.focus(); } else { const f=$('#calcfab'); f&&f.focus(); } return; }
   if(e.target.closest('[data-calcwin]')){ const u=location.href.split('#')[0]+'#view=calc'; let w=null; try{ w=window.open(u,'rejse-calc','width=520,height=900'); }catch(err){} if(w){ CALC.open=false; saveCalc(); renderCalc(); } else alertNote('Nyt vindue kunne ikke åbnes her. Det virker i PC-versionen.'); return; }
   if(e.target.closest('[data-csci]')){ CALC.sci=!CALC.sci; saveCalc(); renderCalc(); return; }
   const tl=e.target.closest('[data-ctool]'); if(tl){ CALC.tool=CALC.tool===tl.dataset.ctool?'':tl.dataset.ctool; saveCalc(); renderCalc(); return; }
@@ -2949,7 +2950,7 @@ document.addEventListener('keydown',e=>{
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); if(!items.length) return; items[a]&&items[a].classList.remove('act'); a=(a+(e.key==='ArrowDown'?1:-1)+items.length)%items.length; items[a].classList.add('act'); e.target.setAttribute('aria-activedescendant',items[a].id); return; }
     if(e.key==='Enter'){ e.preventDefault(); const it=items[a>=0?a:0]; if(it) it.click(); return; }
     if(e.key==='Escape'){ if(ul) ul.hidden=true; return; } }
-  if(e.key==='Escape'&&CALC.open&&e.target.closest&&e.target.closest('#calc')){ CALC.open=false; saveCalc(); renderCalc(); const f=$('#calcfab'); f&&f.focus(); } });
+  if(e.key==='Escape'&&CALC.open){ CALC.open=false; saveCalc(); renderCalc(); const f=$('#calcfab'); f&&f.focus(); } });
 document.addEventListener('change',e=>{ const ti=e.target.dataset&&e.target.dataset.ti; if(ti&&e.target.closest('#calc')){ CALC[ti]=e.target.value; toolOut(); saveCalc(); } });
 /* drag the panel by its title bar */
 (()=>{ let d=null; document.addEventListener('pointerdown',e=>{ const h=e.target.closest('[data-calcdrag]'); if(!h||e.target.closest('button')||document.body.classList.contains('calconly')) return; const el=$('#calc'), r=el.getBoundingClientRect(); d={dx:e.clientX-r.left,dy:e.clientY-r.top}; h.setPointerCapture(e.pointerId); });
