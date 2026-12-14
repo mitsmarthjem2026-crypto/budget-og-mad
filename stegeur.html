@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#18232c">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="ikoner/ikon-180.png">
+<title>Stegeur – Flæskesteg PRO</title>
+<style>
+body{font:18px system-ui;background:#18232c;color:#fff;max-width:480px;margin:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px))}
+a.tilbage{display:inline-block;background:#3a5163;color:#fff;text-decoration:none;font-weight:bold;padding:12px 18px;border-radius:12px;margin-bottom:14px}
+section{background:#263744;border-radius:20px;padding:20px;margin:15px 0}
+h1{font-size:28px;margin:0 0 4px}
+button,input{font:inherit;padding:14px;border:0;border-radius:10px;margin:6px 0;box-sizing:border-box;width:100%}
+button{background:#bce6c7;color:#14251a;font-weight:bold}
+button.alt{background:#3a5163;color:#fff}
+button.warn{background:#ffd18b;color:#3a2600}
+small{color:#c8d4dc}
+label{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="tilbage" href="index.html">‹ Tilbage</a>
+<h1>Flæskesteg PRO</h1>
+<p style="margin-top:0">2.338 gram · 130 °C</p>
+
+<style>
+output{display:block;font-size:64px;font-weight:bold;text-align:center;font-variant-numeric:tabular-nums}
+#msg{color:#ffd18b;font-weight:bold;min-height:1.4em}
+section.ring{animation:ring 1s infinite alternate}
+@keyframes ring{to{background:#7a4a12}}
+#sound{font-size:15px}
+</style>
+<section id="timer">
+<p id="phase" style="margin-top:0">Langtidsstegning</p>
+<small>Tid til næste overhældning / faseslut</small>
+<output id="clock">30:00</output>
+<p id="msg" role="alert"></p>
+<button id="ackbtn" onclick="ack()">Stegesky hældt over sværene</button>
+<button id="soundbtn" class="warn" onclick="soundOn(true)">🔔 Tryk her for at slå lyden til</button>
+<p id="sound"></p>
+<p id="elapsed" style="margin-bottom:0"></p>
+</section>
+
+<section>
+<label for="temp">Kernetemperatur (°C)</label>
+<input id="temp" type="number" inputmode="decimal" placeholder="Indtast måling" oninput="check()">
+<p id="advice">Ved 60 °C: skru op til 250 °C.</p>
+<button onclick="change(1)">60 °C nået – start sprødning</button>
+<button onclick="change(2)">65 °C nået – start 15 min. hvile</button>
+</section>
+
+<section>
+<label for="starttime">Stegen sat i ovnen kl.</label>
+<input id="starttime" type="time">
+<button id="startbtn" class="alt" onclick="start()">Start / ret starttidspunkt</button>
+<button id="resetbtn" class="alt" onclick="reset()">Nulstil stegeur</button>
+</section>
+
+<small>
+Lyden virker kun, mens siden er åben og skærmen tændt – siden holder selv skærmen tændt, når den kan.
+Stegetid er vejledende; brug stegetermometer.
+Kontrollér væden i fadet hver halve time.
+Hold øje med sværene ved høj varme.
+</small>
+<p><a class="tilbage" href="index.html">‹ Tilbage</a></p>
+
+<script>
+let s=null,audio=null,lastBeep=0,wake=null,armed={};
+const $=id=>document.getElementById(id);
+
+try{s=JSON.parse(localStorage.getItem('roastpro'))}catch(e){}
+function save(){try{localStorage.setItem('roastpro',JSON.stringify(s))}catch(e){}}
+
+function newState(t){
+  let n=Math.max(0,Math.floor((Date.now()-t)/1800000));
+  return {start:t,phase:0,at:t,seen:n,pending:false};   // seen=n: ingen falsk alarm for forgangne halve timer
+}
+
+/* ---------- lyd og skærm ---------- */
+function soundOn(test){
+  try{
+    audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+    let p=audio.resume();
+    if(p&&p.then)p.then(()=>{if(test)beep();draw()}).catch(()=>{});
+  }catch(e){}
+  keepAwake();
+}
+function soundReady(){return !!audio&&audio.state==='running'}
+function beep(){
+  try{
+    if(!soundReady())return;
+    for(let i=0;i<4;i++){
+      let o=audio.createOscillator(),g=audio.createGain();
+      o.connect(g);g.connect(audio.destination);
+      o.frequency.value=i%2?980:780;g.gain.value=.3;
+      o.start(audio.currentTime+i*.35);o.stop(audio.currentTime+i*.35+.25);
+    }
+  }catch(e){}
+}
+async function keepAwake(){
+  try{
+    if('wakeLock' in navigator&&!wake&&document.visibilityState==='visible'){
+      wake=await navigator.wakeLock.request('screen');
+      wake.addEventListener('release',()=>{wake=null});
+    }
+  }catch(e){}
+}
+document.addEventListener('pointerdown',()=>soundOn(false));
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'){keepAwake();if(audio)try{audio.resume()}catch(e){}}
+});
+
+/* ---------- to-tryks bekræftelse (confirm() virker ikke her) ---------- */
+function twice(id,text){
+  let b=$(id);
+  if(armed[id]){clearTimeout(armed[id].t);b.textContent=armed[id].label;delete armed[id];return true}
+  armed[id]={label:b.textContent,t:setTimeout(()=>{b.textContent=armed[id].label;delete armed[id]},4000)};
+  b.textContent=text;
+  return false;
+}
+
+/* ---------- handlinger ---------- */
+function start(){
+  let v=$('starttime').value,d=new Date();
+  if(v){
+    let [h,m]=v.split(':').map(Number);
+    d.setHours(h,m,0,0);
+    if(d>Date.now()){
+      if(d-Date.now()>12*3600000)d.setDate(d.getDate()-1);      // fx sat i kl. 23:30, nu er den 00:10
+      else{$('msg').textContent='Klokkeslættet ligger i fremtiden – vælg hvornår stegen blev sat i.';return}
+    }
+  }
+  if(s&&!twice('startbtn','Tryk igen for at ændre uret'))return;
+  s=newState(+d);save();draw();
+}
+function ack(){if(s){s.pending=false;save();draw()}}
+function change(p){
+  if(!s){$('msg').textContent='Start stegeuret først.';return}
+  s.phase=p;s.at=Date.now();s.pending=false;s.seen=0;
+  save();check();draw();
+}
+function reset(){
+  if(!twice('resetbtn','Tryk igen for at nulstille'))return;
+  s=null;save();draw();
+}
+function check(){
+  let raw=$('temp').value,t=Number(raw),p=s?s.phase:0;
+  $('advice').textContent=
+    raw===''?(p===0?'Ved 60 °C: skru op til 250 °C.':p===1?'Ved 65 °C: tag stegen ud til hvile.':'Stegen hviler.')
+    :t>=65?'65 °C nået – kontrollér sværene og tag stegen ud, når de er sprøde.'
+    :t>=60?(p===0?'60 °C nået – skru op til 250 °C og tryk på knappen herunder.':'Sprødning i gang – tag stegen ud ved 65 °C.')
+    :p===0?'Fortsæt langtidsstegning og mål igen.':'Hold øje med sværene og mål igen.';
+}
+function mmss(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function hms(n){return Math.floor(n/3600)+':'+mmss(n%3600)}
+
+function draw(){
+  let ok=soundReady();
+  $('soundbtn').style.display=ok?'none':'';
+  $('sound').textContent=ok?'🔔 Lyden er slået til.':'';
+  if(!s){
+    $('clock').textContent='30:00';$('msg').textContent='Klar til start';
+    $('elapsed').textContent='';$('phase').textContent='Langtidsstegning';
+    $('timer').classList.remove('ring');$('ackbtn').style.display='none';
+    return;
+  }
+  let e=Math.max(0,Math.floor((Date.now()-s.at)/1000));
+  let left=s.phase===0?1800-e%1800:Math.max(0,(s.phase===1?1500:900)-e);
+  let k=s.phase===0?Math.floor(e/1800):s.phase===1?(e>=1500?2:e>=1200?1:0):(left===0?1:0);
+  if(k>s.seen){s.seen=k;s.pending=true;save();lastBeep=0}
+  if(s.pending&&Date.now()-lastBeep>15000){lastBeep=Date.now();beep()}   // ringer igen hvert 15. sekund, til du kvitterer
+
+  $('timer').classList.toggle('ring',s.pending);
+  $('ackbtn').style.display=s.pending?'':'none';
+  $('ackbtn').textContent=s.phase===0?'Stegesky hældt over sværene':'OK – stop alarmen';
+  $('clock').textContent=mmss(left);
+  $('phase').textContent=['130 °C – langtidsstegning','250 °C – sprødning (ca. 20–25 min.)','Hviletid – uden overdækning'][s.phase];
+  $('msg').textContent=
+    s.phase===0?(s.pending?'Hæld stegesky over sværene nu! Kontrollér væde og temperatur.':'Næste overhældning om ovenstående tid.')
+    :s.phase===1?(e>=1200?'Kontrollér kernetemperatur og svær nu.':'Hold øje med sværene.')
+    :left===0?'Hviletid færdig – klar til udskæring.':'Lad stegen hvile.';
+  let st=new Date(s.start);
+  $('elapsed').textContent='Sat i ovnen kl. '+st.toTimeString().slice(0,5)+' · samlet tid '+hms(Math.max(0,Math.floor((Date.now()-s.start)/1000)));
+}
+
+$('starttime').value=new Date(s?s.start:Date.now()).toTimeString().slice(0,5);
+setInterval(draw,250);
+check();draw();
+</script>
+</body>
+</html>

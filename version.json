@@ -1,9 +1,10 @@
 {
- "version": 269,
- "nyt": "📱 Knapper og overskrifter gemmer sig ikke længere under uret øverst på iPhone (rejse-appen, budget, bank-vejledning og kort).",
+ "version": 270,
+ "nyt": "⏲️ Nyt på forsiden: Stegeur til flæskesteg. Det tæller ned til næste overhældning, ringer hver halve time og holder styr på sprødning og hviletid.",
  "tjek": {
-  "index.html": "d2202e6570d0fe5aab379db3654210ffd9322bf2f07fb2880dea4bfbf04fb8d2",
+  "index.html": "e22b2c12dd4ce052ad3b548d1ff6cbffdfa290210096d67f64ac72986b1a80b1",
   "rejse-app.html": "afe55c0ffe78826cb990db79aea02302c030e5ee7c4a49fe34e1bdbb0069eb43",
+  "stegeur.html": "9d310f4788e937c0d1fa8dc66d6fb470320823647035fba0f814940d44b33ddd",
   "qr-kode.js": "85cb4fb60ad49d03ce6090eb39497582441c903c003c66c01aad1eb849000be4",
   "opskrifter.js": "1a68422655bd98f7f1590794ad4751d2f6cdcb7123abd8aca446f9d2e2f2f6b7",
   "motion.js": "5882040d54b5913980cbcae97bd4d20ff17f8985ec7ae5c734d3b505bfd0885c",
