@@ -1,8 +1,8 @@
 {
- "version": 272,
- "nyt": "🥦 Nyt på forsiden: Mit køleskab – hold styr på madvarer og udløbsdatoer, og film køleskabet hylde for hylde.",
+ "version": 273,
+ "nyt": "🧩 Nyt på forsiden: Fjern eller tilføj apps. Fjern de tryknapper, du ikke bruger – og hent dem frem igen, når du vil.",
  "tjek": {
-  "index.html": "775349ac078088df5d8ab78dc798f97f0bceaa360daca6d98bd9c0d7f7c5b738",
+  "index.html": "a42c4adaab3d198d0e8be2b9c49461a8e357ae0b3fd98f8d2016ad4a1e07a730",
   "rejse-app.html": "afe55c0ffe78826cb990db79aea02302c030e5ee7c4a49fe34e1bdbb0069eb43",
   "stegeur.html": "9d310f4788e937c0d1fa8dc66d6fb470320823647035fba0f814940d44b33ddd",
   "koeleskab.html": "dbe3701e78a9ec94205d8e5cb23b2c0dd93626150ad186bfc007acbe058d3455",
@@ -35,6 +35,7 @@
   "fotoregel.js": "8a2e06b7e3d3210139a1122e1bf3a7171bd7c3ad85ca301ac01e2b0e56e84e40",
   "tilbage-bund.js": "c2847864ec4bb9cff8bc24390fc279e88646e1da4fe102b7ef91830ebe21a363",
   "pc-forside.js": "16cf7d31e11ffdc98c60fc37224d7ac29e15880180cf0a8fa97339d9b0f9ac5c",
+  "forside-apps.js": "0cb80c323b935441f04af37307af1df6e27a79dbadaf24234e1852677c85220e",
   "flag.js": "870661c28de359075de4854e87c6259f1228aefcc75a1b7d4c704c98aea81fe8",
   "bank-tegninger.js": "1f990aff2660de867d9167ccbc32f67a0a7a7f867ed7494cea6ef35f73e190e0",
   "bank-hjaelp.js": "7e774e5322c40204d20db1b9ab58a643e7cfd2f06728b656ed7c29c268a23cad",

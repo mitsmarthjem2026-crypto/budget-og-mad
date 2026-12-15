@@ -1,12 +1,12 @@
 // Budget og Mad – gemmer appen på telefonen, så den virker uden internet.
 // Sikre opdateringer: en ny version bliver først brugt, når brugeren selv trykker »Opdater«.
 // Har den nye version fejl, bliver den ikke taget i brug, og appen kører videre på den gamle.
-const VERSION = 272;
+const VERSION = 273;
 const CACHE = 'bom-v' + VERSION;
 const META = 'bom-meta';
 // Version 10: kun selve appen hentes ved en opdatering (lille og hurtig). Billeder hentes, når de vises, og gemmes i FOTOCACHE.
 const FOTOCACHE = 'bom-foto';
-const FILER = ['./', './index.html', './rejse-app.html', './stegeur.html', './koeleskab.html', './qr-kode.js', './opskrifter.js', './motion.js', './spil.js', './budget2.js', './jura.js', './kode-vagt.js', './styring.js', './manifest.json', './version.json', './ikoner/ikon-180.png', './ikoner/ikon-192.png', './ikoner/ikon-512.png', './kalender-sjov.js', './kobling.js', './budget-ny.js', './kodelaas.js', './budget.html', './lager.js', './kalender-stil.js', './kalender-smart.js', './kontakter-plus.js', './sikkerhed.js', './offline.js', './backup.js', './stille.js', './egne-fotos.js', './fotoregel.js', './tilbage-bund.js', './pc-forside.js', './flag.js', './bank-tegninger.js', './bank-hjaelp.js', './bank-vejledning.html', './fotos/budget.jpg', './fotos/opskrifter.jpg', './fotos/madplan.jpg', './fotos/indkob.jpg', './fotos/top/lavendel.jpg'];
+const FILER = ['./', './index.html', './rejse-app.html', './stegeur.html', './koeleskab.html', './qr-kode.js', './opskrifter.js', './motion.js', './spil.js', './budget2.js', './jura.js', './kode-vagt.js', './styring.js', './manifest.json', './version.json', './ikoner/ikon-180.png', './ikoner/ikon-192.png', './ikoner/ikon-512.png', './kalender-sjov.js', './kobling.js', './budget-ny.js', './kodelaas.js', './budget.html', './lager.js', './kalender-stil.js', './kalender-smart.js', './kontakter-plus.js', './sikkerhed.js', './offline.js', './backup.js', './stille.js', './egne-fotos.js', './fotoregel.js', './tilbage-bund.js', './pc-forside.js', './forside-apps.js', './flag.js', './bank-tegninger.js', './bank-hjaelp.js', './bank-vejledning.html', './fotos/budget.jpg', './fotos/opskrifter.jpg', './fotos/madplan.jpg', './fotos/indkob.jpg', './fotos/top/lavendel.jpg'];
 
 async function hentAktiv() {
   const m = await caches.open(META);
@@ -53,7 +53,7 @@ self.addEventListener('install', e => {
       throw fejl; // installationen stoppes – den gamle version bliver
     }
     // Første gang (ingen gammel version) må den gerne starte med det samme
-    // VERSION 272 – ÉN GANG MERE: tager sig selv i brug uden tryk på »Opdater«, fordi ejerens telefon stadig ikke ville opdatere (15/12-2026).
+    // VERSION 272 og 273 – ÉN GANG MERE: tager sig selv i brug uden tryk på »Opdater«, fordi ejerens telefon stadig ikke ville opdatere (15/12-2026).
     // Den er tjekket (SHA-256) ovenfor, før den når hertil. SKAL TILBAGE til  if (!self.registration.active) self.skipWaiting();  når telefonen er kommet med.
     self.skipWaiting();
   })());
