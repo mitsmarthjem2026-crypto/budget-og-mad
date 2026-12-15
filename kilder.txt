@@ -722,3 +722,14 @@ Andre banker: trin fra bankernes egne sider, læst 25-11-2026 (se »Fil fra bank
 Version 231 – Lager (lager.js): varenavne fra Open Food Facts (https://world.openfoodfacts.org, ODbL) – kun stregkodens nummer sendes. Billedgenkendelse: TensorFlow.js COCO-SSD (Apache-2.0) og Tesseract.js (Apache-2.0), kører på telefonen.
 fotos/retter/v277/jul-red-velvet-lagkage.jpg: »Celebrating Love.jpg« af Joydip dutt, CC BY-SA 4.0 – https://commons.wikimedia.org/wiki/File:Celebrating_Love.jpg (gjort mindre)
 Version 276 – tegningerne til de fire julelagkager (kage-tegninger.js og fotos/tegnet/) er appens egne tegninger.
+Version 278 – fotos til julelagkagerne (lignende kager) og til nogle af trinene:
+fotos/retter/v278/jul-hindbaer-marcipanlagkage.jpg: »Flickr - cyclonebill - Lagkage (1).jpg« af cyclonebill, CC BY-SA 2.0 – https://commons.wikimedia.org/wiki/File:Flickr_-_cyclonebill_-_Lagkage_(1).jpg (gjort mindre)
+fotos/retter/v278/jul-lagkage-appelsin-tyttebaer.jpg: »Lagkage (8027667968).jpg« af cyclonebill, CC BY-SA 2.0 – https://commons.wikimedia.org/wiki/File:Lagkage_(8027667968).jpg (gjort mindre)
+fotos/retter/v278/jul-chokoladelagkage-nougat.jpg: »Flickr - cyclonebill - Lagkage.jpg« af cyclonebill, CC BY-SA 2.0 – https://commons.wikimedia.org/wiki/File:Flickr_-_cyclonebill_-_Lagkage.jpg (gjort mindre)
+fotos/trin/sigt.jpg: »Chef sifting flour.jpg« af Landon Heredia, Public domain – https://commons.wikimedia.org/wiki/File:Chef_sifting_flour.jpg (gjort mindre)
+fotos/trin/rist.jpg: »Fresh cakes cooling.jpg« af Phil Gradwell, CC BY-SA 2.0 – https://commons.wikimedia.org/wiki/File:Fresh_cakes_cooling.jpg (gjort mindre)
+fotos/trin/floedeskum.jpg: »Childs hand reaching into a bowl of whipped cream in a kitchen during a family cooking time.jpg« af Shixart1985, CC BY 2.0 – https://commons.wikimedia.org/wiki/File:Childs_hand_reaching_into_a_bowl_of_whipped_cream_in_a_kitchen_during_a_family_cooking_time.jpg (gjort mindre)
+fotos/trin/marcipan-rul.jpg: »Rolling out the marzipan (11029638025).jpg« af James Petts, CC BY-SA 2.0 – https://commons.wikimedia.org/wiki/File:Rolling_out_the_marzipan_(11029638025).jpg (gjort mindre)
+fotos/trin/klementiner.jpg: »Flickr - cyclonebill - Clementiner.jpg« af cyclonebill, CC BY-SA 2.0 – https://commons.wikimedia.org/wiki/File:Flickr_-_cyclonebill_-_Clementiner.jpg (gjort mindre)
+fotos/trin/vandbad.jpg: »Bain-marie.JPG« af Wikimedia Commons, CC BY-SA 3.0 – https://commons.wikimedia.org/wiki/File:Bain-marie.JPG (gjort mindre)
+fotos/trin/hindbaer.jpg: »Raspberries-1426859 960 720.jpg« af Pixel 2013, CC0 – https://commons.wikimedia.org/wiki/File:Raspberries-1426859_960_720.jpg (gjort mindre)

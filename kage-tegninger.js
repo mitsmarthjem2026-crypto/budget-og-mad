@@ -119,7 +119,21 @@ var KAGE_TEGN = (function () {
     'jul-chokoladelagkage-nougat': [function () { return T.smelt(F.nougat, 1) }, function () { return T.vend(F.hvid, F.nougat, '#f3e6d8') }, function () { return T.riv('marcipan') }, function () { return T.saml('ch', 2) }, function () { return T.faerdig('ch') }, function () { return T.koel('ch', 0.083) }]
   };
   var TYPE = { 'jul-red-velvet-lagkage': 'rv', 'jul-hindbaer-marcipanlagkage': 'hb', 'jul-lagkage-appelsin-tyttebaer': 'ap', 'jul-chokoladelagkage-nougat': 'ch' };
-  return { TRIN: TRIN, TYPE: TYPE, forside: forside };
+  // Version 278: frie fotos (Wikimedia Commons) på de trin, hvor der findes et, der viser teknikken. De andre trin beholder tegningen.
+  // FOTOS: nøgle → [fil, fotograf, licens, kilde]. TRINFOTO: opskrift → { trin-nummer (fra 0): nøgle }
+  var FOTOS = {"sigt": ["fotos/trin/sigt.jpg", "Landon Heredia", "Public domain", "https://commons.wikimedia.org/wiki/File:Chef_sifting_flour.jpg"], "rist": ["fotos/trin/rist.jpg", "Phil Gradwell", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Fresh_cakes_cooling.jpg"], "floedeskum": ["fotos/trin/floedeskum.jpg", "Shixart1985", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Childs_hand_reaching_into_a_bowl_of_whipped_cream_in_a_kitchen_during_a_family_cooking_time.jpg"], "marcipan-rul": ["fotos/trin/marcipan-rul.jpg", "James Petts", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Rolling_out_the_marzipan_(11029638025).jpg"], "klementiner": ["fotos/trin/klementiner.jpg", "cyclonebill", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Flickr_-_cyclonebill_-_Clementiner.jpg"], "vandbad": ["fotos/trin/vandbad.jpg", "Wikimedia Commons", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Bain-marie.JPG"], "hindbaer": ["fotos/trin/hindbaer.jpg", "Pixel 2013", "CC0", "https://commons.wikimedia.org/wiki/File:Raspberries-1426859_960_720.jpg"]};
+  var TRINFOTO = {
+    'jul-red-velvet-lagkage': { 1: 'sigt', 5: 'rist' },
+    'jul-hindbaer-marcipanlagkage': { 3: 'floedeskum', 8: 'marcipan-rul', 10: 'hindbaer' },
+    'jul-lagkage-appelsin-tyttebaer': { 1: 'floedeskum', 2: 'klementiner' },
+    'jul-chokoladelagkage-nougat': { 0: 'vandbad', 1: 'floedeskum' }
+  };
+  function trinHtml(oid, i) {
+    var k = (TRINFOTO[oid] || {})[i], f = k && FOTOS[k];
+    if (!f) return TRIN[oid][i]();
+    return '<img src="' + f[0] + '" alt="" loading="lazy"><div class="kagekilde">Foto: ' + f[1] + ' · ' + f[2] + ' · <a href="' + f[3] + '" target="_blank" rel="noopener">kilde</a></div>';
+  }
+  return { TRIN: TRIN, TYPE: TYPE, forside: forside, trinHtml: trinHtml };
 })();
 
 // Vis tegningerne under hvert trin, når en af kagerne åbnes
@@ -132,11 +146,11 @@ var KAGE_TEGN = (function () {
       var trin = KAGE_TEGN.TRIN[oid]; if (!trin) return r;
       var lis = document.querySelectorAll('#dlgin ol.trin > li');
       if (lis.length !== trin.length) return r; // opskriften er rettet af brugeren – så passer tegningerne ikke længere
-      lis.forEach(function (li, i) { if (!li.querySelector('.kagetegn')) li.insertAdjacentHTML('beforeend', '<div class="kagetegn" aria-hidden="true">' + trin[i]() + '</div>') });
+      lis.forEach(function (li, i) { if (!li.querySelector('.kagetegn')) li.insertAdjacentHTML('beforeend', '<div class="kagetegn">' + KAGE_TEGN.trinHtml(oid, i) + '</div>') });
     } catch (e) {}
     return r;
   };
   var st = document.createElement('style');
-  st.textContent = '.kagetegn{margin:10px 0 2px}.kagetegn svg{display:block;width:100%;max-width:340px;height:auto;border-radius:16px}';
+  st.textContent = '.kagetegn{margin:10px 0 2px}.kagetegn svg,.kagetegn img{display:block;width:100%;max-width:340px;height:auto;border-radius:16px}.kagekilde{font-size:11px;opacity:.65;margin-top:3px}.kagekilde a{color:inherit}';
   document.head.appendChild(st);
 })();
