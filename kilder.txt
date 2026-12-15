@@ -720,3 +720,5 @@ Nykredit – https://www.nykredit.dk/kundeservice/mitnykredit---netbanken/hvorda
 Coop Bank – https://coopbank.dk/kontakt/kontooplysninger-faq
 Andre banker: trin fra bankernes egne sider, læst 25-11-2026 (se »Fil fra banken« ovenfor). Tegningerne er egne skitser (ingen logoer eller skærmbilleder fra bankerne).
 Version 231 – Lager (lager.js): varenavne fra Open Food Facts (https://world.openfoodfacts.org, ODbL) – kun stregkodens nummer sendes. Billedgenkendelse: TensorFlow.js COCO-SSD (Apache-2.0) og Tesseract.js (Apache-2.0), kører på telefonen.
+fotos/retter/v277/jul-red-velvet-lagkage.jpg: »Celebrating Love.jpg« af Joydip dutt, CC BY-SA 4.0 – https://commons.wikimedia.org/wiki/File:Celebrating_Love.jpg (gjort mindre)
+Version 276 – tegningerne til de fire julelagkager (kage-tegninger.js og fotos/tegnet/) er appens egne tegninger.

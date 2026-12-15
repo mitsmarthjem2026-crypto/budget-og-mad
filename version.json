@@ -1,13 +1,13 @@
 {
- "version": 276,
- "nyt": "🎂 De fire julelagkager har fået tegninger: et billede af den færdige kage og en tegning til hvert trin i »Sådan gør du«.",
+ "version": 277,
+ "nyt": "📷 Red velvet julelagkagen har fået et rigtigt foto (Joydip dutt, CC BY-SA 4.0). De tre andre julelagkager beholder tegningerne.",
  "tjek": {
-  "index.html": "31d8466e6813b409e1d9fdc554b386295f657a1b86fa1540b98e78d9013f5c29",
+  "index.html": "0ea703ec76ae2f5859a32d667c85e78e8c8357e39494b84cd9da0d5324332787",
   "rejse-app.html": "afe55c0ffe78826cb990db79aea02302c030e5ee7c4a49fe34e1bdbb0069eb43",
   "stegeur.html": "9d310f4788e937c0d1fa8dc66d6fb470320823647035fba0f814940d44b33ddd",
   "koeleskab.html": "dbe3701e78a9ec94205d8e5cb23b2c0dd93626150ad186bfc007acbe058d3455",
   "qr-kode.js": "85cb4fb60ad49d03ce6090eb39497582441c903c003c66c01aad1eb849000be4",
-  "opskrifter.js": "82c8cec5842d5a503fb9316e5cd5658376ea5673d1646d039cd3012d9cadc24b",
+  "opskrifter.js": "97aa2cefe577e6299b56a923744ec1ff2556212ba919f866ca3fce1c9acde5d2",
   "motion.js": "5882040d54b5913980cbcae97bd4d20ff17f8985ec7ae5c734d3b505bfd0885c",
   "spil.js": "7d4e871b08284cfe06bf7e943ee70ce87490d5fd2eead623049ce987a86164ae",
   "budget2.js": "4079cd929e7a5a7c8413ea3473f80aedf5ce29508588943fc55bffb4abd76768",
