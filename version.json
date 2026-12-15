@@ -1,13 +1,13 @@
 {
- "version": 275,
- "nyt": "🔄 Opdateringer kommer nu af sig selv: appen henter den nye version i baggrunden og skifter selv over, når den er klar.",
+ "version": 276,
+ "nyt": "🎂 De fire julelagkager har fået tegninger: et billede af den færdige kage og en tegning til hvert trin i »Sådan gør du«.",
  "tjek": {
-  "index.html": "0da14cf87ac74032926816528295a368be45cb5eb6f5d150d2f90be67f0470c3",
+  "index.html": "31d8466e6813b409e1d9fdc554b386295f657a1b86fa1540b98e78d9013f5c29",
   "rejse-app.html": "afe55c0ffe78826cb990db79aea02302c030e5ee7c4a49fe34e1bdbb0069eb43",
   "stegeur.html": "9d310f4788e937c0d1fa8dc66d6fb470320823647035fba0f814940d44b33ddd",
   "koeleskab.html": "dbe3701e78a9ec94205d8e5cb23b2c0dd93626150ad186bfc007acbe058d3455",
   "qr-kode.js": "85cb4fb60ad49d03ce6090eb39497582441c903c003c66c01aad1eb849000be4",
-  "opskrifter.js": "0e4c803081b8975de8ab311f0250cffde9431d857e8139c5825fb8995b384437",
+  "opskrifter.js": "82c8cec5842d5a503fb9316e5cd5658376ea5673d1646d039cd3012d9cadc24b",
   "motion.js": "5882040d54b5913980cbcae97bd4d20ff17f8985ec7ae5c734d3b505bfd0885c",
   "spil.js": "7d4e871b08284cfe06bf7e943ee70ce87490d5fd2eead623049ce987a86164ae",
   "budget2.js": "4079cd929e7a5a7c8413ea3473f80aedf5ce29508588943fc55bffb4abd76768",
@@ -44,6 +44,7 @@
   "fotos/opskrifter.jpg": "eefd0c924219a74546382f63de02238c2a110a7e35f84867568394a0cbe5a83f",
   "fotos/madplan.jpg": "7fc16ca9a07d1bd3bb143273df7f9c1e4416ed204087da070a9daff9a207f545",
   "fotos/indkob.jpg": "60520f1c3a1ead91959808d23bab98d0cb4f41e9b802e84c129f96c7bafde440",
-  "fotos/top/lavendel.jpg": "d737e2c206c4d96ebb102472a673f92dfc31ac9e951b66dc5fa18a7849d6cf84"
+  "fotos/top/lavendel.jpg": "d737e2c206c4d96ebb102472a673f92dfc31ac9e951b66dc5fa18a7849d6cf84",
+  "kage-tegninger.js": "ed7bbe4ea4385f2b58e0d052bdb2314be084bb82cf46e26d108f8ab83bb50af9"
  }
 }
