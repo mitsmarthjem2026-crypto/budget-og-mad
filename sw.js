@@ -1,7 +1,7 @@
 // Budget og Mad – gemmer appen på telefonen, så den virker uden internet.
 // Sikre opdateringer: en ny version bliver først brugt, når brugeren selv trykker »Opdater«.
 // Har den nye version fejl, bliver den ikke taget i brug, og appen kører videre på den gamle.
-const VERSION = 274;
+const VERSION = 275;
 const CACHE = 'bom-v' + VERSION;
 const META = 'bom-meta';
 // Version 10: kun selve appen hentes ved en opdatering (lille og hurtig). Billeder hentes, når de vises, og gemmes i FOTOCACHE.
@@ -22,7 +22,13 @@ self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
     try {
-      await c.addAll(FILER.map(u => new Request(u, { cache: 'reload' })));
+      // Version 275: hver fil hentes med »?v=VERSION«, så hverken telefonen eller GitHubs mellemlager kan give en gammel kopi.
+      // (Før kunne en gammel kopi få SHA-256-tjekket til at fejle lige efter en udgivelse – og så blev opdateringen væk.)
+      await Promise.all(FILER.map(async u => {
+        const r = await fetch(u + (u.includes('?') ? '&' : '?') + 'v=' + VERSION, { cache: 'no-store' });
+        if (!r.ok) throw new Error('Kunne ikke hente ' + u + ' (' + r.status + ')');
+        await c.put(u, r);
+      }));
       // Tjek at den nye version er hel, før den må bruges
       const side = await (await c.match('./index.html')).text();
       if (!side.includes('BOM-APP-OK') || !side.includes('</html>')) throw new Error('index.html er ikke hel');
@@ -52,9 +58,8 @@ self.addEventListener('install', e => {
       } catch (x) {}
       throw fejl; // installationen stoppes – den gamle version bliver
     }
-    // Første gang (ingen gammel version) må den gerne starte med det samme
-    // VERSION 272 og 273 – ÉN GANG MERE: tager sig selv i brug uden tryk på »Opdater«, fordi ejerens telefon stadig ikke ville opdatere (15/12-2026).
-    // Den er tjekket (SHA-256) ovenfor, før den når hertil. SKAL TILBAGE til  if (!self.registration.active) self.skipWaiting();  når telefonen er kommet med.
+    // Version 275: den nye version tages i brug med det samme, når den er hentet og tjekket (SHA-256) ovenfor.
+    // Siden skifter selv over (index.html: brugNyVersion) – men aldrig midt i, at man skriver.
     self.skipWaiting();
   })());
 });
@@ -67,10 +72,24 @@ self.addEventListener('activate', e => {
     for (const n of navne) if (n !== CACHE && n !== forrige) await caches.delete(n);
     await saetAktiv(CACHE);
     await self.clients.claim();
+    sparkGamleSider(); // venter ikke på den – ellers ville appen stå stille i 3 sekunder, mens den skifter
   })());
 });
+// Version 275: sig til de åbne sider, at den nye version er klar. Sider fra før version 275 kender ikke beskeden
+// og svarer ikke – de bliver genindlæst her, hvis de er fremme på skærmen (det var dem, der sad fast på den gamle version).
+async function sparkGamleSider() {
+  try {
+    const vinduer = await self.clients.matchAll({ type: 'window' });
+    KVIT.clear();
+    vinduer.forEach(cl => cl.postMessage({ type: 'ny-version', version: VERSION }));
+    await new Promise(r => setTimeout(r, 3000));
+    for (const cl of vinduer) if (!KVIT.has(cl.id) && cl.visibilityState === 'visible') { try { await cl.navigate(cl.url) } catch (x) {} }
+  } catch (x) {}
+}
+const KVIT = new Set();
 
 self.addEventListener('message', e => {
+  if (e.data && e.data.type === 'ny-version-ok' && e.source) { KVIT.add(e.source.id); return }
   if (e.data === 'OPDATER') self.skipWaiting();
   if (e.data === 'TILBAGE') e.waitUntil((async () => {
     const forrige = (await caches.keys()).filter(n => /^bom-v\d+$/.test(n) && n !== CACHE).sort((a, b) => +b.slice(5) - +a.slice(5))[0];

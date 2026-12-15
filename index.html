@@ -352,7 +352,7 @@ body{padding-top:env(safe-area-inset-top)}
 const KEY='madapp-v1';const ENHED=(()=>{const C='madappenhed',K='madapp-v1-enhed';let e=null;try{e=localStorage.getItem(K)}catch(x){}
   if(!e){const c=(document.cookie.match(new RegExp('(?:^|; )'+C+'=([A-Za-z0-9-]{8,60})'))||[])[1];e=c||(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));try{localStorage.setItem(K,e)}catch(x){}}
   try{document.cookie=C+'='+e+'; max-age=31536000; path='+location.pathname.replace(/[^/]*$/,'')+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch(x){}
-  return e})();const APP_VERSION=274, EJER='Søren';
+  return e})();const APP_VERSION=275, EJER='Søren';
 let D;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null;try{localStorage.setItem(KEY+'-skadet-'+Date.now(),localStorage.getItem(KEY))}catch(x){}}
 if(!D||typeof D!=='object')D={};
 ['opskrifter','indkob','stdSlettet','gemteLister'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[]});
@@ -1774,22 +1774,64 @@ async function soegOpdatering(knap){
     const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());
     if(!(v.version>APP_VERSION)){sig('✓ Du har den nyeste version ('+APP_VERSION+').');return}
     localStorage.removeItem(KEY+'-vent');
-    const reg=window._swReg||(navigator.serviceWorker&&await navigator.serviceWorker.getRegistration());
-    if(!reg){sig('Version '+v.version+' er klar. Luk appen helt, og åbn den igen.');return}
+    window._opdSelv=Date.now(); // version 275: brugeren har selv bedt om det – så skifter appen straks, når den nye version er klar
+    if(await brugNyVersion('selv')){sig('⏳ Skifter til version '+v.version+' …');return}
     sig('⏳ Henter version '+v.version+' … det kan tage et minut. Lad appen være åben.');
+    const reg=await hentNyVersion(v.version);
+    if(!reg){sig('Version '+v.version+' er klar. Luk appen helt, og åbn den igen.');return}
     const vis=w=>{try{dlg.close()}catch(e){};visOpdatering(w,true)};
-    if(reg.waiting){vis(reg.waiting);return}
-    await reg.update();
-    if(reg.waiting){vis(reg.waiting);return}
-    // version 10: iPhone melder først om den nye version lidt efter. Vent op til 60 sekunder, i stedet for at sige »klar« for tidligt
     let fejl=false;const foelg=w=>{if(w&&!w._foelg){w._foelg=1;w.addEventListener('statechange',()=>{if(w.state==='redundant')fejl=true})}};
-    for(let i=0;i<120&&!reg.waiting&&!fejl;i++){foelg(reg.installing);if(i%20===19)reg.update().catch(()=>{});await new Promise(r=>setTimeout(r,500))}
-    if(reg.waiting){vis(reg.waiting);return}
-    sig('Det lykkedes ikke endnu. Prøv knappen her. Dine tal bliver på telefonen.');
+    for(let i=0;i<180&&!fejl;i++){
+      foelg(reg.installing);
+      if(reg.waiting&&navigator.serviceWorker.controller){vis(reg.waiting);return}
+      if(i%4===3&&await brugNyVersion('selv')){sig('⏳ Skifter til version '+v.version+' …');return}
+      if(i%40===39)reg.update().catch(()=>{});
+      await new Promise(r=>setTimeout(r,500));
+    }
+    if(await brugNyVersion('selv'))return;
+    sig(fejl?'Den nye version kunne ikke hentes helt. Prøv knappen her. Dine tal bliver på telefonen.':'Det lykkedes ikke endnu. Prøv knappen her. Dine tal bliver på telefonen.');
     if(st&&!document.getElementById('opdtving'))st.insertAdjacentHTML('afterend','<button class="b" id="opdtving" style="width:100%;margin-top:8px;min-height:48px" onclick="tvingOpdatering()">🔄 Hent den nye version nu</button>');
   }catch(e){sig('Det lykkedes ikke at søge. Prøv igen om lidt.')}
   finally{if(knap)knap.disabled=false}
 }
+// ---------- version 275: opdateringer, der kommer af sig selv ----------
+// Den nye version hentes og tjekkes (SHA-256) i baggrunden. Når den er klar, skifter appen selv over til den:
+// straks, hvis man lige har åbnet appen eller selv har trykket »Søg efter opdatering« – ellers kommer en lille boks, man kan trykke på.
+// Appen genindlæser aldrig, mens man skriver eller har et vindue åbent.
+async function aktivVersion(){try{const t=await(await fetch('index.html')).text();const m=t.match(/const APP_VERSION=(\d+)/);return m?+m[1]:0}catch(e){return 0}}
+function iGangMedNoget(){const a=document.activeElement;return !!document.querySelector('dialog[open]')||!!(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))}
+function skiftVersion(v){try{sessionStorage.setItem('bom-skiftet',v)}catch(e){}localStorage.setItem(KEY+'-test',Date.now());location.reload()}
+function visNyKlar(v,haard){
+  if(document.getElementById('nyklar'))return;
+  const d=document.createElement('div');d.className='opd';d.id='nyklar';
+  d.innerHTML='<b style="font-size:18px">✨ Version '+v+' er hentet og klar</b><div class="row" style="margin-top:10px"><button class="b" style="flex:1" id="nyklarja">Brug den nu</button><button class="l" id="nyklarnej">Senere</button></div>';
+  document.body.appendChild(d);
+  document.getElementById('nyklarja').onclick=()=>{d.innerHTML='<b>Opdaterer…</b>';if(haard)tvingOpdatering();else skiftVersion(v)};
+  document.getElementById('nyklarnej').onclick=()=>d.remove();
+}
+// maade: 'selv' = skift straks · 'auto' = skift, hvis man ikke er i gang med noget · 'vis' = vis kun boksen
+async function brugNyVersion(maade){
+  const v=await aktivVersion();if(!(v>APP_VERSION))return false;
+  let proevet=0;try{proevet=+sessionStorage.getItem('bom-skiftet')||0}catch(e){}
+  if(proevet===v){visNyKlar(v,true);return true} // har allerede prøvet at skifte én gang uden held: tilbyd at hente appen helt på ny
+  if(maade==='selv'||(maade==='auto'&&!iGangMedNoget()))skiftVersion(v);else visNyKlar(v,false);
+  return true;
+}
+async function hentNyVersion(v){
+  if(!('serviceWorker' in navigator))return null;
+  // »sw.js?v=…« er en ny adresse for hver version – så kan GitHubs mellemlager ikke svare med den gamle sw.js i op til 10 minutter
+  try{if(window._henter!==v){window._henter=v;window._swReg=await navigator.serviceWorker.register('sw.js?v='+v)}else if(window._swReg)await window._swReg.update()}
+  catch(e){window._henter=0;try{if(window._swReg)await window._swReg.update()}catch(x){}}
+  return window._swReg||null;
+}
+async function tjekNyVersion(maade){
+  if(navigator.onLine===false)return;
+  try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());
+    if(!(v.version>APP_VERSION))return;
+    if(await brugNyVersion(maade))return;
+    await hentNyVersion(v.version)}catch(e){}
+}
+function nyVersionAktiv(){const selv=Date.now()-(window._opdSelv||0)<240000;brugNyVersion(selv?'selv':performance.now()<45000?'auto':'vis')}
 // Henter appen på ny. Rører ikke localStorage, så alle tal, lister og koder bliver liggende.
 async function tvingOpdatering(){
   if(navigator.onLine===false){toast('Du har ikke internet');return}
@@ -1811,15 +1853,21 @@ function visOpdatering(w){
 }
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
   let genstart=false;
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(localStorage.getItem(KEY+'-test')&&!genstart){genstart=true;location.reload()}});
-  navigator.serviceWorker.register('sw.js').then(reg=>{
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(localStorage.getItem(KEY+'-test')&&!genstart){genstart=true;location.reload();return}nyVersionAktiv()});
+  navigator.serviceWorker.addEventListener('message',ev=>{const d=ev.data;if(!d||d.type!=='ny-version')return;try{(ev.source||navigator.serviceWorker.controller).postMessage({type:'ny-version-ok'})}catch(e){}nyVersionAktiv()});
+  // version 275: behold den registrering, der er (den kan hedde »sw.js?v=…«) – ellers ville appen hente sig selv forfra ved hver start
+  navigator.serviceWorker.getRegistration().then(r=>r||navigator.serviceWorker.register('sw.js')).then(reg=>{
     const tjek=()=>{if(reg.waiting&&navigator.serviceWorker.controller)visOpdatering(reg.waiting)};
     tjek();
     reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed')tjek()})});
-    setInterval(()=>reg.update().catch(()=>{}),30*60*1000);
     window._swReg=reg;
-    // version 58: iPhone genstarter ikke appen, når man skifter tilbage til den – så tjek også her
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().then(tjek).catch(()=>{})});
+    tjekNyVersion('auto');
+    setInterval(()=>tjekNyVersion('vis'),30*60*1000);
+    // version 58: iPhone genstarter ikke appen, når man skifter tilbage til den – så tjek også her.
+    // version 275: har appen ligget i baggrunden i over en halv time, må den skifte version med det samme.
+    let skjult=0;
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'){skjult=Date.now();return}
+      const laenge=skjult&&Date.now()-skjult>30*60000;tjek();tjekNyVersion(laenge?'auto':'vis')});
   });
 }
 

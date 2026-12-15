@@ -1,8 +1,8 @@
 {
- "version": 274,
- "nyt": "🎂 Nye opskrifter: 4 julelagkager under »Bagning & kager« – red velvet, hindbær med marcipanbånd, appelsin og tyttebær, og chokolade med nougat.",
+ "version": 275,
+ "nyt": "🔄 Opdateringer kommer nu af sig selv: appen henter den nye version i baggrunden og skifter selv over, når den er klar.",
  "tjek": {
-  "index.html": "2cfd90599e0dc08095e5f3d6fbc248d261811477cf695a53322957efd75469b5",
+  "index.html": "0da14cf87ac74032926816528295a368be45cb5eb6f5d150d2f90be67f0470c3",
   "rejse-app.html": "afe55c0ffe78826cb990db79aea02302c030e5ee7c4a49fe34e1bdbb0069eb43",
   "stegeur.html": "9d310f4788e937c0d1fa8dc66d6fb470320823647035fba0f814940d44b33ddd",
   "koeleskab.html": "dbe3701e78a9ec94205d8e5cb23b2c0dd93626150ad186bfc007acbe058d3455",
