@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f5ef">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="ikoner/ikon-180.png">
+<title>Mit køleskab – Budget og Mad</title>
+<style>
+*{box-sizing:border-box}
+body{
+font-family:Arial,sans-serif;
+background:#f2f5ef;
+color:#173c33;
+max-width:600px;
+margin:auto;
+padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px))
+}
+section{
+background:white;
+padding:18px;
+border-radius:20px;
+margin-bottom:16px;
+box-shadow:0 3px 12px #00000012
+}
+h1,h2{text-align:center}
+button,input,select{
+width:100%;
+padding:15px;
+margin:6px 0;
+border-radius:12px;
+border:1px solid #ddd;
+font-size:17px
+}
+button{
+background:#176348;
+color:white;
+font-weight:bold;
+border:none;
+cursor:pointer
+}
+.red{background:#b63737}
+video{
+width:100%;
+border-radius:15px;
+background:#142c24;
+max-height:400px
+}
+a{
+display:block;
+text-align:center;
+padding:14px;
+color:#176348;
+font-weight:bold
+}
+a.tilbage{
+display:inline-block;
+background:#176348;
+color:white;
+text-decoration:none;
+padding:12px 18px;
+border-radius:12px
+}
+[hidden]{display:none!important}
+.vare{
+padding:14px;
+border-bottom:1px solid #ddd
+}
+</style>
+</head>
+<body>
+
+<a class="tilbage" href="index.html">‹ Tilbage</a>
+
+<h1>🥦 Mit køleskab</h1>
+<p style="text-align:center">BUDGET OG MAD</p>
+
+<section>
+<h2>📷 Scan køleskabet</h2>
+
+<video id="kamera" playsinline muted></video>
+
+<p id="status">
+Film køleskabet én hylde ad gangen.
+</p>
+
+<button onclick="aabnKamera()">
+📷 Åbn kamera
+</button>
+
+<button id="start" onclick="optag()" hidden>
+🔴 Start optagelse
+</button>
+
+<button id="stop" class="red"
+onclick="stopFilm()" hidden>
+⏹ Stop og se video
+</button>
+
+<a id="gem" hidden>💾 Gem video</a>
+
+<button id="del" onclick="delFilm()" hidden>
+📤 Del video til analyse
+</button>
+
+<label for="filvalg">Vælg en eksisterende video</label>
+<input id="filvalg" type="file" accept="video/*"
+onchange="visFilm(this.files[0])">
+
+<p>
+Videoen gemmes manuelt.
+Automatisk AI-genkendelse er endnu ikke tilsluttet.
+</p>
+</section>
+
+<section>
+<h2>📦 Tilføj madvarer</h2>
+
+<form id="formular">
+<input id="navn" placeholder="Madvarens navn"
+aria-label="Madvarens navn" required>
+<input id="antal" type="number" min="1"
+value="1" aria-label="Antal" required>
+
+<select id="placering" aria-label="Placering">
+<option>Øverste hylde</option>
+<option>Midterste hylde</option>
+<option>Nederste hylde</option>
+<option>Grøntsagsskuffe</option>
+<option>Køleskabslåge</option>
+</select>
+
+<select id="type" aria-label="Datotype">
+<option>Bedst før</option>
+<option>Sidste anvendelsesdato</option>
+</select>
+
+<label for="dato">Udløbsdato</label>
+<input id="dato" type="date">
+
+<button type="submit">
+➕ Tilføj til køleskab
+</button>
+</form>
+</section>
+
+<section>
+<h2>🧹 Ryd op i køleskabet</h2>
+<p>Varerne med den nærmeste dato vises først.</p>
+<div id="liste"></div>
+<button onclick="fortryd()">
+↩ Fortryd seneste fjernelse
+</button>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+let stream,recorder,film,url,tidligere;
+let varer=[];
+try{
+varer=JSON.parse(localStorage.getItem("fridge")||"[]");
+if(!Array.isArray(varer))varer=[];
+}catch(e){varer=[]}
+
+async function aabnKamera(){
+try{
+lukKamera();
+stream=await navigator.mediaDevices.getUserMedia({
+video:{facingMode:{ideal:"environment"}},
+audio:false
+});
+$("kamera").controls=false;
+$("kamera").removeAttribute("src");
+$("kamera").srcObject=stream;
+await $("kamera").play();
+$("start").hidden=false;
+$("status").textContent="Kameraet er klar.";
+}catch(e){
+$("status").textContent=
+"Kameraet kunne ikke åbnes. Kontrollér kameratilladelsen eller vælg en video.";
+}
+}
+
+function optag(){
+try{
+let dele=[];
+recorder=new MediaRecorder(stream);
+recorder.ondataavailable=e=>{
+if(e.data.size)dele.push(e.data);
+};
+recorder.onstop=()=>{
+let format=dele[0]?.type||recorder.mimeType;
+let navn=format.includes("mp4")
+?"Koeleskab.mp4":"Koeleskab.webm";
+visFilm(new File(dele,navn,{type:format}));
+};
+recorder.start();
+$("start").hidden=true;
+$("stop").hidden=false;
+$("status").textContent="🔴 Optager køleskabet";
+}catch(e){
+$("status").textContent=
+"Optagelse understøttes ikke. Vælg en eksisterende video.";
+}
+}
+
+function lukKamera(){
+stream?.getTracks().forEach(t=>t.stop());
+$("kamera").srcObject=null;
+$("start").hidden=true;
+}
+
+function stopFilm(){
+if(recorder?.state==="recording"){
+recorder.stop();
+}
+lukKamera();
+$("stop").hidden=true;
+}
+
+function visFilm(f){
+if(!f||!f.size)return;
+lukKamera();
+film=f;
+if(url)URL.revokeObjectURL(url);
+url=URL.createObjectURL(f);
+$("kamera").src=url;
+$("kamera").controls=true;
+$("gem").href=url;
+$("gem").download=f.name;
+$("gem").hidden=false;
+$("del").hidden=
+!navigator.canShare?.({files:[f]});
+$("status").textContent=
+"Videoen er klar. Husk at gemme den.";
+}
+
+async function delFilm(){
+try{
+await navigator.share({files:[film]});
+}catch(e){
+$("status").textContent=
+"Du kan også gemme videoen manuelt.";
+}
+}
+
+$("formular").onsubmit=e=>{
+e.preventDefault();
+if(!$("navn").value.trim())return;
+varer.push({
+n:$("navn").value.trim(),
+q:Math.max(1,Math.floor(Number($("antal").value))||1),
+l:$("placering").value,
+k:$("type").value,
+d:$("dato").value
+});
+tidligere=null;
+$("formular").reset();
+visVarer();
+};
+
+function visVarer(){
+varer.sort((a,b)=>
+(a.d||"z").localeCompare(b.d||"z")
+);
+try{
+localStorage.setItem(
+"fridge",JSON.stringify(varer)
+);
+}catch(e){}
+let liste=$("liste");
+liste.replaceChildren();
+
+if(!varer.length){
+liste.textContent="Køleskabet er tomt.";
+}
+
+let nu=new Date();
+let idag=new Date(
+nu-nu.getTimezoneOffset()*60000
+).toISOString().slice(0,10);
+
+varer.forEach((v,i)=>{
+let boks=document.createElement("div");
+boks.className="vare";
+
+let titel=document.createElement("strong");
+titel.textContent=v.q+" × "+v.n;
+
+let info=document.createElement("p");
+info.textContent=v.l+" – "+
+(v.d?v.k+" "+v.d.split("-").reverse().join("."):
+"Dato mangler");
+
+if(v.d&&v.d<idag){
+info.style.color="#b63737";
+info.textContent+=" – Dato passeret";
+}else if(v.d===idag){
+info.style.color="#a45b00";
+info.textContent+=" – I dag";
+}
+
+let brugt=document.createElement("button");
+brugt.textContent="✅ Brugt én";
+brugt.onclick=()=>{
+tidligere=JSON.stringify(varer);
+if(--v.q<=0)varer.splice(i,1);
+visVarer();
+};
+
+let fjern=document.createElement("button");
+fjern.textContent="🗑 Fjern varen";
+fjern.className="red";
+fjern.onclick=()=>{
+tidligere=JSON.stringify(varer);
+varer.splice(i,1);
+visVarer();
+};
+
+boks.append(titel,info,brugt,fjern);
+liste.append(boks);
+});
+}
+
+function fortryd(){
+if(tidligere){
+varer=JSON.parse(tidligere);
+tidligere=null;
+visVarer();
+}
+}
+
+window.addEventListener("pagehide",stopFilm);
+visVarer();
+</script>
+</body>
+</html>
