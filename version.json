@@ -1,8 +1,8 @@
 {
- "version": 270,
- "nyt": "⏲️ Nyt på forsiden: Stegeur til flæskesteg. Det tæller ned til næste overhældning, ringer hver halve time og holder styr på sprødning og hviletid.",
+ "version": 271,
+ "nyt": "⏲️ Nyt på forsiden: Stegeur til flæskesteg. Og »Søg efter opdatering« under Indstillinger viser nu »Opdater nu« med det samme.",
  "tjek": {
-  "index.html": "e22b2c12dd4ce052ad3b548d1ff6cbffdfa290210096d67f64ac72986b1a80b1",
+  "index.html": "9b4b08d69562108869dee40a9c4586ef5f4aae77bb5f1a99d08ef60b32e5e1c8",
   "rejse-app.html": "afe55c0ffe78826cb990db79aea02302c030e5ee7c4a49fe34e1bdbb0069eb43",
   "stegeur.html": "9d310f4788e937c0d1fa8dc66d6fb470320823647035fba0f814940d44b33ddd",
   "qr-kode.js": "85cb4fb60ad49d03ce6090eb39497582441c903c003c66c01aad1eb849000be4",
@@ -29,7 +29,7 @@
   "sikkerhed.js": "a16cd991054ab5d8f605aee3c8e7fdbd66f4ec88996019c6079d5d11bc58c4ef",
   "offline.js": "b0ba1732d47cd577755a76881a82c6a4dc5333a950afd10d6182ac7cac60b002",
   "backup.js": "c5113f092ae56216eae14c6e8242831841e5dfa561ed04bbb5bb37ba54b38776",
-  "stille.js": "8ba2496e1e155afeaa944c11247559ea8beec87d7911b465a9c3b7f2b7552e23",
+  "stille.js": "bc4fdf3eae0b2b882cf4d9d35bcb952cec1bef6339b0bf4d5857015afb12af1e",
   "egne-fotos.js": "18bff48f76fb23102a9140db634648ca24f816285aebe7322e0a474ada55a7a8",
   "fotoregel.js": "8a2e06b7e3d3210139a1122e1bf3a7171bd7c3ad85ca301ac01e2b0e56e84e40",
   "tilbage-bund.js": "c2847864ec4bb9cff8bc24390fc279e88646e1da4fe102b7ef91830ebe21a363",

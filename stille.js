@@ -36,10 +36,10 @@
   let ventende = null;
   if (typeof visOpdatering === 'function') {
     const opdFoer = visOpdatering;
-    visOpdatering = function (w) {
+    visOpdatering = function (w, selv) { // selv = brugeren har selv trykket »Søg efter opdatering« (version 271)
       ventende = w;
       const sidst = +localStorage.getItem(VIST) || 0, vent = +localStorage.getItem(KEYP + '-vent') || 0;
-      if (!maaForstyrre() || Date.now() - sidst < 7 * 864e5 || Date.now() < vent) return; // ligger klar under Indstillinger
+      if (!selv && (!maaForstyrre() || Date.now() - sidst < 7 * 864e5 || Date.now() < vent)) return; // ligger klar under Indstillinger
       localStorage.setItem(VIST, Date.now());
       opdFoer.apply(this, arguments);
       setTimeout(() => { const v = document.getElementById('opdvent'); if (v) v.onclick = () => { localStorage.setItem(KEYP + '-vent', Date.now() + 7 * 864e5); const d = document.getElementById('opd'); if (d) d.remove(); (typeof toast === 'function' ? toast : alert)('OK – opdateringen ligger klar under ⚙️ Indstillinger. Jeg spørger igen om en uge.') } }, 300);

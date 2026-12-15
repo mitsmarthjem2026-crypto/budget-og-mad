@@ -1,7 +1,7 @@
 // Budget og Mad – gemmer appen på telefonen, så den virker uden internet.
 // Sikre opdateringer: en ny version bliver først brugt, når brugeren selv trykker »Opdater«.
 // Har den nye version fejl, bliver den ikke taget i brug, og appen kører videre på den gamle.
-const VERSION = 270;
+const VERSION = 271;
 const CACHE = 'bom-v' + VERSION;
 const META = 'bom-meta';
 // Version 10: kun selve appen hentes ved en opdatering (lille og hurtig). Billeder hentes, når de vises, og gemmes i FOTOCACHE.
@@ -53,7 +53,9 @@ self.addEventListener('install', e => {
       throw fejl; // installationen stoppes – den gamle version bliver
     }
     // Første gang (ingen gammel version) må den gerne starte med det samme
-    if (!self.registration.active) self.skipWaiting();
+    // VERSION 271 – KUN DENNE ENE GANG: tager sig selv i brug uden tryk på »Opdater« (telefoner sad fast på 269, fordi boksen højst vises én gang om ugen).
+    // Den er tjekket (SHA-256) ovenfor, før den når hertil. SKAL TILBAGE til  if (!self.registration.active) self.skipWaiting();  i version 272.
+    self.skipWaiting();
   })());
 });
 
