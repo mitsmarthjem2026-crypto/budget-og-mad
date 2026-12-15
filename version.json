@@ -1,13 +1,13 @@
 {
- "version": 273,
- "nyt": "🧩 Nyt på forsiden: Fjern eller tilføj apps. Fjern de tryknapper, du ikke bruger – og hent dem frem igen, når du vil.",
+ "version": 274,
+ "nyt": "🎂 Nye opskrifter: 4 julelagkager under »Bagning & kager« – red velvet, hindbær med marcipanbånd, appelsin og tyttebær, og chokolade med nougat.",
  "tjek": {
-  "index.html": "a42c4adaab3d198d0e8be2b9c49461a8e357ae0b3fd98f8d2016ad4a1e07a730",
+  "index.html": "2cfd90599e0dc08095e5f3d6fbc248d261811477cf695a53322957efd75469b5",
   "rejse-app.html": "afe55c0ffe78826cb990db79aea02302c030e5ee7c4a49fe34e1bdbb0069eb43",
   "stegeur.html": "9d310f4788e937c0d1fa8dc66d6fb470320823647035fba0f814940d44b33ddd",
   "koeleskab.html": "dbe3701e78a9ec94205d8e5cb23b2c0dd93626150ad186bfc007acbe058d3455",
   "qr-kode.js": "85cb4fb60ad49d03ce6090eb39497582441c903c003c66c01aad1eb849000be4",
-  "opskrifter.js": "1a68422655bd98f7f1590794ad4751d2f6cdcb7123abd8aca446f9d2e2f2f6b7",
+  "opskrifter.js": "0e4c803081b8975de8ab311f0250cffde9431d857e8139c5825fb8995b384437",
   "motion.js": "5882040d54b5913980cbcae97bd4d20ff17f8985ec7ae5c734d3b505bfd0885c",
   "spil.js": "7d4e871b08284cfe06bf7e943ee70ce87490d5fd2eead623049ce987a86164ae",
   "budget2.js": "4079cd929e7a5a7c8413ea3473f80aedf5ce29508588943fc55bffb4abd76768",
