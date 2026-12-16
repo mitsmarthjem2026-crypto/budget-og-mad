@@ -1,9 +1,9 @@
 {
- "version": 279,
- "nyt": "📄 Indkøb: ny knap »Pæn liste« – varerne delt op efter, hvor de står i butikken, med en firkant ved hver vare og en kort forklaring på svære varer. Du kan kopiere listen, sende den eller lave en PDF i A4 (til print) eller mobilformat.",
+ "version": 280,
+ "nyt": "✈️ Rejse: ny knap »🔍 Søg« lige under Fra og Til.",
  "tjek": {
-  "index.html": "b5fe555403d391196c3df86330b0102aa012c306ad3e2adc337911e54ad9aa0a",
-  "rejse-app.html": "afe55c0ffe78826cb990db79aea02302c030e5ee7c4a49fe34e1bdbb0069eb43",
+  "index.html": "458accfe94e3423141553018a859263a288b19cf3073cfdb4e923ae463e89232",
+  "rejse-app.html": "591e0a99fceb69c3cf9b05b336e733df23efc2ba9b9ac6aa7f6b9243d5b5d2be",
   "stegeur.html": "9d310f4788e937c0d1fa8dc66d6fb470320823647035fba0f814940d44b33ddd",
   "koeleskab.html": "dbe3701e78a9ec94205d8e5cb23b2c0dd93626150ad186bfc007acbe058d3455",
   "qr-kode.js": "85cb4fb60ad49d03ce6090eb39497582441c903c003c66c01aad1eb849000be4",
