@@ -1,8 +1,8 @@
 {
- "version": 278,
- "nyt": "📷 Julelagkagerne har fået fotos: et billede af hver kage og fotos på 9 af trinene i »Sådan gør du«. De øvrige trin har stadig tegninger.",
+ "version": 279,
+ "nyt": "📄 Indkøb: ny knap »Pæn liste« – varerne delt op efter, hvor de står i butikken, med en firkant ved hver vare og en kort forklaring på svære varer. Du kan kopiere listen, sende den eller lave en PDF i A4 (til print) eller mobilformat.",
  "tjek": {
-  "index.html": "19896233935b18714fbcd18e9d0692e5a05994b5b2c0d8c991b0975573c7cacd",
+  "index.html": "b5fe555403d391196c3df86330b0102aa012c306ad3e2adc337911e54ad9aa0a",
   "rejse-app.html": "afe55c0ffe78826cb990db79aea02302c030e5ee7c4a49fe34e1bdbb0069eb43",
   "stegeur.html": "9d310f4788e937c0d1fa8dc66d6fb470320823647035fba0f814940d44b33ddd",
   "koeleskab.html": "dbe3701e78a9ec94205d8e5cb23b2c0dd93626150ad186bfc007acbe058d3455",
@@ -45,6 +45,7 @@
   "fotos/madplan.jpg": "7fc16ca9a07d1bd3bb143273df7f9c1e4416ed204087da070a9daff9a207f545",
   "fotos/indkob.jpg": "60520f1c3a1ead91959808d23bab98d0cb4f41e9b802e84c129f96c7bafde440",
   "fotos/top/lavendel.jpg": "d737e2c206c4d96ebb102472a673f92dfc31ac9e951b66dc5fa18a7849d6cf84",
-  "kage-tegninger.js": "bdabdba2a52f1ca75631b92655f7d7b4c7391665fcf4047926abcecb4096d5cf"
+  "kage-tegninger.js": "bdabdba2a52f1ca75631b92655f7d7b4c7391665fcf4047926abcecb4096d5cf",
+  "indkob-liste.js": "ed2abb74009b3c48c71420927b23ec754a89ac1c746a8f631d67d806b75cb756"
  }
 }

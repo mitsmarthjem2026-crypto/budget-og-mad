@@ -461,7 +461,7 @@ indkob(){
   <p class="muted" style="font-size:16px;margin:8px 0 4px">Eller tryk på en vare:</p><div class="chips">${HURTIGVARER.map(v=>`<button class="chip" onclick="hurtigVare('${v}')">+ ${v}</button>`).join('')}</div></div>
   <div class="indkobknapper" style="grid-template-columns:1fr 1fr"><label class="b">🧾 Foto af bon<input type="file" accept="image/*" capture="environment" hidden onchange="bonFoto(this)"></label><button class="b" onclick="faerdigHandlet()">✅ Færdig med at handle</button></div><div id="bonstatus" class="muted" style="margin:-4px 0 10px"></div>
   <div class="indkobknapper"><button class="b" onclick="fraOpskrifter()">📖 Fra opskrifter</button><button class="b" onclick="billigst()">💰 Hvor er det billigst?</button><button class="b" onclick="delFlere()">👥 Del mellem flere</button></div>
-  <div class="card"><div class="row"><button class="l" onclick="del('indkob')">📤 Del listen</button></div>
+  <div class="card"><div class="row"><button class="b" style="flex:1" onclick="paenListe()">📄 Pæn liste: kopiér eller PDF</button></div><div class="row" style="margin-top:8px"><button class="l" onclick="del('indkob')">📤 Del listen</button></div>
   <div class="row" style="margin-top:8px"><label style="margin:0">🏪 Jeg handler i:</label><input id="butiknu" list="butikker" value="${esc(D.indstil.butik||'')}" placeholder="Fx Netto" style="flex:1" onchange="D.indstil.butik=this.value.trim();save()"><datalist id="butikker">${butikker().map(b=>`<option value="${esc(b)}">`).join('')}</datalist></div>
   <p class="muted" style="font-size:15px;margin:4px 0 0">Priser, du skriver, bliver husket for den butik. Så kan appen se, hvor det er billigst.</p></div>
   <div class="card"><ul class="list">${ikke.length?ikke.map(li).join(''):'<li class="empty" style="justify-content:center">Indkøbslisten er tom.</li>'}</ul>${ikke.length?`<div class="row" style="margin-top:12px"><button class="l" onclick="sletHeleListen()">🗑️ Slet hele listen</button><button class="l" onclick="document.getElementById('lnavn').focus()">💾 Gem listen</button></div>`:''}<p class="muted" style="margin:10px 0 0;font-size:16px">🔎 »tilbud« viser ugens rigtige tilbud på varen hos eTilbudsavis.</p>${(()=>{const p=ikke.filter(x=>x.pris);return p.length?`<p class="muted" style="margin:10px 0 0">💡 Ca. ${kr(p.reduce((s,x)=>s+x.pris,0))} for ${p.length} af ${ikke.length} varer – ud fra dine egne priser.</p>`:''})()}</div>
@@ -1948,6 +1948,7 @@ localStorage.removeItem(KEY+'-test'); // appen startede fint
 <script src="pc-forside.js"></script>
 <script src="forside-apps.js"></script>
 <script src="kage-tegninger.js"></script>
+<script src="indkob-liste.js"></script>
 <style>main:has(#rdframe){padding:0!important;max-width:none!important}main:has(#rdframe) #rdframe{max-width:none!important;width:100%!important;border-radius:0!important;box-shadow:none!important;margin:0!important}</style>
 <style>/* Version 94: småtekst lidt større, så den er nem at læse på telefonen */
 [style*="font-size:16px"],[style*="font-size:16px"],[style*="font-size:16px"],[style*="font-size:16px"],[style*="font-size:15px"]{font-size:16px!important}
