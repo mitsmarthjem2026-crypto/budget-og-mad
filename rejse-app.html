@@ -509,8 +509,8 @@ fieldset{min-width:0}
       <div><label class="label" for="to">Til</label><input type="text" id="to" list="cities" value="Berlin" autocomplete="off"></div>
       <datalist id="cities"></datalist>
     </div>
-    <button class="go" type="submit" style="align-self:stretch;font-size:1.1rem">🔍 Søg</button>
     <div class="vias" id="vias"><span class="label" style="margin:0">📍 Stop undervejs</span><ol id="vialist"></ol><span class="note" id="viamsg" aria-live="polite"></span><div class="vadd"><input type="text" id="vian" list="cities" placeholder="Fx Hamborg" aria-label="Nyt stop undervejs" autocomplete="off"><button type="button" class="cb pri" id="viaadd">+ Tilføj stop</button></div></div>
+    <button class="go" type="submit" style="align-self:stretch;font-size:1.1rem">🔍 Søg</button>
 
     <div class="dates">
       <div class="seg-wrap"><span class="label">Rejse</span>
@@ -867,6 +867,7 @@ function nearCity(lat,lon){ let best=null,bd=1e9; for(const [n,c] of Object.entr
 /* ---------- trip state ---------- */
 let trip=null;
 $('#f').addEventListener('submit',e=>{
+  if($('#vian').value.trim()) viaAdd();
   e.preventDefault();
   const from=norm($('#from').value), to=norm($('#to').value), err=$('#err');
   let msg='';

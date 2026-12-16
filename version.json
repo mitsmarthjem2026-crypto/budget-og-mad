@@ -1,9 +1,9 @@
 {
- "version": 280,
- "nyt": "✈️ Rejse: ny knap »🔍 Søg« lige under Fra og Til.",
+ "version": 281,
+ "nyt": "✈️ Rejse: tilføj så mange stop, du vil, og tryk »🔍 Søg« lige under dem.",
  "tjek": {
-  "index.html": "458accfe94e3423141553018a859263a288b19cf3073cfdb4e923ae463e89232",
-  "rejse-app.html": "591e0a99fceb69c3cf9b05b336e733df23efc2ba9b9ac6aa7f6b9243d5b5d2be",
+  "index.html": "5fa3d135c5fd4697d011b31fe92e795e66835fbc1e6532c8d178bfce9982dabe",
+  "rejse-app.html": "783642f92e0ce254cba75b26c71f64752897028d30a94498b87a2bb27aea96f7",
   "stegeur.html": "9d310f4788e937c0d1fa8dc66d6fb470320823647035fba0f814940d44b33ddd",
   "koeleskab.html": "dbe3701e78a9ec94205d8e5cb23b2c0dd93626150ad186bfc007acbe058d3455",
   "qr-kode.js": "85cb4fb60ad49d03ce6090eb39497582441c903c003c66c01aad1eb849000be4",
